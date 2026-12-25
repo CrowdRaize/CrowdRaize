@@ -1,0 +1,6 @@
+# Local debugging only: publishes the AI service on 127.0.0.1:${AI_PUBLISH_PORT}. Never use in production.
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.ai-debug.yml --env-file infra/.env --profile app up
+services:
+  ai:
+    ports:
+      - "127.0.0.1:${AI_PUBLISH_PORT:?set AI_PUBLISH_PORT in infra/.env}:8000"

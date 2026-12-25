@@ -1,0 +1,326 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "generic",
+  "currency": "USD",
+  "branding": {
+    "product_name": "TrailCrew Worklist",
+    "tagline": "Volunteer trail maintenance segments and culvert inspection log.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#047857",
+      "secondary": "#065F46",
+      "background": "#F8FAFC",
+      "text": "#064E3B"
+    },
+    "font": "inter",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "item",
+      "label": "Item",
+      "display_field": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "drainage",
+            "bridgework",
+            "clearing"
+          ]
+        },
+        {
+          "key": "metric_reading",
+          "label": "Reading",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "logged_date",
+          "label": "Logged Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "active_flag",
+          "label": "Active",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "long_text",
+          "required": false,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "TrailCrew Worklist Workspace",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Explore TrailCrew Worklist"
+        },
+        {
+          "type": "text",
+          "text": "Volunteer trail maintenance segments and culvert inspection log."
+        },
+        {
+          "type": "button",
+          "label": "Browse items",
+          "flow": "browse_items"
+        }
+      ]
+    },
+    {
+      "key": "items",
+      "title": "Items",
+      "type": "list",
+      "entity": "item",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Open item",
+          "flow": "open_item"
+        }
+      ]
+    },
+    {
+      "key": "item_detail",
+      "title": "Item Detail",
+      "type": "detail",
+      "entity": "item",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Add another item",
+          "page": "new_item"
+        }
+      ]
+    },
+    {
+      "key": "new_item",
+      "title": "Add Item",
+      "type": "form",
+      "entity": "item",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "title",
+          "category",
+          "metric_reading",
+          "logged_date",
+          "active_flag",
+          "notes"
+        ],
+        "submit_flow": "add_item"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_items",
+      "label": "Browse workspace items",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "items"
+        }
+      ]
+    },
+    {
+      "key": "open_item",
+      "label": "Open item detail view",
+      "trigger": {
+        "type": "button",
+        "page": "items"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "item_detail"
+        }
+      ]
+    },
+    {
+      "key": "add_item",
+      "label": "Add a new workspace item",
+      "trigger": {
+        "type": "form_submit",
+        "page": "new_item"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "item",
+          "values": {
+            "title": {
+              "expr": {
+                "var": "inputs.title"
+              }
+            },
+            "category": {
+              "expr": {
+                "var": "inputs.category"
+              }
+            },
+            "metric_reading": {
+              "expr": {
+                "var": "inputs.metric_reading"
+              }
+            },
+            "logged_date": {
+              "expr": {
+                "var": "inputs.logged_date"
+              }
+            },
+            "active_flag": {
+              "expr": {
+                "var": "inputs.active_flag"
+              }
+            },
+            "notes": {
+              "expr": {
+                "var": "inputs.notes"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Item added to demo!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "items"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "item": [
+      {
+        "id": "itm-1",
+        "title": "Cedar Switchback Drainage Dip",
+        "category": "drainage",
+        "metric_reading": 21,
+        "logged_date": "2026-11-03",
+        "active_flag": true,
+        "notes": "Operational entry for cedar switchback drainage dip recorded during field run."
+      },
+      {
+        "id": "itm-2",
+        "title": "Granite Creek Footbridge Plank",
+        "category": "bridgework",
+        "metric_reading": 27,
+        "logged_date": "2026-11-05",
+        "active_flag": true,
+        "notes": "Operational entry for granite creek footbridge plank recorded during field run."
+      },
+      {
+        "id": "itm-3",
+        "title": "North Ridge Blowdown Clearance",
+        "category": "clearing",
+        "metric_reading": 33,
+        "logged_date": "2026-11-07",
+        "active_flag": true,
+        "notes": "Operational entry for north ridge blowdown clearance recorded during field run."
+      },
+      {
+        "id": "itm-4",
+        "title": "Meadow Boardwalk Puncheon",
+        "category": "drainage",
+        "metric_reading": 39,
+        "logged_date": "2026-11-09",
+        "active_flag": true,
+        "notes": "Operational entry for meadow boardwalk puncheon recorded during field run."
+      },
+      {
+        "id": "itm-5",
+        "title": "Lookout Spur Cairns Reset",
+        "category": "bridgework",
+        "metric_reading": 45,
+        "logged_date": "2026-11-11",
+        "active_flag": true,
+        "notes": "Operational entry for lookout spur cairns reset recorded during field run."
+      },
+      {
+        "id": "itm-6",
+        "title": "Fern Gulch Culvert Cleanout",
+        "category": "clearing",
+        "metric_reading": 51,
+        "logged_date": "2026-11-13",
+        "active_flag": true,
+        "notes": "Operational entry for fern gulch culvert cleanout recorded during field run."
+      },
+      {
+        "id": "itm-7",
+        "title": "Saddle Trailhead Signpost",
+        "category": "drainage",
+        "metric_reading": 57,
+        "logged_date": "2026-11-15",
+        "active_flag": true,
+        "notes": "Operational entry for saddle trailhead signpost recorded during field run."
+      },
+      {
+        "id": "itm-8",
+        "title": "Pine Flat Waterbar Rebuild",
+        "category": "bridgework",
+        "metric_reading": 63,
+        "logged_date": "2026-11-17",
+        "active_flag": true,
+        "notes": "Operational entry for pine flat waterbar rebuild recorded during field run."
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "user",
+      "name": "Wyatt Morales",
+      "role_label": "User",
+      "avatar_color": "#047857"
+    }
+  ]
+}

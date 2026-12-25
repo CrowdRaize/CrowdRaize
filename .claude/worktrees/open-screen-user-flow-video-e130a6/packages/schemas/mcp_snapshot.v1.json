@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP progress snapshot v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "sprint_name", "sprint_start", "sprint_end", "sprint_completion_pct", "completion_basis", "velocity", "open_issues", "blockers", "recent_issues"],
+      "properties": {
+        "provider": {"const": "jira"},
+        "sprint_name": {"type": ["string", "null"], "maxLength": 120},
+        "sprint_start": {"type": ["string", "null"], "format": "date-time"},
+        "sprint_end": {"type": ["string", "null"], "format": "date-time"},
+        "sprint_completion_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "completion_basis": {"enum": ["points", "issues", null]},
+        "velocity": {
+          "type": "array", "maxItems": 8,
+          "items": {"type": "object", "additionalProperties": false, "required": ["sprint", "points"],
+            "properties": {"sprint": {"type": "string", "maxLength": 60}, "points": {"type": "number"}}}
+        },
+        "open_issues": {"type": "integer", "minimum": 0},
+        "blockers": {
+          "type": "array", "maxItems": 10,
+          "items": {"type": "object", "additionalProperties": false, "required": ["key", "summary"],
+            "properties": {"key": {"type": "string", "maxLength": 40}, "summary": {"type": "string", "maxLength": 200}}}
+        },
+        "recent_issues": {
+          "type": "array", "maxItems": 10,
+          "items": {"type": "object", "additionalProperties": false, "required": ["key", "summary", "status", "assignee_name", "updated_at", "url"],
+            "properties": {
+              "key": {"type": "string", "maxLength": 40},
+              "summary": {"type": "string", "maxLength": 200},
+              "status": {"type": "string", "maxLength": 60},
+              "assignee_name": {"type": ["string", "null"], "maxLength": 80},
+              "updated_at": {"type": "string", "format": "date-time"},
+              "url": {"type": ["string", "null"], "maxLength": 500}
+            }}
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "page_count", "pages_by_status", "milestone_notes", "pages"],
+      "properties": {
+        "provider": {"const": "notion"},
+        "page_count": {"type": "integer", "minimum": 0},
+        "pages_by_status": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "milestone_notes": {
+          "type": "array", "maxItems": 10,
+          "items": {"type": "object", "additionalProperties": false, "required": ["title", "status", "updated_at"],
+            "properties": {"title": {"type": "string", "maxLength": 200}, "status": {"type": ["string", "null"], "maxLength": 60}, "updated_at": {"type": "string", "format": "date-time"}}}
+        },
+        "pages": {
+          "type": "array", "maxItems": 50,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "title", "status", "updated_at"],
+            "properties": {"id": {"type": "string", "maxLength": 80}, "title": {"type": "string", "maxLength": 200}, "status": {"type": ["string", "null"], "maxLength": 60}, "updated_at": {"type": "string", "format": "date-time"}}}
+        }
+      }
+    }
+  ]
+}

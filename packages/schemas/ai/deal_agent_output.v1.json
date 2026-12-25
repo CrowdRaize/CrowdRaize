@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deal agent output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "analysis",
+    "flags",
+    "suggestion"
+  ],
+  "properties": {
+    "analysis": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "flags": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term_key",
+          "severity",
+          "reason"
+        ],
+        "properties": {
+          "term_key": {
+            "enum": [
+              "instrument",
+              "investment_amount",
+              "currency",
+              "pre_money_valuation",
+              "equity_pct",
+              "valuation_cap",
+              "discount_pct",
+              "profit_share_pct",
+              "funding_mode",
+              "funding_phases",
+              "milestones",
+              "distribution_frequency",
+              "distribution_ratio_pct",
+              "board_seat",
+              "information_rights",
+              "pro_rata_rights",
+              "liquidation_preference",
+              "vesting",
+              "cooling_off_days",
+              "governing_law",
+              "other_terms",
+              null
+            ]
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "suggestion": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "rationale"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 1500
+            },
+            "rationale": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "analysis": "The equity offered is in the range typical for an early-stage round. The cooling-off period is short.",
+      "flags": [
+        {
+          "term_key": "cooling_off_days",
+          "severity": "low",
+          "reason": "A cooling-off period of 3 days is shorter than the usual 7 days."
+        }
+      ],
+      "suggestion": {
+        "text": "Thanks for the update. Could we talk through the cooling-off period and the milestone dates?",
+        "rationale": "Asks about two terms that are still open."
+      }
+    }
+  ]
+}

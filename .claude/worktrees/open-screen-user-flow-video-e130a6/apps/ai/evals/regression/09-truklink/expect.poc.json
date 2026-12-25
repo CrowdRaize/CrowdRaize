@@ -1,0 +1,11 @@
+{
+  "template": "logistics_tracking",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "create_shipment",
+    "track_shipment",
+    "view_status_history"
+  ],
+  "forbid_text": [],
+  "min_fit_score": 4
+}

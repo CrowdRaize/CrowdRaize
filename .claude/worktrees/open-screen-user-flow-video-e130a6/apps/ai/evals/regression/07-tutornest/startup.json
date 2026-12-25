@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "TutorNest",
+ "tagline": "Tutoring marketplace for school-age children",
+ "industry": "edtech",
+ "stage": "mvp",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

@@ -1,0 +1,652 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crowdraise.app/schemas/poc/poc_spec.v1.json",
+  "title": "CrowdRaise PoC Spec v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "template",
+    "currency",
+    "branding",
+    "entities",
+    "pages",
+    "flows",
+    "sample_data",
+    "personas"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "poc_spec.v1"
+    },
+    "template": {
+      "type": "string",
+      "enum": [
+        "marketplace",
+        "saas_dashboard",
+        "ecommerce",
+        "booking",
+        "community",
+        "fintech_wallet",
+        "edtech_course",
+        "healthtech_appointment",
+        "logistics_tracking",
+        "generic"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "branding": {
+      "$ref": "#/$defs/Branding"
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/Entity"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/Page"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/Flow"
+      }
+    },
+    "sample_data": {
+      "$ref": "#/$defs/SampleData"
+    },
+    "personas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/Persona"
+      }
+    }
+  },
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+    },
+    "PageKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+    },
+    "HexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "Branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_name", "logo", "colors", "font", "tone"],
+      "properties": {
+        "product_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "logo": {
+          "$ref": "#/$defs/Logo"
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary", "secondary", "background", "text"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/HexColor" },
+            "secondary": { "$ref": "#/$defs/HexColor" },
+            "background": { "$ref": "#/$defs/HexColor" },
+            "text": { "$ref": "#/$defs/HexColor" }
+          }
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "inter",
+            "roboto",
+            "open_sans",
+            "lato",
+            "montserrat",
+            "poppins",
+            "merriweather",
+            "source_serif"
+          ]
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["professional", "friendly", "playful", "bold"]
+        }
+      }
+    },
+    "Logo": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "svg"],
+          "properties": {
+            "kind": { "const": "svg" },
+            "svg": { "type": "string", "minLength": 1, "maxLength": 20000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref"],
+          "properties": {
+            "kind": { "const": "image" },
+            "ref": {
+              "type": "string",
+              "pattern": "^file:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "const": "none" }
+          }
+        }
+      ]
+    },
+    "Entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "display_field", "fields"],
+      "properties": {
+        "key": { "$ref": "#/$defs/Identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "display_field": { "$ref": "#/$defs/Identifier" },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/EntityField" }
+        }
+      }
+    },
+    "EntityField": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "required", "hidden"],
+          "properties": {
+            "key": { "$ref": "#/$defs/Identifier" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "type": {
+              "type": "string",
+              "enum": ["text", "long_text", "number", "money", "date", "boolean", "image"]
+            },
+            "required": { "type": "boolean" },
+            "hidden": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "required", "hidden", "options"],
+          "properties": {
+            "key": { "$ref": "#/$defs/Identifier" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "type": { "const": "enum" },
+            "required": { "type": "boolean" },
+            "hidden": { "type": "boolean" },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 12,
+              "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "label", "type", "required", "hidden", "ref_entity"],
+          "properties": {
+            "key": { "$ref": "#/$defs/Identifier" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "type": { "const": "reference" },
+            "required": { "type": "boolean" },
+            "hidden": { "type": "boolean" },
+            "ref_entity": { "$ref": "#/$defs/Identifier" }
+          }
+        }
+      ]
+    },
+    "Page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "title", "type", "nav"],
+      "properties": {
+        "key": { "$ref": "#/$defs/PageKey" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "landing",
+            "list",
+            "detail",
+            "form",
+            "dashboard",
+            "checkout",
+            "profile",
+            "content",
+            "order",
+            "hidden"
+          ]
+        },
+        "entity": { "$ref": "#/$defs/Identifier" },
+        "nav": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["show", "order"],
+          "properties": {
+            "show": { "type": "boolean" },
+            "order": { "type": "integer" }
+          }
+        },
+        "visible_to": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Identifier" }
+        },
+        "blocks": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/Block" }
+        },
+        "widgets": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/Widget" }
+        },
+        "form": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fields", "submit_flow"],
+          "properties": {
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": { "$ref": "#/$defs/Identifier" }
+            },
+            "submit_flow": { "$ref": "#/$defs/Identifier" }
+          }
+        },
+        "checkout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cart_entity", "total_field", "pay_flow"],
+          "properties": {
+            "cart_entity": { "$ref": "#/$defs/Identifier" },
+            "total_field": { "$ref": "#/$defs/Identifier" },
+            "pay_flow": { "$ref": "#/$defs/Identifier" }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "enum": ["list", "detail", "form", "dashboard", "order"]
+          }
+        }
+      },
+      "then": {
+        "required": ["entity"]
+      }
+    },
+    "Block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "text"],
+          "properties": {
+            "type": { "const": "heading" },
+            "text": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "text"],
+          "properties": {
+            "type": { "const": "text" },
+            "text": { "type": "string", "minLength": 1, "maxLength": 2000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "src", "alt"],
+          "properties": {
+            "type": { "const": "image" },
+            "src": { "type": "string", "minLength": 1, "maxLength": 2000 },
+            "alt": { "type": "string", "maxLength": 200 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "label", "flow"],
+          "properties": {
+            "type": { "const": "button" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "flow": { "$ref": "#/$defs/Identifier" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "label", "page"],
+          "properties": {
+            "type": { "const": "button" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "page": { "$ref": "#/$defs/PageKey" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "items"],
+          "properties": {
+            "type": { "const": "feature_grid" },
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["title", "text"],
+                "properties": {
+                  "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "text": { "type": "string", "minLength": 1, "maxLength": 400 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "items"],
+          "properties": {
+            "type": { "const": "stats" },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["label", "value"],
+                "properties": {
+                  "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+                  "value": { "type": "string", "minLength": 1, "maxLength": 60 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Widget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "title", "entity", "aggregate"],
+          "properties": {
+            "type": { "const": "stat" },
+            "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "entity": { "$ref": "#/$defs/Identifier" },
+            "aggregate": { "type": "string", "enum": ["count", "sum", "avg"] },
+            "field": { "$ref": "#/$defs/Identifier" }
+          },
+          "if": {
+            "properties": {
+              "aggregate": { "enum": ["sum", "avg"] }
+            }
+          },
+          "then": {
+            "required": ["field"]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "title", "entity", "group_by", "value"],
+          "properties": {
+            "type": { "type": "string", "enum": ["bar_chart", "line_chart", "pie_chart"] },
+            "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "entity": { "$ref": "#/$defs/Identifier" },
+            "group_by": { "$ref": "#/$defs/Identifier" },
+            "value": { "$ref": "#/$defs/Identifier" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "title", "entity", "columns"],
+          "properties": {
+            "type": { "const": "table" },
+            "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "entity": { "$ref": "#/$defs/Identifier" },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": { "$ref": "#/$defs/Identifier" }
+            }
+          }
+        }
+      ]
+    },
+    "Flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "trigger", "steps"],
+      "properties": {
+        "key": { "$ref": "#/$defs/Identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "page"],
+          "properties": {
+            "type": { "type": "string", "enum": ["button", "form_submit", "page_load"] },
+            "page": { "$ref": "#/$defs/PageKey" },
+            "element": { "type": "string", "minLength": 1, "maxLength": 40 }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/FlowStep" }
+        }
+      }
+    },
+    "ExprWrapper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expr"],
+      "properties": {
+        "expr": {}
+      }
+    },
+    "StepValue": {
+      "oneOf": [
+        { "type": "string", "maxLength": 2000 },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "$ref": "#/$defs/ExprWrapper" }
+      ]
+    },
+    "RecordValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{1,31}$": {
+          "$ref": "#/$defs/StepValue"
+        }
+      }
+    },
+    "FlowStep": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "entity", "values"],
+          "properties": {
+            "type": { "const": "create_record" },
+            "entity": { "$ref": "#/$defs/Identifier" },
+            "values": { "$ref": "#/$defs/RecordValues" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "entity", "record", "values"],
+          "properties": {
+            "type": { "const": "update_record" },
+            "entity": { "$ref": "#/$defs/Identifier" },
+            "record": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["from"],
+                  "properties": {
+                    "from": { "type": "string", "enum": ["input", "context"] }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id"],
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1, "maxLength": 24 }
+                  }
+                }
+              ]
+            },
+            "values": { "$ref": "#/$defs/RecordValues" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "page"],
+          "properties": {
+            "type": { "const": "navigate" },
+            "page": { "$ref": "#/$defs/PageKey" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "message", "level"],
+          "properties": {
+            "type": { "const": "show_toast" },
+            "message": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "level": { "type": "string", "enum": ["info", "success", "error"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "amount", "label"],
+          "properties": {
+            "type": { "const": "simulate_payment" },
+            "amount": {
+              "oneOf": [
+                { "type": "number" },
+                { "$ref": "#/$defs/ExprWrapper" }
+              ]
+            },
+            "label": { "type": "string", "minLength": 1, "maxLength": 60 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "persona"],
+          "properties": {
+            "type": { "const": "simulate_login" },
+            "persona": { "$ref": "#/$defs/Identifier" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "expr", "assign_to"],
+          "properties": {
+            "type": { "const": "compute" },
+            "expr": {},
+            "assign_to": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,23}$"
+            }
+          }
+        }
+      ]
+    },
+    "SampleData": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{1,31}$": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 24 }
+            },
+            "additionalProperties": {
+              "type": ["string", "number", "boolean", "null"]
+            }
+          }
+        }
+      }
+    },
+    "Persona": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "role_label", "avatar_color"],
+      "properties": {
+        "key": { "$ref": "#/$defs/Identifier" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "role_label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatar_color": { "$ref": "#/$defs/HexColor" }
+      }
+    }
+  }
+}

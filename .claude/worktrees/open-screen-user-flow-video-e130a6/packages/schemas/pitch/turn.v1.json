@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch_turn output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reply",
+    "sufficient",
+    "structured_answer",
+    "draft_answer",
+    "missing"
+  ],
+  "properties": {
+    "reply": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "sufficient": {
+      "type": "boolean"
+    },
+    "structured_answer": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "draft_answer": {
+      "type": "object"
+    },
+    "missing": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "reply": "Thanks. Who exactly has this problem, and how do they cope today?",
+      "sufficient": false,
+      "structured_answer": null,
+      "draft_answer": {},
+      "missing": [
+        "who_has_it"
+      ]
+    }
+  ]
+}

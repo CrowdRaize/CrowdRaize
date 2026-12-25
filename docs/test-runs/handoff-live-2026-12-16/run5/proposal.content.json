@@ -1,0 +1,253 @@
+{
+  "id": "c6588d05-8908-428e-b003-20a6c8b5f566",
+  "version": 4,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pdf",
+  "ai_generated": true,
+  "ai_model": "gpt-6.3-astra",
+  "template_version": "doc_template.proposal.v1",
+  "created_at": "2026-12-16T18:14:59.137235Z",
+  "stale": false,
+  "job_id": "be3ab7db-c346-41c9-8950-6808721adf34",
+  "quality": {
+    "scores": {
+      "clarity": 4,
+      "grounding": 2,
+      "consistency": 3,
+      "specificity": 4,
+      "completeness": 3,
+      "investor_usefulness": 3
+    },
+    "status": "flagged",
+    "attempts": 2,
+    "weighted": "3.00",
+    "code_issues": [],
+    "weak_sections": [
+      "financial",
+      "shared.market_table",
+      "plan",
+      "business_model"
+    ]
+  },
+  "content": {
+    "plan": [
+      {
+        "month": 2,
+        "deliverable": "Pilot baseline report completed for participating stores, documenting inventory write-offs, shelf-check time and receiving procedures.",
+        "share_of_funds_pct": "18.00"
+      },
+      {
+        "month": 4,
+        "deliverable": "Pilot test report delivered with barcode accuracy, missed scans, offline synchronization results and alert delivery records.",
+        "share_of_funds_pct": "24.00"
+      },
+      {
+        "month": 6,
+        "deliverable": "Pilot results documented against baseline, including receiving workload, write-offs, recovered inventory value and each store's paid subscription decision.",
+        "share_of_funds_pct": "22.00"
+      },
+      {
+        "month": 8,
+        "deliverable": "Wholesaler return guidance tested against current written policies and actual return decisions, with discrepancies documented.",
+        "share_of_funds_pct": "16.00"
+      },
+      {
+        "month": 10,
+        "deliverable": "Written legal assessment completed identifying permitted transfer activities, licensing requirements, excluded medicines and required transaction records.",
+        "share_of_funds_pct": "08.00"
+      },
+      {
+        "month": 12,
+        "deliverable": "Store onboarding procedures documented and a contribution margin report delivered using collected subscription revenue and recorded direct service costs.",
+        "share_of_funds_pct": "12.00"
+      }
+    ],
+    "team": {
+      "text": "The chief executive is a licensed pharmacist with experience running an independent pharmacy in Austin. That background is relevant to designing receiving procedures and evaluating how expiry checks affect staff workload. The chief technology officer has backend engineering experience at a logistics software company. The team has produced a working prototype that scans medicine barcodes and sends expiry alerts. The company has not identified a pharmaceutical distribution compliance specialist or assigned responsibility for securing wholesaler agreements and integration access. Details on dedicated sales and store onboarding capacity are also unavailable."
+    },
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 2250",
+      "funding_ask_minor": 40000000
+    },
+    "risks": [
+      {
+        "id": "r2",
+        "risk": "Staff may skip scans during busy deliveries, leaving inventory records incomplete.",
+        "impact": "H",
+        "likelihood": "H",
+        "mitigation": "Observe staff receiving shipments and compare scanned records with invoices and physical shelf counts."
+      },
+      {
+        "id": "r1",
+        "risk": "Pilot pharmacies may decline to pay for continued use.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Before requesting renewal, compare the value of recovered stock and staff time saved with the subscription cost."
+      },
+      {
+        "id": "r3",
+        "risk": "The software may incorrectly identify stock as eligible for a wholesaler return.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Check recommendations against current written wholesaler policies and compare them with actual return decisions."
+      },
+      {
+        "id": "r4",
+        "risk": "Facilitating medicine transfers may require additional licenses.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Keep transfers disabled until legal counsel confirms which activities are permitted and what documentation is required."
+      },
+      {
+        "id": "r5",
+        "risk": "Pharmacies may prefer inventory features already included in their software over a separate subscription.",
+        "impact": "M",
+        "likelihood": "H",
+        "mitigation": "Compare pilot results with existing tools and measure any additional savings attributable to the application."
+      }
+    ],
+    "market": {
+      "text": "The initial market consists of independent retail pharmacies in Texas, starting with owner-operated stores in Austin that receive medicines from established wholesalers. The company is targeting owners who still rely on manual expiry checks and can compare the software with their current procedures. Signed pilot letters indicate interest in testing the product, but willingness to pay for continued use remains unverified. Nationally, the founder's estimate of annual subscription potential uses the number of independent US pharmacies and the proposed monthly price per location. It excludes transfer fees and does not account for discounts or the share of stores likely to adopt the product. A broader total addressable market calculation and a validated estimate of the obtainable market are not available. PioneerRx and Liberty offer inventory features within pharmacy management systems, while Datarithm focuses on purchasing decisions. Paper records and spreadsheets remain alternatives for stores that prefer manual tracking. The company's opportunity depends on whether dedicated expiry scanning and return guidance deliver measurable savings beyond what pharmacies can achieve with tools they already use."
+    },
+    "shared": {
+      "team": [
+        {
+          "name": "Sara Malik",
+          "role": "CEO",
+          "background": "Licensed pharmacist with 8 years running an independent pharmacy in Austin."
+        },
+        {
+          "name": "Omar Khan",
+          "role": "CTO",
+          "background": "6 years as a backend engineer at a logistics SaaS company."
+        }
+      ],
+      "poc_url": "https://poc.crowdraise.app/tzgrhvrusw",
+      "ask_minor": 40000000,
+      "equity_pct": "10.00",
+      "projection": [
+        {
+          "year": 1,
+          "net_minor": -18000000,
+          "costs_minor": 21000000,
+          "revenue_minor": 3000000
+        },
+        {
+          "year": 2,
+          "net_minor": -13500000,
+          "costs_minor": 28500000,
+          "revenue_minor": 15000000
+        },
+        {
+          "year": 3,
+          "net_minor": 6000000,
+          "costs_minor": 39000000,
+          "revenue_minor": 45000000
+        }
+      ],
+      "competitors": [
+        {
+          "name": "PioneerRx",
+          "offer": "Inventory functionality bundled with pharmacy management software.",
+          "price": "Not provided",
+          "our_difference": "Dedicated expiry scanning and planned wholesaler return guidance."
+        },
+        {
+          "name": "Liberty",
+          "offer": "Inventory functionality within a pharmacy management system.",
+          "price": "Not provided",
+          "our_difference": "Focused mobile scanning and proposed offline expiry tracking."
+        },
+        {
+          "name": "Datarithm",
+          "offer": "Pharmacy purchasing optimization.",
+          "price": "Not provided",
+          "our_difference": "Focus on existing stock approaching expiry rather than purchasing decisions."
+        },
+        {
+          "name": "Spreadsheets",
+          "offer": "Manual inventory and expiry tracking.",
+          "price": "Not provided",
+          "our_difference": "Barcode capture and scheduled expiry alerts reduce manual data entry."
+        }
+      ],
+      "market_table": [
+        {
+          "basis": "TAM: No broader addressable market calculation was supplied.",
+          "value_minor": null
+        },
+        {
+          "basis": "SAM: The founder calculated annual subscription potential using the national independent pharmacy count and proposed monthly store price. The calculation excludes transfer fees.",
+          "value_minor": null
+        },
+        {
+          "basis": "SOM: The founder supplied a store acquisition target but no validated sales capacity, conversion rate or obtainable market calculation.",
+          "value_minor": null
+        }
+      ],
+      "use_of_funds": [
+        {
+          "pct": "45.00",
+          "item": "Product and engineering"
+        },
+        {
+          "pct": "25.00",
+          "item": "Sales and onboarding"
+        },
+        {
+          "pct": "15.00",
+          "item": "Wholesaler integrations"
+        },
+        {
+          "pct": "10.00",
+          "item": "Compliance and legal"
+        },
+        {
+          "pct": "5.00",
+          "item": "Operations"
+        }
+      ]
+    },
+    "problem": {
+      "text": "Independent pharmacies face a recurring expense when medicines expire before staff can sell or return them. Excess inventory can add to the problem when a store holds more stock than it can use before expiry. Pharmacy owners interviewed in Texas frequently identified expired inventory write-offs as a major cost concern. Pharmacists also reported spending several hours each week checking shelves manually. These interviews describe the experience of participating pharmacies. Verified records showing the scale of losses across the US market are not available. Staff who track expiry dates on paper or in spreadsheets must record incoming stock, update their records and check which medicines need attention. During busy receiving periods, an omitted entry can leave a product out of subsequent reviews. Even when staff identify an approaching expiry date, they still need to determine whether the wholesaler will accept a return and when the return window closes. Existing pharmacy management software may already cover some of these tasks. The practical question for an owner is whether a separate tracking tool can recover enough inventory value or save enough staff time to justify its cost. The pilots will need to account for time spent scanning incoming medicines as well as time saved on shelf checks. Store records comparing both activities with current practice are not yet available."
+    },
+    "purpose": {
+      "text": "The company is raising capital to test whether its expiry tracking software can reduce inventory write-offs and staff workload at independent pharmacies. A working prototype reads medicine barcodes and sends expiry alerts. Pharmacies in Austin have signed letters of intent to participate in pilots, but the company has not collected revenue. The proposed funding would support product development, store onboarding, wholesaler integrations, legal review and operations. The pilots will compare inventory losses and staff time before and after adoption and document whether participating pharmacies choose to pay for continued use. The company also needs to establish which medicine transfers it may legally facilitate before introducing that service."
+    },
+    "solution": {
+      "text": "The company is developing a mobile scanner and web dashboard for pharmacy staff. The working prototype reads GS1 DataMatrix barcodes and sends alerts as medicines approach expiry. The intended workflow starts when staff receive a shipment. Staff scan each product to capture inventory details, including the lot number and expiry date. Scheduled alerts then prompt staff to review stock while there may still be time to act. The company plans to support scanning without an internet connection and synchronize records when connectivity returns. Pilot testing will check whether records remain complete and accurate under normal store conditions. Staff will compare scanned inventory with invoices and physical shelf counts to identify missed entries. The planned wholesaler integrations would help staff determine which products qualify for return under current policies. Those integrations are not yet built. The team will need to compare recommendations with written wholesaler policies and actual return decisions before relying on them in stores. The company also proposes suggesting transfers to other pharmacies when legally permitted. That feature would remain disabled pending legal review of eligible transactions, licensing and recordkeeping requirements. The founder reports that the application does not store patient data. As integrations are added, the team will need to verify what information passes between systems and whether additional privacy obligations apply."
+    },
+    "financial": {
+      "text": "Product development and engineering represent the largest planned use of funds, followed by sales and store onboarding. The remaining budget covers wholesaler integrations, compliance, legal work and operations. The feasibility report's subscription-only estimate projects operating losses in the early years and a positive annual result in the final projection year. That outcome depends on growth in paying locations and the monthly revenue retained after discounts. Neither assumption has been validated through collected payments. Transfer fees are excluded because the legal and operational requirements remain unresolved. A monthly break-even estimate is not available. The annual projections do not establish when stores will begin paying or when staffing, integration and support expenses will occur."
+    },
+    "next_steps": [
+      "Review the feasibility report's subscription assumptions and outstanding cost data.",
+      "Request pilot records comparing write-offs, staff workload and paid subscription decisions.",
+      "Ask how the company will verify wholesaler return guidance and secure integration access.",
+      "Request the legal assessment of transfer restrictions and confirmation of the applicable offering exemption."
+    ],
+    "business_model": {
+      "text": "The company plans to charge a monthly software subscription for each pharmacy location. Participating pharmacies would initially use the product at no charge, with discounted paid terms specified in some pilot agreements. The company has not collected subscription revenue, so the price stores will actually pay and the length of time they will remain subscribers are unknown. The initial sales effort will focus on converting participating pharmacies into paying accounts. At the end of each pilot, the team plans to compare recovered inventory value and changes in staff workload with the proposed subscription expense. The comparison should include the time required to scan shipments and correct incomplete records. Documenting why owners accept or decline paid service will help distinguish pricing concerns from problems with the product or receiving process. The company also proposes charging a fee based on the value recovered through eligible transfers between pharmacies. This revenue depends on legal clearance, participation by other pharmacies and a reliable way to document recovered value. The financial projections exclude transfer fees. The cost of acquiring a paying store is not available because the company has not supplied sales spending or completed acquisition data. Hosting, database licensing, integration and support costs per store are also unavailable. Without those costs and a history of paid renewals, the company cannot establish gross margin, customer lifetime value or how long it takes to recover acquisition spending."
+    },
+    "assumptions_and_gaps": [
+      {
+        "kind": "data_gap",
+        "path": "market.som",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.tam",
+        "text": "Not provided by the founder."
+      }
+    ]
+  }
+}

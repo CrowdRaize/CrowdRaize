@@ -1,0 +1,498 @@
+{
+  "artifacts": {
+    "kinds": {
+      "feasibility": {
+        "latest": {
+          "id": "9bd81f37-7113-44d5-8e6a-0cc92f15ffd7",
+          "version": 3,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.3-astra",
+          "template_version": "doc_template.feasibility.v1",
+          "created_at": "2026-12-16T16:52:00.631897Z",
+          "stale": false,
+          "job_id": "c00ecd99-c679-43b5-99f9-859790b4c15f",
+          "quality": {
+            "scores": {
+              "clarity": 5,
+              "grounding": 4,
+              "consistency": 4,
+              "specificity": 4,
+              "completeness": 4,
+              "investor_usefulness": 4
+            },
+            "status": "passed",
+            "attempts": 1,
+            "weighted": "4.10",
+            "code_issues": [],
+            "weak_sections": [
+              "market",
+              "overview",
+              "risks"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "9bd81f37-7113-44d5-8e6a-0cc92f15ffd7",
+            "version": 3,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.3-astra",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T16:52:00.631897Z",
+            "stale": false,
+            "job_id": "c00ecd99-c679-43b5-99f9-859790b4c15f",
+            "quality": {
+              "scores": {
+                "clarity": 5,
+                "grounding": 4,
+                "consistency": 4,
+                "specificity": 4,
+                "completeness": 4,
+                "investor_usefulness": 4
+              },
+              "status": "passed",
+              "attempts": 1,
+              "weighted": "4.10",
+              "code_issues": [],
+              "weak_sections": [
+                "market",
+                "overview",
+                "risks"
+              ]
+            }
+          },
+          {
+            "id": "f35d3e4d-c04b-4ed1-9817-1e028fe11de2",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T13:16:57.758152Z",
+            "stale": false,
+            "job_id": "fe402150-26e4-430c-bcf6-acf9f4ca568d",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "job_failed"
+          },
+          {
+            "id": "dd21b804-b0a6-4f16-a9c8-2a241e2533b1",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T12:24:37.663593Z",
+            "stale": false,
+            "job_id": "b8d11755-a840-4934-ba64-5d67491ba946",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "ai_unavailable"
+          }
+        ]
+      },
+      "deck": {
+        "latest": {
+          "id": "dd535b0a-1b6a-4762-b593-50346f81fec9",
+          "version": 4,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pptx",
+          "ai_generated": true,
+          "ai_model": "gpt-6.1-terra",
+          "template_version": "doc_template.deck.v1",
+          "created_at": "2026-12-16T17:14:31.088031Z",
+          "stale": false,
+          "job_id": "33c37229-ec29-4aec-818b-3c53367e7875",
+          "quality": {
+            "scores": {
+              "clarity": 4,
+              "grounding": 2,
+              "consistency": 3,
+              "specificity": 3,
+              "completeness": 3,
+              "investor_usefulness": 3
+            },
+            "status": "flagged",
+            "attempts": 2,
+            "weighted": "2.80",
+            "code_issues": [],
+            "weak_sections": [
+              "market",
+              "contact",
+              "solution",
+              "financials",
+              "ask"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "dd535b0a-1b6a-4762-b593-50346f81fec9",
+            "version": 4,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "gpt-6.1-terra",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T17:14:31.088031Z",
+            "stale": false,
+            "job_id": "33c37229-ec29-4aec-818b-3c53367e7875",
+            "quality": {
+              "scores": {
+                "clarity": 4,
+                "grounding": 2,
+                "consistency": 3,
+                "specificity": 3,
+                "completeness": 3,
+                "investor_usefulness": 3
+              },
+              "status": "flagged",
+              "attempts": 2,
+              "weighted": "2.80",
+              "code_issues": [],
+              "weak_sections": [
+                "market",
+                "contact",
+                "solution",
+                "financials",
+                "ask"
+              ]
+            }
+          },
+          {
+            "id": "1149887e-4367-418e-a3a1-c09b8399ffc0",
+            "version": 3,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T16:52:00.643091Z",
+            "stale": false,
+            "job_id": "78c5d54a-b9dd-48d7-9757-b6fc6dfff8f7",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "TypeError"
+          },
+          {
+            "id": "d4f5eee7-a80c-42d0-bbdf-731681e597dc",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T13:16:57.764493Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "2023983d-04fc-4c48-a465-9b4465c7f3e2",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T12:24:37.668404Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          }
+        ]
+      },
+      "proposal": {
+        "latest": {
+          "id": "f35e6342-9ffc-4212-8bf3-e5e157f1d88e",
+          "version": 5,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.3-astra",
+          "template_version": "doc_template.proposal.v1",
+          "created_at": "2026-12-16T17:27:42.301091Z",
+          "stale": false,
+          "job_id": "514c43f3-5b4e-4213-aaab-352835fd9269",
+          "quality": {
+            "reason": "ai_unavailable",
+            "status": "unchecked",
+            "attempts": 1,
+            "code_issues": []
+          }
+        },
+        "history": [
+          {
+            "id": "f35e6342-9ffc-4212-8bf3-e5e157f1d88e",
+            "version": 5,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.3-astra",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T17:27:42.301091Z",
+            "stale": false,
+            "job_id": "514c43f3-5b4e-4213-aaab-352835fd9269",
+            "quality": {
+              "reason": "ai_unavailable",
+              "status": "unchecked",
+              "attempts": 1,
+              "code_issues": []
+            }
+          },
+          {
+            "id": "4f45eb7e-3c15-465c-a013-968a0f02d638",
+            "version": 4,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T17:14:31.738653Z",
+            "stale": false,
+            "job_id": "9a74180a-ff50-45c3-85ca-d388c86e41c2",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "job_failed"
+          },
+          {
+            "id": "3152e71a-e6d9-446f-b0e8-591b6ef76d99",
+            "version": 3,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T16:52:00.644257Z",
+            "stale": false,
+            "job_id": "13d99f81-364f-4793-b136-f8605857611d",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "job_failed"
+          },
+          {
+            "id": "effc6696-ea01-4023-8321-ad26ef13cdb5",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T13:16:57.765629Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "c157893d-d9bd-45ec-a85b-f7962966b37b",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T12:24:37.670166Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          }
+        ]
+      },
+      "summary": {
+        "latest": {
+          "id": "612d8b4a-87c2-4d73-8f8d-6c38d7640f8f",
+          "version": 3,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.1-terra",
+          "template_version": "doc_template.summary.v1",
+          "created_at": "2026-12-16T16:52:00.645270Z",
+          "stale": false,
+          "job_id": "82b290cd-31aa-4f2f-9111-6ad18f6d377a",
+          "quality": {
+            "scores": {
+              "clarity": 4,
+              "grounding": 3,
+              "consistency": 3,
+              "specificity": 3,
+              "completeness": 4,
+              "investor_usefulness": 3
+            },
+            "status": "flagged",
+            "attempts": 2,
+            "weighted": "3.25",
+            "code_issues": [],
+            "weak_sections": [
+              "market",
+              "assumptions_and_gaps",
+              "shared",
+              "problem"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "612d8b4a-87c2-4d73-8f8d-6c38d7640f8f",
+            "version": 3,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.1-terra",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T16:52:00.645270Z",
+            "stale": false,
+            "job_id": "82b290cd-31aa-4f2f-9111-6ad18f6d377a",
+            "quality": {
+              "scores": {
+                "clarity": 4,
+                "grounding": 3,
+                "consistency": 3,
+                "specificity": 3,
+                "completeness": 4,
+                "investor_usefulness": 3
+              },
+              "status": "flagged",
+              "attempts": 2,
+              "weighted": "3.25",
+              "code_issues": [],
+              "weak_sections": [
+                "market",
+                "assumptions_and_gaps",
+                "shared",
+                "problem"
+              ]
+            }
+          },
+          {
+            "id": "21792ffd-46ac-461e-81bf-a0280011ebb1",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T13:16:57.766519Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "7e5d30c0-7a56-473b-afcc-3c185a27e9a3",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T12:24:37.671769Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          }
+        ]
+      }
+    },
+    "context_version": 1,
+    "generating": false,
+    "all_ready": true
+  },
+  "poc": {
+    "poc_id": "xhewnhpcrw",
+    "status": "live",
+    "template": "healthtech_appointment",
+    "tier": "default",
+    "live_version": 1,
+    "latest_version": 1,
+    "version_count": 1,
+    "expires_at": "2027-06-14T16:53:40Z",
+    "last_edited_at": "2026-12-16T16:53:40Z",
+    "published_at": "2026-12-16T17:20:13Z",
+    "generation_job_id": "56b8c5e5-75b1-47c0-9b7a-c53397c02b2f",
+    "last_generation_error": null,
+    "check_summary": {
+      "version": 1,
+      "status": "pass",
+      "hard": 0,
+      "soft": 0
+    },
+    "usage": {
+      "spec_generations": {
+        "used": 1,
+        "limit": 5,
+        "resets_at": "2026-12-17T00:00:00Z"
+      },
+      "ai_edits": {
+        "used": 0,
+        "limit": 20,
+        "resets_at": "2027-01-01T00:00:00Z"
+      },
+      "credits_spent_this_month": 0,
+      "charging_enabled": false,
+      "credits_available": false
+    },
+    "snapshot_pending": false,
+    "ai_generated": true,
+    "public_url": "https://poc.crowdraise.app/xhewnhpcrw",
+    "takedown_reason": null
+  }
+}

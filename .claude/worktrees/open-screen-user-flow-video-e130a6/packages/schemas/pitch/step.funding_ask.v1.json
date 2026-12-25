@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step funding_ask",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "amount_minor",
+    "currency"
+  ],
+  "properties": {
+    "amount_minor": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "currency": {
+      "const": "USD"
+    },
+    "use_of_funds": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "pct"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "pct": {
+            "type": "string",
+            "pattern": "^\\d{1,3}\\.\\d{2}$"
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "amount_minor": 75000000,
+      "currency": "USD",
+      "use_of_funds": [
+        {
+          "item": "Engineering",
+          "pct": "60.00"
+        },
+        {
+          "item": "Marketing",
+          "pct": "40.00"
+        }
+      ],
+      "gaps": []
+    }
+  ]
+}

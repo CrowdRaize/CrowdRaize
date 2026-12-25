@@ -1,0 +1,401 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "booking",
+  "currency": "USD",
+  "branding": {
+    "product_name": "HandyLoop",
+    "tagline": "Local home repair booked in minutes.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#2563EB",
+      "secondary": "#1E40AF",
+      "background": "#F8FAFC",
+      "text": "#0F172A"
+    },
+    "font": "open_sans",
+    "tone": "playful"
+  },
+  "entities": [
+    {
+      "key": "service",
+      "label": "Service",
+      "display_field": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "long_text",
+          "required": false,
+          "hidden": false
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "rating",
+          "label": "Rating",
+          "type": "number",
+          "required": false,
+          "hidden": false
+        },
+        {
+          "key": "available",
+          "label": "Available",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "next_date",
+          "label": "Next Date",
+          "type": "date",
+          "required": false,
+          "hidden": false
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "plumbing",
+            "electrical",
+            "painting"
+          ]
+        },
+        {
+          "key": "photo",
+          "label": "Photo",
+          "type": "image",
+          "required": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "booking",
+      "label": "Booking",
+      "display_field": "status",
+      "fields": [
+        {
+          "key": "service_id",
+          "label": "Service",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "service"
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "pending",
+            "confirmed",
+            "done"
+          ]
+        },
+        {
+          "key": "amount",
+          "label": "Amount",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "Welcome",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Trusted local pros"
+        },
+        {
+          "type": "text",
+          "text": "Book vetted repair specialists with upfront pricing."
+        },
+        {
+          "type": "image",
+          "src": "https://images.unsplash.com/photo-1581578731548-c64695cc6952",
+          "alt": "Technician repairing a fixture"
+        },
+        {
+          "type": "button",
+          "label": "Browse services",
+          "page": "services"
+        },
+        {
+          "type": "feature_grid",
+          "items": [
+            {
+              "title": "Vetted Pros",
+              "text": "Background-checked technicians."
+            },
+            {
+              "title": "Upfront Quotes",
+              "text": "No surprise fees."
+            },
+            {
+              "title": "Fast Booking",
+              "text": "Same-day slots available."
+            }
+          ]
+        },
+        {
+          "type": "stats",
+          "items": [
+            {
+              "label": "Completed Jobs",
+              "value": "1,240"
+            },
+            {
+              "label": "Average Rating",
+              "value": "4.9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "services",
+      "title": "Services",
+      "type": "list",
+      "entity": "service",
+      "nav": {
+        "show": true,
+        "order": 2
+      }
+    },
+    {
+      "key": "service_detail",
+      "title": "Service Detail",
+      "type": "detail",
+      "entity": "service",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Book now",
+          "flow": "book_service"
+        }
+      ]
+    },
+    {
+      "key": "new_booking",
+      "title": "New Booking",
+      "type": "form",
+      "entity": "booking",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "visible_to": [
+        "customer"
+      ],
+      "form": {
+        "fields": [
+          "service_id",
+          "amount"
+        ],
+        "submit_flow": "book_service"
+      }
+    },
+    {
+      "key": "my_profile",
+      "title": "Profile",
+      "type": "profile",
+      "nav": {
+        "show": true,
+        "order": 5
+      }
+    },
+    {
+      "key": "about",
+      "title": "About",
+      "type": "content",
+      "nav": {
+        "show": true,
+        "order": 6
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "About our booking platform."
+        }
+      ]
+    },
+    {
+      "key": "thank_you",
+      "title": "Thank You",
+      "type": "hidden",
+      "nav": {
+        "show": false,
+        "order": 7
+      }
+    }
+  ],
+  "flows": [
+    {
+      "key": "book_service",
+      "label": "Book a service",
+      "trigger": {
+        "type": "button",
+        "page": "service_detail",
+        "element": "book_btn"
+      },
+      "steps": [
+        {
+          "type": "compute",
+          "expr": {
+            "+": [
+              {
+                "var": "inputs.amount"
+              },
+              5
+            ]
+          },
+          "assign_to": "total_with_fee"
+        },
+        {
+          "type": "create_record",
+          "entity": "booking",
+          "values": {
+            "service_id": {
+              "expr": {
+                "var": "context.record_id"
+              }
+            },
+            "status": "confirmed",
+            "amount": {
+              "expr": {
+                "var": "vars.total_with_fee"
+              }
+            }
+          }
+        },
+        {
+          "type": "simulate_payment",
+          "amount": {
+            "expr": {
+              "var": "vars.total_with_fee"
+            }
+          },
+          "label": "Service deposit"
+        },
+        {
+          "type": "show_toast",
+          "message": "Booking confirmed!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "services"
+        }
+      ]
+    },
+    {
+      "key": "switch_to_provider",
+      "label": "Switch to Provider",
+      "trigger": {
+        "type": "page_load",
+        "page": "my_profile"
+      },
+      "steps": [
+        {
+          "type": "simulate_login",
+          "persona": "provider"
+        },
+        {
+          "type": "update_record",
+          "entity": "booking",
+          "record": {
+            "from": "context"
+          },
+          "values": {
+            "status": "done"
+          }
+        },
+        {
+          "type": "navigate",
+          "page": "thank_you"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "service": [
+      {
+        "id": "svc-1",
+        "title": "Leak Repair",
+        "description": "Fix kitchen or bathroom pipe leaks.",
+        "price": 120,
+        "rating": 4.9,
+        "available": true,
+        "next_date": "2026-12-15",
+        "category": "plumbing",
+        "photo": "https://images.pexels.com/photos/12345/plumber.jpg"
+      },
+      {
+        "id": "svc-2",
+        "title": "Outlet Upgrade",
+        "description": null,
+        "price": 95,
+        "rating": 4.8,
+        "available": true,
+        "next_date": "2026-12-16",
+        "category": "electrical",
+        "photo": "file:12345678-1234-1234-1234-123456789abc"
+      }
+    ],
+    "booking": [
+      {
+        "id": "bk-1",
+        "service_id": "svc-1",
+        "status": "confirmed",
+        "amount": 125
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "customer",
+      "name": "Maya Lin",
+      "role_label": "Homeowner",
+      "avatar_color": "#2563EB"
+    },
+    {
+      "key": "provider",
+      "name": "Sam Patel",
+      "role_label": "Technician",
+      "avatar_color": "#059669"
+    }
+  ]
+}

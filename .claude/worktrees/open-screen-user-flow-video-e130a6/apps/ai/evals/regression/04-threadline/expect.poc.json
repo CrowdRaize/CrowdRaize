@@ -1,0 +1,12 @@
+{
+  "template": "ecommerce",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "browse_products",
+    "add_to_cart",
+    "pay_order",
+    "view_order"
+  ],
+  "forbid_text": [],
+  "min_fit_score": 4
+}

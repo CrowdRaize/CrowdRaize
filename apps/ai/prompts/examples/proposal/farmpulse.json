@@ -1,0 +1,83 @@
+{
+ "sample": "farmpulse",
+ "industry": "agtech",
+ "stage": "seed",
+ "approved_by": null,
+ "content": {
+  "purpose": {
+   "text": "This proposal explains why the company is raising money now, what the funds will be used for and which results the team commits to deliver. The team has spoken with dozens of freelancers and small agencies to understand how they track money week by week. Most of them rely on spreadsheets that break easily, and they say tax time is stressful because the numbers are never ready. The product focuses on one weekly routine so that users can finish in ten minutes and move on with their work. Early customers pay a simple monthly price, and the team follows usage closely to learn which features keep them subscribed."
+  },
+  "problem": {
+   "text": "Freelancers and very small agencies run real businesses but lack the tools and time to understand their cash position every week. The product focuses on one weekly routine so that users can finish in ten minutes and move on with their work. Early customers pay a simple monthly price, and the team follows usage closely to learn which features keep them subscribed. Because the product is built on standard web technology and a bank data aggregator, the cost of serving each account stays low. The team will use the funds to extend the runway, hire carefully and measure results at every milestone before spending more. Progress is reported openly so that investors can compare what was promised with what was delivered each quarter. Where the team lacks data, the documents say so plainly and label every estimate so that nothing is presented as a fact. Customer acquisition will start with referrals and accountant partners because these channels are cheap and build trust quickly. The plan assumes steady but modest growth, and the team prefers to prove retention before it spends heavily on marketing. Support is handled by the founders at this stage, which keeps feedback loops short and helps the product improve every week."
+  },
+  "solution": {
+   "text": "The product connects to existing bank and invoice data and turns it into a short weekly view of cash, taxes and unpaid invoices. Because the product is built on standard web technology and a bank data aggregator, the cost of serving each account stays low. The team will use the funds to extend the runway, hire carefully and measure results at every milestone before spending more. Progress is reported openly so that investors can compare what was promised with what was delivered each quarter. Where the team lacks data, the documents say so plainly and label every estimate so that nothing is presented as a fact. Customer acquisition will start with referrals and accountant partners because these channels are cheap and build trust quickly. The plan assumes steady but modest growth, and the team prefers to prove retention before it spends heavily on marketing. Support is handled by the founders at this stage, which keeps feedback loops short and helps the product improve every week. Security and privacy matter because the product handles financial data, so the team limits access and avoids storing more than necessary. Competition is real, and the team expects incumbents to respond, so the focus stays on simplicity rather than feature count."
+  },
+  "market": {
+   "text": "The first customers are self-employed professionals in the United States who invoice clients and pay their own taxes. Progress is reported openly so that investors can compare what was promised with what was delivered each quarter. Where the team lacks data, the documents say so plainly and label every estimate so that nothing is presented as a fact. Customer acquisition will start with referrals and accountant partners because these channels are cheap and build trust quickly. The plan assumes steady but modest growth, and the team prefers to prove retention before it spends heavily on marketing. Support is handled by the founders at this stage, which keeps feedback loops short and helps the product improve every week. Security and privacy matter because the product handles financial data, so the team limits access and avoids storing more than necessary. Competition is real, and the team expects incumbents to respond, so the focus stays on simplicity rather than feature count."
+  },
+  "business_model": {
+   "text": "The company charges a flat monthly subscription per account and plans to add a paid option for sharing data with accountants. Customer acquisition will start with referrals and accountant partners because these channels are cheap and build trust quickly. The plan assumes steady but modest growth, and the team prefers to prove retention before it spends heavily on marketing. Support is handled by the founders at this stage, which keeps feedback loops short and helps the product improve every week. Security and privacy matter because the product handles financial data, so the team limits access and avoids storing more than necessary. Competition is real, and the team expects incumbents to respond, so the focus stays on simplicity rather than feature count. Each milestone in the plan is written as an outcome that can be verified, such as a number of paying accounts or a launched feature. The founders understand that early stage investing carries a high risk of loss and have tried to describe the main risks honestly. Further detail on risks, assumptions and data gaps is available in the feasibility report that accompanies this proposal. The team has spoken with dozens of freelancers and small agencies to understand how they track money week by week."
+  },
+  "plan": [
+   {
+    "month": 3,
+    "deliverable": "One hundred paying accounts reached and reported",
+    "share_of_funds_pct": "20.00"
+   },
+   {
+    "month": 6,
+    "deliverable": "Accountant sharing add-on released to customers",
+    "share_of_funds_pct": "25.00"
+   },
+   {
+    "month": 9,
+    "deliverable": "Three accountant partnerships signed and active",
+    "share_of_funds_pct": "25.00"
+   },
+   {
+    "month": 12,
+    "deliverable": "One thousand paying accounts with retention report",
+    "share_of_funds_pct": "30.00"
+   }
+  ],
+  "team": {
+   "text": "The founders bring direct experience of small business operations and have shipped the first version of the product themselves. Support is handled by the founders at this stage, which keeps feedback loops short and helps the product improve every week. Security and privacy matter because the product handles financial data, so the team limits access and avoids storing more than necessary. Competition is real, and the team expects incumbents to respond, so the focus stays on simplicity rather than feature count."
+  },
+  "financial": {
+   "text": "The offer and the use of funds are shown in the tables of this section and are copied from the founder's pitch record. Competition is real, and the team expects incumbents to respond, so the focus stays on simplicity rather than feature count. Each milestone in the plan is written as an outcome that can be verified, such as a number of paying accounts or a launched feature. The founders understand that early stage investing carries a high risk of loss and have tried to describe the main risks honestly. Further detail on risks, assumptions and data gaps is available in the feasibility report that accompanies this proposal."
+  },
+  "risks": [
+   {
+    "id": "r1",
+    "risk": "Customer growth may be slower than planned",
+    "mitigation": "Test referral and accountant channels early and stop weak ones"
+   },
+   {
+    "id": "r5",
+    "risk": "The business depends on a few key people",
+    "mitigation": "Document key systems and hire a second engineer"
+   },
+   {
+    "id": "r2",
+    "risk": "Small accounts may cancel quickly",
+    "mitigation": "Track cohorts and improve first-week onboarding"
+   },
+   {
+    "id": "r4",
+    "risk": "Larger competitors may cut prices",
+    "mitigation": "Compete on simplicity and keep costs low"
+   },
+   {
+    "id": "r3",
+    "risk": "The bank data provider may fail",
+    "mitigation": "Keep manual import available as a fallback"
+   }
+  ],
+  "next_steps": [
+   "Review the feasibility report and this proposal",
+   "Ask the founders questions through the platform",
+   "Decide independently whether the offer fits your own situation"
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "template": "booking",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "browse_slots",
+    "pick_slot",
+    "confirm_booking",
+    "view_bookings"
+  ],
+  "forbid_text": [],
+  "min_fit_score": 4
+}

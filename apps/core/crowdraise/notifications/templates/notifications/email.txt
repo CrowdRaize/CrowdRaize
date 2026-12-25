@@ -1,0 +1,10 @@
+{{ product_name }}
+
+{{ title }}
+
+{{ body }}
+{% if link %}
+Open: {{ link }}
+{% endif %}
+--
+{% if mandatory %}This message is about your account security or money and cannot be turned off.{% else %}You can change which emails you receive in Settings → Notifications.{% endif %}

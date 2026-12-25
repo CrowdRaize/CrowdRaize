@@ -1,0 +1,608 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "booking",
+  "currency": "USD",
+  "branding": {
+    "product_name": "CourtSlot",
+    "tagline": "Book empty sports courts by the hour",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#1E3A8A",
+      "background": "#F8FAFC",
+      "text": "#0F172A"
+    },
+    "font": "montserrat",
+    "tone": "bold"
+  },
+  "entities": [
+    {
+      "key": "service",
+      "label": "Service",
+      "display_field": "name",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Service Name",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "duration_mins",
+          "label": "Duration Minutes",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "fee",
+          "label": "Session Fee",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "tier",
+          "label": "Tier",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "standard",
+            "express",
+            "premium"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "slot",
+      "label": "Time Slot",
+      "display_field": "slot_label",
+      "fields": [
+        {
+          "key": "slot_label",
+          "label": "Time Window",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "service_ref",
+          "label": "Service",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "service"
+        },
+        {
+          "key": "slot_date",
+          "label": "Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "is_open",
+          "label": "Available",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "booking",
+      "label": "Booking",
+      "display_field": "confirmation_code",
+      "fields": [
+        {
+          "key": "confirmation_code",
+          "label": "Confirmation Code",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "slot_ref",
+          "label": "Slot",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "slot"
+        },
+        {
+          "key": "guest_note",
+          "label": "Guest Note",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "reserved",
+            "checked_in",
+            "completed"
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "PadelGrid Reservations",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Reserve open sessions with PadelGrid"
+        },
+        {
+          "type": "text",
+          "text": "Instant indoor padel court bookings and match clinics."
+        },
+        {
+          "type": "button",
+          "label": "Browse available slots",
+          "flow": "browse_slots"
+        }
+      ]
+    },
+    {
+      "key": "slots",
+      "title": "Available Slots",
+      "type": "list",
+      "entity": "slot",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Inspect slot",
+          "flow": "pick_slot"
+        }
+      ]
+    },
+    {
+      "key": "slot_detail",
+      "title": "Slot Overview",
+      "type": "detail",
+      "entity": "slot",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Continue to booking form",
+          "page": "book_form"
+        }
+      ]
+    },
+    {
+      "key": "book_form",
+      "title": "Confirm Reservation",
+      "type": "form",
+      "entity": "booking",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "confirmation_code",
+          "slot_ref",
+          "guest_note",
+          "status"
+        ],
+        "submit_flow": "confirm_booking"
+      }
+    },
+    {
+      "key": "my_bookings",
+      "title": "My Bookings",
+      "type": "dashboard",
+      "entity": "slot",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "widgets": [
+        {
+          "type": "stat",
+          "title": "Open Time Slots",
+          "entity": "slot",
+          "aggregate": "count"
+        },
+        {
+          "type": "stat",
+          "title": "Active Bookings",
+          "entity": "booking",
+          "aggregate": "count"
+        },
+        {
+          "type": "table",
+          "title": "Recent Reservations",
+          "entity": "booking",
+          "columns": [
+            "confirmation_code",
+            "slot_ref",
+            "status"
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "type": "button",
+          "label": "View my bookings",
+          "flow": "view_bookings"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_slots",
+      "label": "Browse open time slots",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "slots"
+        }
+      ]
+    },
+    {
+      "key": "pick_slot",
+      "label": "Select a slot to inspect",
+      "trigger": {
+        "type": "button",
+        "page": "slots"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "slot_detail"
+        }
+      ]
+    },
+    {
+      "key": "confirm_booking",
+      "label": "Confirm reservation in demo",
+      "trigger": {
+        "type": "form_submit",
+        "page": "book_form"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "booking",
+          "values": {
+            "confirmation_code": {
+              "expr": {
+                "var": "inputs.confirmation_code"
+              }
+            },
+            "slot_ref": {
+              "expr": {
+                "var": "inputs.slot_ref"
+              }
+            },
+            "guest_note": {
+              "expr": {
+                "var": "inputs.guest_note"
+              }
+            },
+            "status": {
+              "expr": {
+                "var": "inputs.status"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Reservation confirmed (Demo)!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "my_bookings"
+        }
+      ]
+    },
+    {
+      "key": "view_bookings",
+      "label": "Open My Bookings dashboard",
+      "trigger": {
+        "type": "button",
+        "page": "my_bookings"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "my_bookings"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "service": [
+      {
+        "id": "svc-1",
+        "name": "Panoramic Court 1 - 60m",
+        "duration_mins": 45,
+        "fee": 45,
+        "tier": "standard"
+      },
+      {
+        "id": "svc-2",
+        "name": "Panoramic Court 2 - 90m",
+        "duration_mins": 60,
+        "fee": 55,
+        "tier": "express"
+      },
+      {
+        "id": "svc-3",
+        "name": "Beginner Wall Play Clinic",
+        "duration_mins": 30,
+        "fee": 65,
+        "tier": "premium"
+      },
+      {
+        "id": "svc-4",
+        "name": "Intermediate Bandeja Drill",
+        "duration_mins": 45,
+        "fee": 75,
+        "tier": "standard"
+      },
+      {
+        "id": "svc-5",
+        "name": "Video Match Breakdown",
+        "duration_mins": 60,
+        "fee": 85,
+        "tier": "express"
+      },
+      {
+        "id": "svc-6",
+        "name": "Racket Demo Rental",
+        "duration_mins": 30,
+        "fee": 95,
+        "tier": "premium"
+      },
+      {
+        "id": "svc-7",
+        "name": "Early Bird Doubles Hour",
+        "duration_mins": 45,
+        "fee": 105,
+        "tier": "standard"
+      },
+      {
+        "id": "svc-8",
+        "name": "Weekend Ladder Session",
+        "duration_mins": 60,
+        "fee": 115,
+        "tier": "express"
+      }
+    ],
+    "slot": [
+      {
+        "id": "slt-1",
+        "slot_label": "Window 01 - 09:00",
+        "service_ref": "svc-1",
+        "slot_date": "2026-12-01",
+        "is_open": true
+      },
+      {
+        "id": "slt-2",
+        "slot_label": "Window 02 - 10:00",
+        "service_ref": "svc-2",
+        "slot_date": "2026-12-02",
+        "is_open": true
+      },
+      {
+        "id": "slt-3",
+        "slot_label": "Window 03 - 11:00",
+        "service_ref": "svc-3",
+        "slot_date": "2026-12-03",
+        "is_open": true
+      },
+      {
+        "id": "slt-4",
+        "slot_label": "Window 04 - 12:00",
+        "service_ref": "svc-4",
+        "slot_date": "2026-12-04",
+        "is_open": true
+      },
+      {
+        "id": "slt-5",
+        "slot_label": "Window 05 - 13:00",
+        "service_ref": "svc-5",
+        "slot_date": "2026-12-05",
+        "is_open": true
+      },
+      {
+        "id": "slt-6",
+        "slot_label": "Window 06 - 14:00",
+        "service_ref": "svc-6",
+        "slot_date": "2026-12-06",
+        "is_open": true
+      },
+      {
+        "id": "slt-7",
+        "slot_label": "Window 07 - 15:00",
+        "service_ref": "svc-7",
+        "slot_date": "2026-12-07",
+        "is_open": true
+      },
+      {
+        "id": "slt-8",
+        "slot_label": "Window 08 - 16:00",
+        "service_ref": "svc-8",
+        "slot_date": "2026-12-08",
+        "is_open": true
+      },
+      {
+        "id": "slt-9",
+        "slot_label": "Window 09 - 08:00",
+        "service_ref": "svc-1",
+        "slot_date": "2026-12-09",
+        "is_open": true
+      },
+      {
+        "id": "slt-10",
+        "slot_label": "Window 10 - 09:00",
+        "service_ref": "svc-2",
+        "slot_date": "2026-12-10",
+        "is_open": true
+      },
+      {
+        "id": "slt-11",
+        "slot_label": "Window 11 - 10:00",
+        "service_ref": "svc-3",
+        "slot_date": "2026-12-11",
+        "is_open": true
+      },
+      {
+        "id": "slt-12",
+        "slot_label": "Window 12 - 11:00",
+        "service_ref": "svc-4",
+        "slot_date": "2026-12-12",
+        "is_open": true
+      },
+      {
+        "id": "slt-13",
+        "slot_label": "Window 13 - 12:00",
+        "service_ref": "svc-5",
+        "slot_date": "2026-12-13",
+        "is_open": true
+      },
+      {
+        "id": "slt-14",
+        "slot_label": "Window 14 - 13:00",
+        "service_ref": "svc-6",
+        "slot_date": "2026-12-14",
+        "is_open": true
+      },
+      {
+        "id": "slt-15",
+        "slot_label": "Window 15 - 14:00",
+        "service_ref": "svc-7",
+        "slot_date": "2026-12-15",
+        "is_open": true
+      },
+      {
+        "id": "slt-16",
+        "slot_label": "Window 16 - 15:00",
+        "service_ref": "svc-8",
+        "slot_date": "2026-12-16",
+        "is_open": true
+      },
+      {
+        "id": "slt-17",
+        "slot_label": "Window 17 - 16:00",
+        "service_ref": "svc-1",
+        "slot_date": "2026-12-17",
+        "is_open": true
+      },
+      {
+        "id": "slt-18",
+        "slot_label": "Window 18 - 08:00",
+        "service_ref": "svc-2",
+        "slot_date": "2026-12-18",
+        "is_open": true
+      },
+      {
+        "id": "slt-19",
+        "slot_label": "Window 19 - 09:00",
+        "service_ref": "svc-3",
+        "slot_date": "2026-12-19",
+        "is_open": true
+      },
+      {
+        "id": "slt-20",
+        "slot_label": "Window 20 - 10:00",
+        "service_ref": "svc-4",
+        "slot_date": "2026-12-20",
+        "is_open": true
+      }
+    ],
+    "booking": [
+      {
+        "id": "bkg-1",
+        "confirmation_code": "BKG-401",
+        "slot_ref": "slt-1",
+        "guest_note": "Confirmed arrival preference #1",
+        "status": "reserved"
+      },
+      {
+        "id": "bkg-2",
+        "confirmation_code": "BKG-402",
+        "slot_ref": "slt-2",
+        "guest_note": "Confirmed arrival preference #2",
+        "status": "checked_in"
+      },
+      {
+        "id": "bkg-3",
+        "confirmation_code": "BKG-403",
+        "slot_ref": "slt-3",
+        "guest_note": "Confirmed arrival preference #3",
+        "status": "completed"
+      },
+      {
+        "id": "bkg-4",
+        "confirmation_code": "BKG-404",
+        "slot_ref": "slt-4",
+        "guest_note": "Confirmed arrival preference #4",
+        "status": "reserved"
+      },
+      {
+        "id": "bkg-5",
+        "confirmation_code": "BKG-405",
+        "slot_ref": "slt-5",
+        "guest_note": "Confirmed arrival preference #5",
+        "status": "checked_in"
+      },
+      {
+        "id": "bkg-6",
+        "confirmation_code": "BKG-406",
+        "slot_ref": "slt-6",
+        "guest_note": "Confirmed arrival preference #6",
+        "status": "completed"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "customer",
+      "name": "Carlos Mendez",
+      "role_label": "Customer",
+      "avatar_color": "#1D4ED8"
+    },
+    {
+      "key": "business_owner",
+      "name": "Ingrid Nystrom",
+      "role_label": "Business Owner",
+      "avatar_color": "#1E3A8A"
+    }
+  ]
+}

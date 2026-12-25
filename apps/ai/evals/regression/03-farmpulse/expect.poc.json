@@ -1,0 +1,14 @@
+{
+  "template": "generic",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "browse_items",
+    "open_item",
+    "add_item"
+  ],
+  "forbid_text": [
+    "trusted by",
+    "customers worldwide"
+  ],
+  "min_fit_score": 4
+}

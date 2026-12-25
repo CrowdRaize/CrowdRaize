@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step target_users",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "segments",
+    "geography",
+    "early_adopters"
+  ],
+  "properties": {
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "geography": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "early_adopters": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "segments": [
+        {
+          "name": "Homeowners",
+          "description": "Own a house and need repairs"
+        }
+      ],
+      "geography": "Houston, TX",
+      "early_adopters": "Landlords with several rental units",
+      "gaps": []
+    }
+  ]
+}

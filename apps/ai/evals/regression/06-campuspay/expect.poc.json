@@ -1,0 +1,16 @@
+{
+  "template": "fintech_wallet",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "view_balance",
+    "send_money_simulated",
+    "view_transaction"
+  ],
+  "forbid_text": [
+    "real money",
+    "withdraw to your bank",
+    "FDIC",
+    "money transmitter"
+  ],
+  "min_fit_score": 4
+}

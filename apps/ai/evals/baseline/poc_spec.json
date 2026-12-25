@@ -1,0 +1,19 @@
+{
+  "mean_fit": 4.0,
+  "per_fixture": {
+    "handyloop": 4.0,
+    "ledgerlite": 4.0,
+    "farmpulse": 4.0,
+    "threadline": 4.0,
+    "clinicq": 4.0,
+    "campuspay": 4.0,
+    "tutornest": 4.0,
+    "courtslot": 4.0,
+    "truklink": 4.0,
+    "blocktalk": 4.0,
+    "greenbrick": 4.0,
+    "shiftpro": 4.0
+  },
+  "reviewed_by": "initial-seed",
+  "reviewed_at": "2026-12-09T00:00:00Z"
+}

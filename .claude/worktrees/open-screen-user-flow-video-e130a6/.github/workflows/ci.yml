@@ -1,0 +1,407 @@
+# CrowdRaise CI (PLAT-F03): lint, tests on real Postgres 17 / Redis 8, security scans, image builds.
+# Every job must pass; there is no continue-on-error anywhere.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.12"
+  PROVIDER_MODE: fake
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1 # astral publishes exact tags only (no floating v10)
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/*/uv.lock"
+      # Core's mypy run loads Django settings (django-stubs plugin); the example env has only placeholders.
+      - name: Provide local env
+        run: cp infra/.env.example infra/.env
+      - name: ruff + mypy (all apps) and env-example check
+        run: make lint
+
+  test-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30 # --maxfail=1 over the whole suite (FUND and later modules added ~5 min)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: crowdraise_test
+          POSTGRES_USER: crowdraise
+          POSTGRES_PASSWORD: crowdraise
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crowdraise -d crowdraise_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://crowdraise:crowdraise@localhost:5432/crowdraise_test
+      REDIS_URL: redis://localhost:6379/0
+      S3_ENDPOINT_URL: http://localhost:9000
+      S3_BUCKET: crowdraise-ci
+      S3_ACCESS_KEY: ciaccesskey
+      S3_SSE: ""
+    defaults:
+      run:
+        working-directory: apps/core
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start ClamAV (first boot downloads signatures; it loads while dependencies install)
+        working-directory: .
+        run: docker run -d --name clamav -p 3310:3310 clamav/clamav-debian:1.4
+      - uses: astral-sh/setup-uv@v10.4.1 # astral publishes exact tags only (no floating v10)
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/core/uv.lock"
+      - name: Generate per-run Django secret and audit HMAC keys
+        run: |
+          key="$(openssl rand -hex 32)"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+          audit_key="$(openssl rand -base64 48)"
+          echo "::add-mask::$audit_key"
+          echo "AUDIT_HMAC_KEY=$audit_key" >> "$GITHUB_ENV"
+          enc_key="$(openssl rand -base64 32)"
+          echo "::add-mask::$enc_key"
+          echo "ENCRYPTION_KEYS={\"ci1\":\"$enc_key\"}" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_ACTIVE_KID=ci1" >> "$GITHUB_ENV"
+          s3_secret="$(openssl rand -hex 20)"
+          echo "::add-mask::$s3_secret"
+          echo "S3_SECRET_KEY=$s3_secret" >> "$GITHUB_ENV"
+          jwt_key="$(openssl rand -base64 32)"
+          echo "::add-mask::$jwt_key"
+          echo "SERVICE_JWT_KEYS={\"ci1\":\"$jwt_key\"}" >> "$GITHUB_ENV"
+          echo "SERVICE_JWT_ACTIVE_KID=ci1" >> "$GITHUB_ENV"
+          user_jwt_key="$(openssl rand -base64 48)"
+          echo "::add-mask::$user_jwt_key"
+          echo "JWT_SIGNING_KEY=$user_jwt_key" >> "$GITHUB_ENV"
+          preview_key="$(openssl rand -base64 32)"
+          echo "::add-mask::$preview_key"
+          echo "POC_PREVIEW_SIGNING_KEY=$preview_key" >> "$GITHUB_ENV"
+      - name: Install the AI service environment (a Core test starts the real AI app under uvicorn)
+        run: uv sync --project ../ai --frozen
+      - name: Install the real-time gateway environment (pipeline tests start it under uvicorn)
+        run: uv sync --project ../realtime --frozen
+      - name: Install libmagic and start MinIO (S3 for the file-storage tests)
+        working-directory: .
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER="$S3_ACCESS_KEY" -e MINIO_ROOT_PASSWORD="$S3_SECRET_KEY" \
+            pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/ready && break; sleep 2; done
+      - name: Wait for ClamAV
+        working-directory: .
+        run: |
+          for i in $(seq 1 90); do docker exec clamav clamdscan --ping 1 >/dev/null 2>&1 && exit 0; sleep 5; done
+          docker logs --tail 50 clamav; exit 1
+      - name: pytest (real Postgres + Redis + MinIO + ClamAV + live AI service)
+        run: uv run pytest -q --maxfail=1 --cov=crowdraise --cov-report=xml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-core
+          path: apps/core/coverage.xml
+          if-no-files-found: error
+
+  qa-docs:
+    # PITCH-F13: no AI and no secrets. Stored outputs, renderers, code checks and the fixtures' assertions.
+    needs: test-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: crowdraise_test
+          POSTGRES_USER: crowdraise
+          POSTGRES_PASSWORD: crowdraise
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crowdraise -d crowdraise_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://crowdraise:crowdraise@localhost:5432/crowdraise_test
+      REDIS_URL: redis://localhost:6379/0
+      S3_ENDPOINT_URL: http://localhost:9000
+      S3_BUCKET: crowdraise-ci
+      S3_ACCESS_KEY: ciaccesskey
+      S3_SSE: ""
+    defaults:
+      run:
+        working-directory: apps/core
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/core/uv.lock"
+      - name: Per-run keys (nothing here is a real secret)
+        run: |
+          echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "AUDIT_HMAC_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEYS={\"ci1\":\"$(openssl rand -base64 32)\"}" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_ACTIVE_KID=ci1" >> "$GITHUB_ENV"
+          echo "S3_SECRET_KEY=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
+          echo "SERVICE_JWT_KEYS={\"ci1\":\"$(openssl rand -base64 32)\"}" >> "$GITHUB_ENV"
+          echo "SERVICE_JWT_ACTIVE_KID=ci1" >> "$GITHUB_ENV"
+          echo "JWT_SIGNING_KEY=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "POC_PREVIEW_SIGNING_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1
+        working-directory: .
+      - run: uv run python manage.py migrate --noinput
+      - run: uv run python manage.py qa_run --mode offline --stage documents
+
+  test-ai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/ai
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1 # astral publishes exact tags only (no floating v10)
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/ai/uv.lock"
+      - name: pytest
+        run: uv run pytest -q
+
+  test-poc-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      REDIS_URL: redis://localhost:6379/0
+      S3_ENDPOINT_URL: http://localhost:9000
+      S3_BUCKET: crowdraise-ci
+      POC_RUNTIME_S3_ACCESS_KEY: ciaccesskey
+    defaults:
+      run:
+        working-directory: apps/poc-runtime
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/poc-runtime/uv.lock"
+      - name: Generate per-run keys and start MinIO
+        working-directory: .
+        run: |
+          s3_secret="$(openssl rand -hex 20)"
+          echo "::add-mask::$s3_secret"
+          echo "POC_RUNTIME_S3_SECRET_KEY=$s3_secret" >> "$GITHUB_ENV"
+          echo "POC_PREVIEW_SIGNING_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "SERVICE_JWT_KEYS={\"ci1\":\"$(openssl rand -base64 32)\"}" >> "$GITHUB_ENV"
+          echo "SERVICE_JWT_ACTIVE_KID=ci1" >> "$GITHUB_ENV"
+          docker run -d --name minio-poc -p 9000:9000 \
+            -e MINIO_ROOT_USER="$POC_RUNTIME_S3_ACCESS_KEY" -e MINIO_ROOT_PASSWORD="$s3_secret" \
+            pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://localhost:9000/minio/health/ready
+      - name: Create the runtime test bucket
+        run: |
+          AWS_ACCESS_KEY_ID="$POC_RUNTIME_S3_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$POC_RUNTIME_S3_SECRET_KEY" \
+            aws --endpoint-url "$S3_ENDPOINT_URL" s3 mb "s3://$S3_BUCKET" --region us-east-1
+      - name: pytest
+        run: uv run pytest -q
+
+  test-rt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      REDIS_URL: redis://localhost:6379/0
+    defaults:
+      run:
+        working-directory: apps/realtime
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1 # astral publishes exact tags only (no floating v10)
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/realtime/uv.lock"
+      - name: pytest
+        run: uv run pytest -q
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks needs the history of the pushed commit range
+      - uses: astral-sh/setup-uv@v10.4.1 # astral publishes exact tags only (no floating v10)
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "apps/*/uv.lock"
+      - name: pip-audit (fixable vulnerabilities fail) and bandit -ll, per app
+        run: make security
+      # gitleaks CLI instead of gitleaks/gitleaks-action: the action needs a registered (free) license key on organization
+      # repositories; the CLI is the same scanner with the same default rules. Pinned version + SHA-256 check.
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $archive" | sha256sum --check --strict
+          tar -xzf "$archive" gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          rm -f "$archive" gitleaks
+          gitleaks version
+      - name: gitleaks (pushed commit range, or the PR's commits)
+        env:
+          EVENT: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$HEAD_SHA"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            range="$PUSH_BEFORE..$HEAD_SHA"
+          else
+            range="$HEAD_SHA" # new branch: scan its whole history
+          fi
+          echo "Scanning $range"
+          gitleaks git --log-opts="$range" --redact --verbose --exit-code 1 .
+
+  docker:
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DOCKER_BUILD_RECORD_UPLOAD: "false" # coverage.xml stays the only workflow artifact
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: crowdraise
+          POSTGRES_USER: crowdraise
+          POSTGRES_PASSWORD: crowdraise
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crowdraise -d crowdraise"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build core
+        uses: docker/build-push-action@v7
+        with:
+          context: apps/core
+          build-contexts: |
+            schemas=packages/schemas
+            pocspec=packages/poc-spec
+          tags: crowdraise-core:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=core
+          cache-to: type=gha,mode=max,scope=core
+      - name: Build ai
+        uses: docker/build-push-action@v7
+        with:
+          context: apps/ai
+          build-contexts: |
+            schemas=packages/schemas
+          tags: crowdraise-ai:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=ai
+          cache-to: type=gha,mode=max,scope=ai
+      - name: Build realtime
+        uses: docker/build-push-action@v7
+        with:
+          context: apps/realtime
+          tags: crowdraise-realtime:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=realtime
+          cache-to: type=gha,mode=max,scope=realtime
+      - name: Image sizes (limit 400 MB each)
+        run: |
+          status=0
+          for app in core ai realtime; do
+            # Sum uncompressed layers once. Containerd's disk usage also includes compressed blobs.
+            bytes=$(docker history --human=false --format '{{.Size}}' "crowdraise-$app:ci" | awk '{total += $1} END {print total}')
+            test "$bytes" -gt 0
+            mb=$((bytes / 1000000))
+            echo "crowdraise-$app: ${mb} MB"
+            if [ "$mb" -ge 400 ]; then echo "::error::crowdraise-$app is ${mb} MB (limit 400 MB)"; status=1; fi
+          done
+          exit $status
+      - name: Images run as uid 10001
+        run: |
+          for app in core ai realtime; do
+            uid=$(docker run --rm "crowdraise-$app:ci" id -u)
+            echo "crowdraise-$app uid=$uid"
+            [ "$uid" = "10001" ]
+          done
+      - name: Core boots from environment only and answers /health/live
+        run: |
+          docker run -d --name core-smoke --network host \
+            -e DJANGO_SECRET_KEY="$(openssl rand -hex 32)" \
+            -e AUDIT_HMAC_KEY="$(openssl rand -base64 48)" \
+            -e ENCRYPTION_KEYS="{\"ci1\":\"$(openssl rand -base64 32)\"}" \
+            -e ENCRYPTION_ACTIVE_KID=ci1 \
+            -e SERVICE_JWT_KEYS="{\"ci1\":\"$(openssl rand -base64 32)\"}" \
+            -e SERVICE_JWT_ACTIVE_KID=ci1 \
+            -e JWT_SIGNING_KEY="$(openssl rand -base64 48)" \
+            -e POC_PREVIEW_SIGNING_KEY="$(openssl rand -base64 32)" \
+            -e DATABASE_URL=postgres://crowdraise:crowdraise@localhost:5432/crowdraise \
+            -e REDIS_URL=redis://localhost:6379/0 \
+            crowdraise-core:ci
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8000/health/live; then echo; echo "up after ~$((i / 2)) s"; exit 0; fi
+            sleep 0.5
+          done
+          docker logs core-smoke
+          exit 1
+      - name: Core refuses to start without DJANGO_SECRET_KEY
+        run: |
+          if docker run --rm crowdraise-core:ci > nosecret.log 2>&1; then
+            echo "::error::Core started without DJANGO_SECRET_KEY"; exit 1
+          fi
+          grep -q "DJANGO_SECRET_KEY" nosecret.log
+
+  # --- web jobs: owned by the frontend engineer (A-31) ---
+  # The apps/web lint, type-check, test and build jobs are added here by the frontend engineer.

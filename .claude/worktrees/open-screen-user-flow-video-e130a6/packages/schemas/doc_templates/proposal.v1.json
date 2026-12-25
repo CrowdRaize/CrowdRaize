@@ -1,0 +1,157 @@
+{
+  "template_version": "doc_template.proposal.v1",
+  "kind": "proposal",
+  "format": "pdf",
+  "layout": {
+    "page": "letter",
+    "pages": "6-10"
+  },
+  "sections": [
+    {
+      "key": "purpose",
+      "title": "Purpose of this raise",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 100,
+            "max_words": 150
+          }
+        }
+      }
+    },
+    {
+      "key": "problem",
+      "title": "Problem and opportunity",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 200,
+            "max_words": 300
+          }
+        }
+      }
+    },
+    {
+      "key": "solution",
+      "title": "Solution and product",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 200,
+            "max_words": 300
+          }
+        }
+      }
+    },
+    {
+      "key": "market",
+      "title": "Market and customers",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 150,
+            "max_words": 250
+          }
+        }
+      }
+    },
+    {
+      "key": "business_model",
+      "title": "Business model and go-to-market",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 200,
+            "max_words": 300
+          }
+        }
+      }
+    },
+    {
+      "key": "plan",
+      "title": "Implementation plan",
+      "slots": {
+        "$": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "month",
+              "deliverable",
+              "share_of_funds_pct"
+            ],
+            "min_rows": 4,
+            "max_rows": 8,
+            "column_max_words": 30,
+            "sum_field": "share_of_funds_pct",
+            "sum_to": "100.00",
+            "increasing_field": "month"
+          }
+        }
+      }
+    },
+    {
+      "key": "team",
+      "title": "Team and governance",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 80,
+            "max_words": 150
+          }
+        }
+      }
+    },
+    {
+      "key": "financial",
+      "title": "Financial plan and the offer",
+      "slots": {
+        "text": {
+          "type": "text",
+          "limits": {
+            "min_words": 100,
+            "max_words": 200
+          }
+        }
+      }
+    },
+    {
+      "key": "risks",
+      "title": "Risks and mitigations",
+      "slots": {
+        "$": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "id",
+              "risk",
+              "mitigation"
+            ],
+            "min_rows": 5,
+            "max_rows": 5,
+            "column_max_words": 30
+          }
+        }
+      }
+    },
+    {
+      "key": "next_steps",
+      "title": "Next steps",
+      "slots": {
+        "$": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 25,
+            "min_items": 3,
+            "max_items": 5
+          }
+        }
+      }
+    }
+  ]
+}

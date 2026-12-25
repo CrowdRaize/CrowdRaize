@@ -1,0 +1,444 @@
+{
+  "id": "b0dad954-393c-40a3-b416-b3a62074ef44",
+  "version": 4,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pdf",
+  "ai_generated": true,
+  "ai_model": "gpt-6.3-astra",
+  "template_version": "doc_template.feasibility.v1",
+  "created_at": "2026-12-16T18:14:59.127354Z",
+  "stale": false,
+  "job_id": "5bfab278-2f8c-4cc7-b1c3-e5268a338c70",
+  "quality": {
+    "scores": {
+      "clarity": 4,
+      "grounding": 4,
+      "consistency": 4,
+      "specificity": 4,
+      "completeness": 3,
+      "investor_usefulness": 3
+    },
+    "status": "passed",
+    "attempts": 1,
+    "weighted": "3.75",
+    "code_issues": [],
+    "weak_sections": [
+      "market",
+      "business_model",
+      "overview",
+      "financials"
+    ]
+  },
+  "content": {
+    "swot": {
+      "threats": [
+        "Bundled inventory tools may limit willingness to pay.",
+        "Distribution regulations may restrict transfer revenue.",
+        "Changing wholesaler policies may reduce recommendation accuracy."
+      ],
+      "strengths": [
+        "Direct experience operating an independent pharmacy.",
+        "Working barcode scanner and expiry alerts.",
+        "Signed commitments for local pilot testing."
+      ],
+      "weaknesses": [
+        "No established recurring revenue.",
+        "Incomplete wholesaler return integrations.",
+        "Unverified acquisition costs and customer retention."
+      ],
+      "opportunities": [
+        "Replace manual shelf checks with targeted expiry reviews.",
+        "Extend return guidance across additional wholesalers.",
+        "Expand through independent pharmacy owner networks after validating savings."
+      ]
+    },
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 2250",
+      "funding_ask_minor": 40000000
+    },
+    "legal": {
+      "items": [
+        {
+          "area": "Securities offering",
+          "risk": "H",
+          "status": "Offering exemption and filing arrangements not supplied.",
+          "requirement": "Confirm the applicable SEC exemption, intermediary eligibility, offering disclosures, financial statement requirements and state notice obligations before soliciting investors."
+        },
+        {
+          "area": "Pharmacy licensing",
+          "risk": "H",
+          "status": "State-specific legal review not documented.",
+          "requirement": "Review Texas pharmacy rules and each expansion state's licensing requirements before facilitating medicine transfers or collecting transaction fees."
+        },
+        {
+          "area": "Drug distribution",
+          "risk": "H",
+          "status": "Transfer workflow and regulatory classification remain unresolved.",
+          "requirement": "Assess Drug Supply Chain Security Act obligations, authorized trading partner status, transaction documentation and applicable wholesale distribution licensing requirements."
+        },
+        {
+          "area": "Controlled substances",
+          "risk": "H",
+          "status": "Eligible medicine categories and exclusions were not supplied.",
+          "requirement": "Determine applicable DEA and state restrictions before supporting transfers involving controlled medicines."
+        },
+        {
+          "area": "Health information privacy",
+          "risk": "M",
+          "status": "Founder reports no patient data storage. Integration data flows require verification.",
+          "requirement": "Assess HIPAA business associate obligations if integrations expose protected health information. Restrict data collection to inventory information where possible."
+        },
+        {
+          "area": "State privacy",
+          "risk": "M",
+          "status": "Privacy policies and applicability assessment not provided.",
+          "requirement": "Assess applicable state privacy laws, including CCPA thresholds, employee account data handling and breach notification duties."
+        }
+      ]
+    },
+    "risks": [
+      {
+        "risk": "Pilot pharmacies decline paid subscriptions",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Measure recovered inventory value and labor savings against the subscription expense before requesting renewal."
+      },
+      {
+        "risk": "Staff omit scans during busy receiving periods",
+        "impact": "H",
+        "likelihood": "H",
+        "mitigation": "Observe receiving workflows and reconcile scanned inventory against invoices and physical shelf counts."
+      },
+      {
+        "risk": "Wholesaler return guidance proves inaccurate",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Validate recommendations against current written policies and actual return decisions."
+      },
+      {
+        "risk": "Transfer activity triggers additional licensing obligations",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Keep transfers disabled until counsel confirms permitted activities and documentation requirements."
+      },
+      {
+        "risk": "Existing pharmacy software reduces demand for a separate subscription",
+        "impact": "M",
+        "likelihood": "H",
+        "mitigation": "Compare pilot results with existing inventory tools and identify measurable incremental savings."
+      },
+      {
+        "risk": "Offline synchronization creates inconsistent lot records",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Test interrupted connections, duplicate scans and conflicting updates before production deployment."
+      },
+      {
+        "risk": "Operating expenses exceed available capital before recurring revenue develops",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Track monthly cash balances and link hiring commitments to paid conversions and retention."
+      }
+    ],
+    "market": {
+      "segment": "Independent retail pharmacies in the United States, initially targeting owner-operated stores in Texas that receive medicines from established wholesalers and rely on manual expiry checks.",
+      "competitors": [
+        {
+          "name": "PioneerRx",
+          "offer": "Inventory functionality bundled with pharmacy management software.",
+          "price": "Not provided",
+          "our_difference": "Dedicated expiry scanning and planned wholesaler return guidance."
+        },
+        {
+          "name": "Liberty",
+          "offer": "Inventory functionality within a pharmacy management system.",
+          "price": "Not provided",
+          "our_difference": "Focused mobile scanning and proposed offline expiry tracking."
+        },
+        {
+          "name": "Datarithm",
+          "offer": "Pharmacy purchasing optimization.",
+          "price": "Not provided",
+          "our_difference": "Focus on existing stock approaching expiry rather than purchasing decisions."
+        },
+        {
+          "name": "Spreadsheets",
+          "offer": "Manual inventory and expiry tracking.",
+          "price": "Not provided",
+          "our_difference": "Barcode capture and scheduled expiry alerts reduce manual data entry."
+        }
+      ],
+      "tam_sam_som": [
+        {
+          "basis": "TAM: No broader addressable market calculation was supplied.",
+          "value_minor": null
+        },
+        {
+          "basis": "SAM: The founder calculated annual subscription potential using the national independent pharmacy count and proposed monthly store price. The calculation excludes transfer fees.",
+          "value_minor": null
+        },
+        {
+          "basis": "SOM: The founder supplied a store acquisition target but no validated sales capacity, conversion rate or obtainable market calculation.",
+          "value_minor": null
+        }
+      ]
+    },
+    "product": {
+      "dependencies": [
+        "AWS hosting infrastructure",
+        "GS1 barcode parsing libraries",
+        "NDC drug database",
+        "Wholesaler return policies and integration access",
+        "Reliable offline storage and synchronization"
+      ],
+      "build_feasibility": "The existing mobile scanner and web dashboard demonstrate that barcode capture and expiry alerts are technically feasible. Remaining work includes testing offline synchronization, handling incomplete barcode information, maintaining accurate lot records and connecting wholesaler return policies to individual inventory items. The team should verify return recommendations against actual wholesaler decisions before relying on them in production."
+    },
+    "computed": {
+      "score": 56,
+      "verdict": "viable"
+    },
+    "overview": {
+      "summary": "The proposed application helps independent pharmacies track medicine expiry dates, identify stock eligible for return and reduce manual shelf checks. Pharmacy owners interviewed in Texas reported that expired inventory creates a recurring expense. Signed pilot letters indicate interest, although the business has not yet generated revenue. The working prototype reads medicine barcodes and sends expiry alerts. Wholesaler return integrations remain unfinished, and the team needs to demonstrate that staff can capture inventory accurately during routine receiving. The business plans to charge a monthly subscription per store and collect fees on eligible inventory transfers. Subscription revenue depends on pharmacies finding enough savings to justify the additional software expense. Transfer revenue also depends on regulatory clearance and participation by other pharmacies. The founding team combines pharmacy operating experience with backend engineering experience. The immediate priority is to establish whether the application reduces write-offs and staff workload under normal store conditions. Paid pilot conversion, reliable return eligibility information and documented compliance procedures are necessary before expanding beyond the initial market.",
+      "concerns": [
+        "No collected revenue or evidence of sustained subscription retention.",
+        "Wholesaler return integrations remain unfinished.",
+        "Inter-pharmacy transfers introduce regulatory and operational requirements beyond expiry tracking."
+      ],
+      "strengths": [
+        "Pharmacy ownership experience informs the design of receiving and expiry workflows.",
+        "A working prototype demonstrates barcode scanning and expiry alerts.",
+        "Signed pilot letters provide access to pharmacies for field testing."
+      ]
+    },
+    "scorecard": {
+      "legal": {
+        "score": 43,
+        "rationale": "Avoiding patient data limits privacy exposure, but medicine transfers and related fees require detailed legal review."
+      },
+      "market": {
+        "score": 67,
+        "rationale": "Owner interviews and pilot commitments support the problem, but demand outside the initial geography remains untested."
+      },
+      "solution": {
+        "score": 69,
+        "rationale": "Core scanning and alerts work in a prototype. Return eligibility, offline reliability and measurable savings still need validation."
+      },
+      "financials": {
+        "score": 35,
+        "rationale": "No revenue history, operating expense breakdown, acquisition costs or retention data support a reliable forecast."
+      },
+      "business_model": {
+        "score": 54,
+        "rationale": "Store subscriptions are straightforward, but willingness to pay remains unproven and transfer fees depend on regulatory review."
+      },
+      "team_operations": {
+        "score": 68,
+        "rationale": "Relevant pharmacy and engineering experience supports pilot execution. Dedicated compliance, integration and sales responsibilities remain unclear."
+      }
+    },
+    "financials": {
+      "projection": [
+        {
+          "year": 1,
+          "net_minor": -18000000,
+          "costs_minor": 21000000,
+          "revenue_minor": 3000000
+        },
+        {
+          "year": 2,
+          "net_minor": -13500000,
+          "costs_minor": 28500000,
+          "revenue_minor": 15000000
+        },
+        {
+          "year": 3,
+          "net_minor": 6000000,
+          "costs_minor": 39000000,
+          "revenue_minor": 45000000
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "Average paying store counts reach 20, 100 and 300 across successive projection years.",
+          "label": "Estimate"
+        },
+        {
+          "text": "Realized monthly subscription revenue averages 125 per paying store after discounts.",
+          "label": "Estimate"
+        },
+        {
+          "text": "Annual operating costs reach 210,000, 285,000 and 390,000 as engineering, onboarding and support expand.",
+          "label": "Estimate"
+        },
+        {
+          "text": "Transfer fees contribute no revenue during the projection period pending regulatory and operational validation.",
+          "label": "Estimate"
+        },
+        {
+          "text": "Projected costs include staffing, hosting, integration development, sales, support and compliance expenses.",
+          "label": "Estimate"
+        }
+      ],
+      "use_of_funds": [
+        {
+          "pct": "45.00",
+          "item": "Product and engineering"
+        },
+        {
+          "pct": "25.00",
+          "item": "Sales and onboarding"
+        },
+        {
+          "pct": "15.00",
+          "item": "Wholesaler integrations"
+        },
+        {
+          "pct": "10.00",
+          "item": "Compliance and legal"
+        },
+        {
+          "pct": "5.00",
+          "item": "Operations"
+        }
+      ],
+      "break_even_month": {
+        "gap": true,
+        "note": "Annual projections do not establish the monthly subscription growth and expenditure timing needed to determine break-even."
+      }
+    },
+    "next_steps": [
+      "Collect baseline write-offs, receiving time and shelf-check workload before activating pilot alerts.",
+      "Measure paid conversion and realized savings separately for each participating pharmacy.",
+      "Confirm wholesaler integration access and validate return eligibility against completed returns.",
+      "Obtain legal opinions on transfer fees, pharmacy licensing and drug distribution obligations.",
+      "Build a monthly cash forecast using actual staffing, infrastructure, onboarding and compliance costs."
+    ],
+    "operations": {
+      "team_gaps": [
+        "No designated pharmaceutical distribution compliance specialist.",
+        "No identified owner for wholesaler commercial agreements and integration access.",
+        "Dedicated sales and onboarding capacity has not been documented."
+      ],
+      "milestones": [
+        {
+          "month": "Pilot preparation",
+          "outcome": "Record baseline write-offs, shelf-check time and receiving procedures at participating stores."
+        },
+        {
+          "month": "Pilot launch",
+          "outcome": "Validate barcode accuracy, offline synchronization and alert delivery during routine pharmacy operations."
+        },
+        {
+          "month": "Pilot completion",
+          "outcome": "Compare actual write-offs and staff workload against baseline and document paid subscription decisions."
+        },
+        {
+          "month": "Before transfer launch",
+          "outcome": "Obtain a documented legal assessment and establish permitted transaction categories and recordkeeping procedures."
+        },
+        {
+          "month": "Before geographic expansion",
+          "outcome": "Demonstrate repeatable onboarding, reliable return recommendations and positive store-level contribution margins."
+        }
+      ]
+    },
+    "business_model": {
+      "unit_economics": {
+        "cac": {
+          "gap": true,
+          "note": "No sales expenditure or completed paying customer acquisition data was provided."
+        },
+        "ltv": {
+          "gap": true,
+          "note": "No paid retention history or contribution margin data is available."
+        },
+        "price": {
+          "basis": "The founder supplied a standard monthly store price and discounted pilot terms. Realized subscription pricing remains unverified.",
+          "value": null
+        },
+        "gross_margin": {
+          "gap": true,
+          "note": "Hosting, database licensing, integration and store support costs are missing."
+        },
+        "payback_months": {
+          "gap": true,
+          "note": "Acquisition cost and monthly gross profit per store are unknown."
+        }
+      },
+      "revenue_streams": [
+        "Monthly software subscription charged per pharmacy location.",
+        "Proposed fee based on recovered inventory value from legally permitted inter-pharmacy transfers."
+      ]
+    },
+    "assumptions_and_gaps": [
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.cac",
+        "text": "No sales expenditure or completed paying customer acquisition data was provided."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.gross_margin",
+        "text": "Hosting, database licensing, integration and store support costs are missing."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.ltv",
+        "text": "No paid retention history or contribution margin data is available."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.payback_months",
+        "text": "Acquisition cost and monthly gross profit per store are unknown."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[0]",
+        "text": "Average paying store counts reach 20, 100 and 300 across successive projection years."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[1]",
+        "text": "Realized monthly subscription revenue averages 125 per paying store after discounts."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[2]",
+        "text": "Annual operating costs reach 210,000, 285,000 and 390,000 as engineering, onboarding and support expand."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[3]",
+        "text": "Transfer fees contribute no revenue during the projection period pending regulatory and operational validation."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[4]",
+        "text": "Projected costs include staffing, hosting, integration development, sales, support and compliance expenses."
+      },
+      {
+        "kind": "data_gap",
+        "path": "financials.break_even_month",
+        "text": "Annual projections do not establish the monthly subscription growth and expenditure timing needed to determine break-even."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.som",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.tam",
+        "text": "Not provided by the founder."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Seasonal two-sided marketplace with a small founding team.",
+ "facts": {
+  "name": "CourtSlot",
+  "ask_minor": 40000000,
+  "equity_pct": "7.50"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ }
+}

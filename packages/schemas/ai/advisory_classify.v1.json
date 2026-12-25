@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Advisory question classification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "category",
+    "search_query"
+  ],
+  "properties": {
+    "category": {
+      "enum": [
+        "market",
+        "competitor",
+        "product",
+        "finance",
+        "other"
+      ]
+    },
+    "search_query": {
+      "type": "string",
+      "maxLength": 200
+    }
+  },
+  "examples": [
+    {
+      "category": "other",
+      "search_query": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step equity_offered",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "equity_pct"
+  ],
+  "properties": {
+    "equity_pct": {
+      "type": "string",
+      "pattern": "^\\d{1,3}\\.\\d{2}$"
+    },
+    "instrument_note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "equity_pct": "10.00",
+      "instrument_note": "Common equity via SAFE",
+      "gaps": []
+    }
+  ]
+}

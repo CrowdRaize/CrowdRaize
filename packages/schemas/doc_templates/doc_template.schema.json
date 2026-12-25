@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "doc_template",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "template_version",
+    "kind",
+    "format",
+    "sections"
+  ],
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "list",
+            "table",
+            "score",
+            "number_with_basis",
+            "assumption",
+            "data_gap",
+            "object"
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min_words": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_words": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "min_items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "item_max_words": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "exact_items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "min_rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "min_assumptions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "column_max_words": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "item_type": {
+              "enum": [
+                "assumption",
+                "text"
+              ]
+            },
+            "sum_field": {
+              "type": "string"
+            },
+            "sum_to": {
+              "type": "string"
+            },
+            "increasing_field": {
+              "type": "string"
+            }
+          }
+        },
+        "allow_gap": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/slot"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "template_version": {
+      "type": "string",
+      "pattern": "^doc_template\\.[a-z_]+\\.v\\d+$"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "format": {
+      "enum": [
+        "pdf",
+        "pptx"
+      ]
+    },
+    "container": {
+      "enum": [
+        "sections",
+        "slides"
+      ]
+    },
+    "layout": {
+      "type": "object"
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "title",
+          "slots"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "slots": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/slot"
+            }
+          },
+          "code_built": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

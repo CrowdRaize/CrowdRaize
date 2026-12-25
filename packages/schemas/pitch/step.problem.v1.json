@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step problem",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statement",
+    "who_has_it",
+    "current_workarounds",
+    "evidence"
+  ],
+  "properties": {
+    "statement": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600
+    },
+    "who_has_it": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "current_workarounds": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "statement": "Homeowners in Houston wait five or more days for a plumber and get no price up front.",
+      "who_has_it": "Homeowners in Houston with urgent repairs",
+      "current_workarounds": [
+        "Phone a few local plumbers"
+      ],
+      "evidence": [
+        "12 of 15 homeowners interviewed waited over 4 days"
+      ],
+      "gaps": []
+    }
+  ]
+}

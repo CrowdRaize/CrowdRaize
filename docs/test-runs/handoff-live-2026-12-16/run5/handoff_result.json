@@ -1,0 +1,566 @@
+{
+  "artifacts": {
+    "kinds": {
+      "feasibility": {
+        "latest": {
+          "id": "b0dad954-393c-40a3-b416-b3a62074ef44",
+          "version": 4,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.3-astra",
+          "template_version": "doc_template.feasibility.v1",
+          "created_at": "2026-12-16T18:14:59.127354Z",
+          "stale": false,
+          "job_id": "5bfab278-2f8c-4cc7-b1c3-e5268a338c70",
+          "quality": {
+            "scores": {
+              "clarity": 4,
+              "grounding": 4,
+              "consistency": 4,
+              "specificity": 4,
+              "completeness": 3,
+              "investor_usefulness": 3
+            },
+            "status": "passed",
+            "attempts": 1,
+            "weighted": "3.75",
+            "code_issues": [],
+            "weak_sections": [
+              "market",
+              "business_model",
+              "overview",
+              "financials"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "b0dad954-393c-40a3-b416-b3a62074ef44",
+            "version": 4,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.3-astra",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T18:14:59.127354Z",
+            "stale": false,
+            "job_id": "5bfab278-2f8c-4cc7-b1c3-e5268a338c70",
+            "quality": {
+              "scores": {
+                "clarity": 4,
+                "grounding": 4,
+                "consistency": 4,
+                "specificity": 4,
+                "completeness": 3,
+                "investor_usefulness": 3
+              },
+              "status": "passed",
+              "attempts": 1,
+              "weighted": "3.75",
+              "code_issues": [],
+              "weak_sections": [
+                "market",
+                "business_model",
+                "overview",
+                "financials"
+              ]
+            }
+          },
+          {
+            "id": "2d9b78f4-a17b-4e24-b7f6-a9d13d27204d",
+            "version": 3,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T18:04:29.455477Z",
+            "stale": false,
+            "job_id": "89dc6634-26ff-4998-b275-426342360ae8",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "slot_validation_failed"
+          },
+          {
+            "id": "549f1ffd-e778-4f14-ad41-adbd83502a20",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T17:59:59.406044Z",
+            "stale": false,
+            "job_id": "5f243050-2bf1-4d2f-ac03-826ec0c74e00",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "TypeError"
+          },
+          {
+            "id": "17b69640-bd7c-410a-9715-2408a4cfb6d0",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T17:51:11.514354Z",
+            "stale": false,
+            "job_id": "8227afef-d974-4259-89eb-ec1b88303b62",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "slot_validation_failed"
+          }
+        ]
+      },
+      "deck": {
+        "latest": {
+          "id": "fc5d2ddf-333c-428f-9394-538f3af23179",
+          "version": 5,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pptx",
+          "ai_generated": true,
+          "ai_model": "gpt-6.1-terra",
+          "template_version": "doc_template.deck.v1",
+          "created_at": "2026-12-16T18:21:44.497837Z",
+          "stale": false,
+          "job_id": "5255a330-3639-48c0-814e-8697974a08ee",
+          "quality": {
+            "scores": {
+              "clarity": 4,
+              "grounding": 2,
+              "consistency": 3,
+              "specificity": 2,
+              "completeness": 3,
+              "investor_usefulness": 2
+            },
+            "status": "flagged",
+            "attempts": 2,
+            "weighted": "2.50",
+            "code_issues": [],
+            "weak_sections": [
+              "market",
+              "business_model",
+              "traction",
+              "financials",
+              "contact"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "fc5d2ddf-333c-428f-9394-538f3af23179",
+            "version": 5,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "gpt-6.1-terra",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T18:21:44.497837Z",
+            "stale": false,
+            "job_id": "5255a330-3639-48c0-814e-8697974a08ee",
+            "quality": {
+              "scores": {
+                "clarity": 4,
+                "grounding": 2,
+                "consistency": 3,
+                "specificity": 2,
+                "completeness": 3,
+                "investor_usefulness": 2
+              },
+              "status": "flagged",
+              "attempts": 2,
+              "weighted": "2.50",
+              "code_issues": [],
+              "weak_sections": [
+                "market",
+                "business_model",
+                "traction",
+                "financials",
+                "contact"
+              ]
+            }
+          },
+          {
+            "id": "4233328f-0f3a-4e4c-bce8-9ad17cf2f51f",
+            "version": 4,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T18:14:59.135702Z",
+            "stale": false,
+            "job_id": "8a2e2ed1-e737-4b5c-ab41-42535312074f",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "text_overflow"
+          },
+          {
+            "id": "4e027e50-3503-4e92-bbb4-13e845c12f55",
+            "version": 3,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T18:04:29.460887Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "dde29841-c23c-451a-a03b-7e7c36fadbd7",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T17:59:59.411182Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "c7860c46-fbeb-4676-b7f1-fa883cc6f854",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T17:51:11.520628Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          }
+        ]
+      },
+      "proposal": {
+        "latest": {
+          "id": "c6588d05-8908-428e-b003-20a6c8b5f566",
+          "version": 4,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.3-astra",
+          "template_version": "doc_template.proposal.v1",
+          "created_at": "2026-12-16T18:14:59.137235Z",
+          "stale": false,
+          "job_id": "be3ab7db-c346-41c9-8950-6808721adf34",
+          "quality": {
+            "scores": {
+              "clarity": 4,
+              "grounding": 2,
+              "consistency": 3,
+              "specificity": 4,
+              "completeness": 3,
+              "investor_usefulness": 3
+            },
+            "status": "flagged",
+            "attempts": 2,
+            "weighted": "3.00",
+            "code_issues": [],
+            "weak_sections": [
+              "financial",
+              "shared.market_table",
+              "plan",
+              "business_model"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "c6588d05-8908-428e-b003-20a6c8b5f566",
+            "version": 4,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.3-astra",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T18:14:59.137235Z",
+            "stale": false,
+            "job_id": "be3ab7db-c346-41c9-8950-6808721adf34",
+            "quality": {
+              "scores": {
+                "clarity": 4,
+                "grounding": 2,
+                "consistency": 3,
+                "specificity": 4,
+                "completeness": 3,
+                "investor_usefulness": 3
+              },
+              "status": "flagged",
+              "attempts": 2,
+              "weighted": "3.00",
+              "code_issues": [],
+              "weak_sections": [
+                "financial",
+                "shared.market_table",
+                "plan",
+                "business_model"
+              ]
+            }
+          },
+          {
+            "id": "e0081081-8c2a-428e-adad-8e960dd769a7",
+            "version": 3,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T18:04:29.462110Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "0af82773-2cc2-44c4-b080-82a259c020ce",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T17:59:59.412293Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "0bff35c6-3eed-4090-b3e7-d0a08eb92638",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T17:51:11.523432Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          }
+        ]
+      },
+      "summary": {
+        "latest": {
+          "id": "d062645c-89fa-46cc-8dd8-3b8d93458b65",
+          "version": 4,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.1-terra",
+          "template_version": "doc_template.summary.v1",
+          "created_at": "2026-12-16T18:14:59.138494Z",
+          "stale": false,
+          "job_id": "fa895dbc-3272-4a44-9ded-e8c98c4009ea",
+          "quality": {
+            "scores": {
+              "clarity": 4,
+              "grounding": 3,
+              "consistency": 3,
+              "specificity": 3,
+              "completeness": 3,
+              "investor_usefulness": 3
+            },
+            "status": "flagged",
+            "attempts": 2,
+            "weighted": "3.10",
+            "code_issues": [],
+            "weak_sections": [
+              "assumptions_and_gaps",
+              "market",
+              "problem",
+              "traction",
+              "solution"
+            ]
+          }
+        },
+        "history": [
+          {
+            "id": "d062645c-89fa-46cc-8dd8-3b8d93458b65",
+            "version": 4,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.1-terra",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T18:14:59.138494Z",
+            "stale": false,
+            "job_id": "fa895dbc-3272-4a44-9ded-e8c98c4009ea",
+            "quality": {
+              "scores": {
+                "clarity": 4,
+                "grounding": 3,
+                "consistency": 3,
+                "specificity": 3,
+                "completeness": 3,
+                "investor_usefulness": 3
+              },
+              "status": "flagged",
+              "attempts": 2,
+              "weighted": "3.10",
+              "code_issues": [],
+              "weak_sections": [
+                "assumptions_and_gaps",
+                "market",
+                "problem",
+                "traction",
+                "solution"
+              ]
+            }
+          },
+          {
+            "id": "76b4f38b-1a03-493a-a5fa-e094ac6df1d2",
+            "version": 3,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T18:04:29.463145Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "c53a1cd0-df4a-4176-9c61-05ec3e8be756",
+            "version": 2,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T17:59:59.413211Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          },
+          {
+            "id": "b369c10c-dea8-46a6-a6a7-1b6829c04c62",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T17:51:11.525177Z",
+            "stale": false,
+            "job_id": null,
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "feasibility_failed"
+          }
+        ]
+      }
+    },
+    "context_version": 1,
+    "generating": false,
+    "all_ready": true
+  },
+  "poc": {
+    "poc_id": "tzgrhvrusw",
+    "status": "live",
+    "template": "saas_dashboard",
+    "tier": "default",
+    "live_version": 1,
+    "latest_version": 1,
+    "version_count": 1,
+    "expires_at": "2027-06-14T18:01:17Z",
+    "last_edited_at": "2026-12-16T17:53:24Z",
+    "published_at": "2026-12-16T17:53:32Z",
+    "generation_job_id": "c8ceac9d-85a1-4fa5-975d-9569b1e2b85a",
+    "last_generation_error": null,
+    "check_summary": {
+      "version": 1,
+      "status": "pass",
+      "hard": 0,
+      "soft": 0
+    },
+    "usage": {
+      "spec_generations": {
+        "used": 1,
+        "limit": 5,
+        "resets_at": "2026-12-17T00:00:00Z"
+      },
+      "ai_edits": {
+        "used": 0,
+        "limit": 20,
+        "resets_at": "2027-01-01T00:00:00Z"
+      },
+      "credits_spent_this_month": 0,
+      "charging_enabled": false,
+      "credits_available": false
+    },
+    "snapshot_pending": false,
+    "ai_generated": true,
+    "public_url": "https://poc.crowdraise.app/tzgrhvrusw",
+    "takedown_reason": null
+  }
+}

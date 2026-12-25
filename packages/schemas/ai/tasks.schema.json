@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI task registry",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["tier", "budget_class", "advisory_scope", "max_output_tokens", "streaming"],
+    "properties": {
+      "tier": {"enum": ["long", "chat", "classify"]},
+      "budget_class": {"enum": ["essential", "standard", "reducible"]},
+      "advisory_scope": {"enum": ["information_only", null]},
+      "max_output_tokens": {"type": "integer", "minimum": 1, "maximum": 32000},
+      "streaming": {"type": "boolean"}
+    }
+  }
+}

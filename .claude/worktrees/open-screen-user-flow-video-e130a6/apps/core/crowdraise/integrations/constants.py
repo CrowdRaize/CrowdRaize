@@ -1,0 +1,10 @@
+JIRA, NOTION = "jira", "notion"
+PROVIDERS = (JIRA, NOTION)
+PROVIDER_NAMES = {JIRA: "Jira", NOTION: "Notion"}
+OAUTH_PROVIDER = {JIRA: "oauth_atlassian", NOTION: "oauth_notion"}
+CONNECTED, ERROR, REVOKED = "connected", "error", "revoked"
+STATUSES = (CONNECTED, ERROR, REVOKED)
+STATE_TTL_MINUTES = 10
+REFRESH_MARGIN_SECONDS = 60
+MAX_RESOURCES = 20
+JIRA_SCOPES = ("read:jira-work", "read:jira-user", "offline_access")

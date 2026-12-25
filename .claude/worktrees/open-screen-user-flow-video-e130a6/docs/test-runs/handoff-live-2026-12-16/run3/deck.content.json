@@ -1,0 +1,277 @@
+{
+  "id": "dd535b0a-1b6a-4762-b593-50346f81fec9",
+  "version": 4,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pptx",
+  "ai_generated": true,
+  "ai_model": "gpt-6.1-terra",
+  "template_version": "doc_template.deck.v1",
+  "created_at": "2026-12-16T17:14:31.088031Z",
+  "stale": false,
+  "job_id": "33c37229-ec29-4aec-818b-3c53367e7875",
+  "quality": {
+    "scores": {
+      "clarity": 4,
+      "grounding": 2,
+      "consistency": 3,
+      "specificity": 3,
+      "completeness": 3,
+      "investor_usefulness": 3
+    },
+    "status": "flagged",
+    "attempts": 2,
+    "weighted": "2.80",
+    "code_issues": [],
+    "weak_sections": [
+      "market",
+      "contact",
+      "solution",
+      "financials",
+      "ask"
+    ]
+  },
+  "content": {
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 1720",
+      "funding_ask_minor": 40000000
+    },
+    "slides": [
+      {
+        "kind": "title",
+        "notes": "Welcome and thank you for your time. This deck introduces ShelfLife 1720, the problem we address, our solution and the funding we are raising. Every number in this deck is copied from our pitch record or from the feasibility report, so the documents always agree. Estimates are labelled as estimates throughout.",
+        "visual": {
+          "kind": "title",
+          "tagline": "Expiry tracking for independent pharmacies"
+        },
+        "bullets": [],
+        "headline": "ShelfLife 1720"
+      },
+      {
+        "kind": "problem",
+        "notes": "Independent pharmacies manage inventory with expiration dates, but the founder has not documented how often expired stock creates losses or how pharmacies currently handle the work. The immediate research priority is to gather historical write-off data and understand existing workflows before claiming a quantified problem.",
+        "visual": {
+          "kind": "big_stat",
+          "label": "Expiration-related losses at target pharmacies",
+          "value": "Not yet measured"
+        },
+        "bullets": [
+          "Expiration dates require ongoing attention",
+          "Unnoticed expirations may lead to inventory write-offs",
+          "Frequency and financial impact remain unverified"
+        ],
+        "headline": "Pharmacies need visibility into expiring inventory"
+      },
+      {
+        "kind": "solution",
+        "notes": "The proposed application focuses on helping independent pharmacies identify inventory approaching expiration. How expiration data enters the system and stays consistent with physical inventory remains to be established. Supervised testing should examine whether the workflow is reliable and useful without adding burdensome data entry for pharmacy staff.",
+        "visual": {
+          "kind": "steps",
+          "steps": [
+            "Capture expiration data",
+            "Identify approaching expirations",
+            "Review inventory"
+          ]
+        },
+        "bullets": [
+          "Focus on expiration dates at independent pharmacies",
+          "Aim to identify inventory approaching expiration",
+          "Data collection and reconciliation require testing"
+        ],
+        "headline": "Expiry tracking focuses on an inventory workflow"
+      },
+      {
+        "kind": "market",
+        "notes": "The defined application is expiration tracking for independent pharmacies in the United States. The feasibility report identifies gaps in pharmacy counts, spending assumptions, geographic coverage and purchasing behavior. Customer research is needed to identify an initial segment and support any market sizing estimate.",
+        "visual": {
+          "kind": "tam_sam_som",
+          "rows": [
+            {
+              "basis": "Total addressable market cannot be calculated without a supported pharmacy count and annual spending basis.",
+              "label": "TAM",
+              "value_minor": null
+            },
+            {
+              "basis": "Serviceable market cannot be calculated without geographic coverage, product compatibility and customer eligibility criteria.",
+              "label": "SAM",
+              "value_minor": null
+            },
+            {
+              "basis": "Obtainable market cannot be calculated without acquisition capacity, conversion evidence and a defined sales period.",
+              "label": "SOM",
+              "value_minor": null
+            }
+          ]
+        },
+        "bullets": [
+          "Focus on independent pharmacies in the United States",
+          "Priority locations and buyer roles remain undefined",
+          "Market size requires a supported spending basis"
+        ],
+        "headline": "Independent pharmacies are the initial market"
+      },
+      {
+        "kind": "business_model",
+        "notes": "The founder has not specified how pharmacies would be charged. The feasibility report includes a subscription pricing estimate for research, not a founder-approved price. Interviews and pilots can test willingness to pay, while acquisition spending, service costs and retention must be measured before unit economics can be assessed.",
+        "visual": {
+          "kind": "streams",
+          "streams": [
+            {
+              "gap": true,
+              "note": "The founder has not specified how pharmacies would be charged or which services would generate revenue."
+            }
+          ],
+          "unit_economics": {
+            "cac": {
+              "gap": true,
+              "note": "No sales expenditure or customer acquisition data was supplied."
+            },
+            "ltv": {
+              "gap": true,
+              "note": "Customer revenue, retention and gross margin data are unavailable."
+            },
+            "price": {
+              "gap": true,
+              "note": "No proposed or tested customer price was supplied."
+            },
+            "gross_margin": {
+              "gap": true,
+              "note": "Revenue and direct service delivery costs are unavailable."
+            },
+            "payback_months": {
+              "gap": true,
+              "note": "Customer acquisition cost and monthly gross profit per customer are unavailable."
+            }
+          }
+        },
+        "bullets": [
+          "Revenue streams and pricing are not established",
+          "Test willingness to pay with pharmacy operators",
+          "Acquisition costs and retention are unknown"
+        ],
+        "headline": "The revenue model remains to be tested"
+      },
+      {
+        "kind": "go_to_market",
+        "notes": "No customer acquisition channels have been supplied. A proposed starting point is direct discovery with independent pharmacy operators, followed by supervised pilots if suitable participants are found. These activities should test the problem, workflow and willingness to pay before the company commits to a broader sales approach.",
+        "visual": {
+          "kind": "timeline",
+          "channels": [
+            {
+              "when": "Discovery",
+              "channel": "Pharmacy operator interviews"
+            },
+            {
+              "when": "After initial discovery",
+              "channel": "Supervised pilots"
+            },
+            {
+              "when": "To be determined",
+              "channel": "Sales channels"
+            }
+          ]
+        },
+        "bullets": [
+          "Interview independent pharmacy operators",
+          "Explore supervised pilots to test workflows",
+          "Validate purchase decisions and willingness to pay"
+        ],
+        "headline": "Customer discovery comes before a sales plan"
+      },
+      {
+        "kind": "team",
+        "notes": "The leadership team brings experience relevant to the proposed application: independent pharmacy operations and backend engineering for logistics software. The available material does not specify delivery responsibilities or commercial capabilities. Clarifying those roles will help identify what support is needed for customer discovery, implementation and sales.",
+        "visual": {
+          "kind": "people",
+          "people": [
+            {
+              "name": "Sara Malik",
+              "role": "CEO",
+              "background": "Licensed pharmacist with 8 years running an independent pharmacy in Austin"
+            },
+            {
+              "name": "Omar Khan",
+              "role": "CTO",
+              "background": "6 years as a backend engineer at a logistics SaaS company"
+            }
+          ]
+        },
+        "bullets": [
+          "CEO has operated an independent pharmacy",
+          "CTO has backend logistics software experience",
+          "Commercial responsibilities remain undocumented"
+        ],
+        "headline": "Leadership combines pharmacy and backend experience"
+      },
+      {
+        "kind": "financials",
+        "notes": "The feasibility report provides an estimate for pricing and separate estimates for direct costs, acquisition spending and churn. These are sensitivity inputs, not validated operating results. A forecast and break-even estimate require an acquisition schedule, tested pricing, fixed expenses and direct service costs.",
+        "visual": {
+          "kind": "bar_chart",
+          "projection": [
+            {
+              "year": 1,
+              "net_minor": null,
+              "costs_minor": null,
+              "revenue_minor": null
+            },
+            {
+              "year": 2,
+              "net_minor": null,
+              "costs_minor": null,
+              "revenue_minor": null
+            },
+            {
+              "year": 3,
+              "net_minor": null,
+              "costs_minor": null,
+              "revenue_minor": null
+            }
+          ]
+        },
+        "bullets": [
+          "Revenue and operating expenses are unavailable",
+          "Break-even timing cannot yet be calculated",
+          "Report assumptions are for sensitivity analysis"
+        ],
+        "headline": "Financial projections need operating data"
+      },
+      {
+        "kind": "ask",
+        "notes": "The platform supplies the offering terms separately. The founder has not provided a use-of-funds plan, so the feasibility report leaves proceeds unallocated. Before committing expenditure, the company needs a budget and milestones covering product documentation, customer research and testing, with spending tied to evidence from those activities.",
+        "visual": {
+          "kind": "ask",
+          "currency": "USD",
+          "ask_minor": 40000000,
+          "equity_pct": "10.00",
+          "use_of_funds": []
+        },
+        "bullets": [
+          "Use of funds remains unallocated",
+          "Priorities include product documentation and customer research",
+          "Operating budget and milestones need founder approval"
+        ],
+        "headline": "Funding requires a defined expenditure plan"
+      },
+      {
+        "kind": "contact",
+        "notes": "Thank you for reading. If you would like to discuss ShelfLife 1720 further, use the contact details on this slide or open the full pitch page on CrowdRaise. The feasibility report contains the risks, assumptions and data gaps in detail, and we encourage every investor to read it before making any decision.",
+        "visual": {
+          "kind": "contact",
+          "email": "founder1@demo.crowdraise.app",
+          "poc_url": null
+        },
+        "bullets": [],
+        "headline": "Let's talk"
+      }
+    ],
+    "feasibility_version": 3
+  }
+}

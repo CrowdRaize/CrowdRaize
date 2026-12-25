@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "ClinicQ",
+ "tagline": "Walk-in clinic queue and check-in",
+ "industry": "healthtech",
+ "stage": "mvp",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

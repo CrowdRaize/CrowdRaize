@@ -1,0 +1,84 @@
+{
+ "meta": {
+  "fictional": true,
+  "source": "FakeLLM schema example, assembled by the real content functions; not yet human-reviewed"
+ },
+ "problem": {
+  "text": "Freelancers cannot see their weekly cash and tax position, so they rely on fragile spreadsheets and feel stress at tax time."
+ },
+ "solution": {
+  "text": "A simple app that connects to bank and invoice data and shows weekly cash, tax set-aside and unpaid invoices in minutes."
+ },
+ "market": {
+  "text": "Large self-employed segment in the United States, mostly served by tools built for bigger teams."
+ },
+ "business_model": {
+  "text": "Flat monthly subscription per account, with a paid accountant sharing add-on planned."
+ },
+ "traction": [
+  "Paying customers already use the product",
+  "Revenue is small but recurring",
+  "Retention data is being collected"
+ ],
+ "team": [
+  "Founders with small business operations experience",
+  "Product built and supported by the core team"
+ ],
+ "shared": {
+  "market_figures": [
+   {
+    "value_minor": null,
+    "basis": "No founder estimate was given"
+   },
+   {
+    "value_minor": null,
+    "basis": "No founder estimate was given"
+   },
+   {
+    "value_minor": null,
+    "basis": "No founder estimate was given"
+   }
+  ],
+  "ask_minor": 100000000,
+  "equity_pct": "8.00",
+  "top_uses": [
+   {
+    "item": "Engineering",
+    "pct": "60.00"
+   },
+   {
+    "item": "Marketing",
+    "pct": "40.00"
+   }
+  ],
+  "team": [
+   {
+    "name": "Alex Founder",
+    "role": "CEO"
+   }
+  ],
+  "state": null,
+  "score": 65,
+  "verdict": "viable"
+ },
+ "facts": {
+  "startup_name": "LedgerLite",
+  "tagline": "Bookkeeping that closes the month for small shops",
+  "funding_ask_minor": 100000000,
+  "currency": "USD",
+  "equity_pct": "8.00",
+  "team": [
+   "Alex Founder"
+  ]
+ },
+ "assumptions_and_gaps": [
+  {
+   "path": "identity.state",
+   "kind": "data_gap",
+   "text": "The founder's state is not available."
+  }
+ ],
+ "render_info": {
+  "pages": null
+ }
+}

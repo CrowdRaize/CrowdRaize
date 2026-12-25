@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "ShiftPro",
+ "tagline": "Shift scheduling for restaurants",
+ "industry": "saas",
+ "stage": "mvp",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

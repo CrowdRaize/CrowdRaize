@@ -1,0 +1,11 @@
+{
+  "template": "saas_dashboard",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "open_dashboard",
+    "open_record",
+    "add_record"
+  ],
+  "forbid_text": [],
+  "min_fit_score": 4
+}

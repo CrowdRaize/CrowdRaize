@@ -1,0 +1,207 @@
+{
+  "artifacts": {
+    "kinds": {
+      "feasibility": {
+        "latest": {
+          "id": "8d9515e9-4ec8-4bb1-bc7d-4161a2bb7866",
+          "version": 1,
+          "status": "ready",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "gpt-6.3-astra",
+          "template_version": "doc_template.feasibility.v1",
+          "created_at": "2026-12-16T17:45:08.232643Z",
+          "stale": false,
+          "job_id": "f0945897-a2bf-4b5e-890c-51c1658127de",
+          "quality": {
+            "reason": "ai_quota_exceeded",
+            "status": "unchecked",
+            "attempts": 1,
+            "code_issues": []
+          }
+        },
+        "history": [
+          {
+            "id": "8d9515e9-4ec8-4bb1-bc7d-4161a2bb7866",
+            "version": 1,
+            "status": "ready",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "gpt-6.3-astra",
+            "template_version": "doc_template.feasibility.v1",
+            "created_at": "2026-12-16T17:45:08.232643Z",
+            "stale": false,
+            "job_id": "f0945897-a2bf-4b5e-890c-51c1658127de",
+            "quality": {
+              "reason": "ai_quota_exceeded",
+              "status": "unchecked",
+              "attempts": 1,
+              "code_issues": []
+            }
+          }
+        ]
+      },
+      "deck": {
+        "latest": {
+          "id": "f3c08135-fd45-4430-8171-2a72a465c5a5",
+          "version": 1,
+          "status": "failed",
+          "context_version": 1,
+          "format": "pptx",
+          "ai_generated": true,
+          "ai_model": "",
+          "template_version": "doc_template.deck.v1",
+          "created_at": "2026-12-16T17:45:08.242937Z",
+          "stale": false,
+          "job_id": "efe3d832-6dc2-419e-a7ef-13bb12632ff1",
+          "quality": {
+            "status": "unchecked",
+            "attempts": 0
+          },
+          "error": "ai_quota_exceeded"
+        },
+        "history": [
+          {
+            "id": "f3c08135-fd45-4430-8171-2a72a465c5a5",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pptx",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.deck.v1",
+            "created_at": "2026-12-16T17:45:08.242937Z",
+            "stale": false,
+            "job_id": "efe3d832-6dc2-419e-a7ef-13bb12632ff1",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "ai_quota_exceeded"
+          }
+        ]
+      },
+      "proposal": {
+        "latest": {
+          "id": "b3b42239-0e8f-4b05-b9d5-4d0bfd74ebb6",
+          "version": 1,
+          "status": "failed",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "",
+          "template_version": "doc_template.proposal.v1",
+          "created_at": "2026-12-16T17:45:08.246754Z",
+          "stale": false,
+          "job_id": "a163e192-274f-4755-9959-5b300b26ba92",
+          "quality": {
+            "status": "unchecked",
+            "attempts": 0
+          },
+          "error": "ai_quota_exceeded"
+        },
+        "history": [
+          {
+            "id": "b3b42239-0e8f-4b05-b9d5-4d0bfd74ebb6",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.proposal.v1",
+            "created_at": "2026-12-16T17:45:08.246754Z",
+            "stale": false,
+            "job_id": "a163e192-274f-4755-9959-5b300b26ba92",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "ai_quota_exceeded"
+          }
+        ]
+      },
+      "summary": {
+        "latest": {
+          "id": "42a7a9cb-4630-4161-89e4-5359d3e98313",
+          "version": 1,
+          "status": "failed",
+          "context_version": 1,
+          "format": "pdf",
+          "ai_generated": true,
+          "ai_model": "",
+          "template_version": "doc_template.summary.v1",
+          "created_at": "2026-12-16T17:45:08.250526Z",
+          "stale": false,
+          "job_id": "a48c08ae-6143-4149-bfa3-bfe6ba672fd9",
+          "quality": {
+            "status": "unchecked",
+            "attempts": 0
+          },
+          "error": "ai_quota_exceeded"
+        },
+        "history": [
+          {
+            "id": "42a7a9cb-4630-4161-89e4-5359d3e98313",
+            "version": 1,
+            "status": "failed",
+            "context_version": 1,
+            "format": "pdf",
+            "ai_generated": true,
+            "ai_model": "",
+            "template_version": "doc_template.summary.v1",
+            "created_at": "2026-12-16T17:45:08.250526Z",
+            "stale": false,
+            "job_id": "a48c08ae-6143-4149-bfa3-bfe6ba672fd9",
+            "quality": {
+              "status": "unchecked",
+              "attempts": 0
+            },
+            "error": "ai_quota_exceeded"
+          }
+        ]
+      }
+    },
+    "context_version": 1,
+    "generating": false,
+    "all_ready": false
+  },
+  "poc": {
+    "poc_id": "xb7xgmdpb2",
+    "status": "draft",
+    "template": "healthtech_appointment",
+    "tier": "default",
+    "live_version": null,
+    "latest_version": null,
+    "version_count": 0,
+    "expires_at": "2027-03-16T17:45:08Z",
+    "last_edited_at": null,
+    "published_at": null,
+    "generation_job_id": "170f9857-556a-41b1-a8de-8716c36b0541",
+    "last_generation_error": {
+      "code": "ai_quota_exceeded",
+      "message": "You have reached today's AI usage limit. It resets at midnight UTC."
+    },
+    "check_summary": null,
+    "usage": {
+      "spec_generations": {
+        "used": 2,
+        "limit": 5,
+        "resets_at": "2026-12-17T00:00:00Z"
+      },
+      "ai_edits": {
+        "used": 0,
+        "limit": 20,
+        "resets_at": "2027-01-01T00:00:00Z"
+      },
+      "credits_spent_this_month": 0,
+      "charging_enabled": false,
+      "credits_available": false
+    },
+    "snapshot_pending": false,
+    "ai_generated": true,
+    "takedown_reason": null
+  }
+}

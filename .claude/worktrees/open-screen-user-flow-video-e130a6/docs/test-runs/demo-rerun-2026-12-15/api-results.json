@@ -1,0 +1,711 @@
+{
+  "checked_at": "2026-12-15T18:02:36.377574+00:00",
+  "ids": {
+    "new_startup": "ecbe9ff2-6480-411b-88b5-e3db337b5511",
+    "poc": "jxjtasug37",
+    "existing_contract": "918f575a-09ee-43b6-ace7-0376c6fe0a3b"
+  },
+  "checks": [
+    {
+      "check": "Core readiness",
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 34
+    },
+    {
+      "check": "Web homepage",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 2
+    },
+    {
+      "check": "Realtime readiness",
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 48
+    },
+    {
+      "check": "PoC runtime readiness",
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 162
+    },
+    {
+      "check": "Effective providers",
+      "method": "GET",
+      "path": "/api/v1/config",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 20
+    },
+    {
+      "check": "founder seed login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 61
+    },
+    {
+      "check": "investor seed login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 61
+    },
+    {
+      "check": "founder dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboards/founder",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 66
+    },
+    {
+      "check": "founder notifications",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "investor dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboards/investor",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 25
+    },
+    {
+      "check": "investor notifications",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 11
+    },
+    {
+      "check": "Investor discovery",
+      "method": "GET",
+      "path": "/api/v1/matching/feed",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 19
+    },
+    {
+      "check": "Investor preferences",
+      "method": "GET",
+      "path": "/api/v1/matching/preferences",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Create fresh demo startup",
+      "method": "POST",
+      "path": "/api/v1/startups",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "duration_ms": 26
+    },
+    {
+      "check": "Live Groq pitch problem",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1436
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "problem",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch solution",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 2216
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "solution",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch target_users",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1292
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "target_users",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch market",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 805
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "market",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch revenue_model",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1625
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "revenue_model",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch technology",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1481
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "technology",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch team",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 436
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "team",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch funding_ask",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1475
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "funding_ask",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Live Groq pitch equity_offered",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 780
+    },
+    {
+      "check": "Pitch turn outcome",
+      "step": "equity_offered",
+      "sufficient": true,
+      "error": null
+    },
+    {
+      "check": "Final new pitch status",
+      "method": "GET",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "New pitch completion",
+      "progress_pct": 100,
+      "completed": true
+    },
+    {
+      "check": "Generate new pitch documents",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/generate",
+      "status": 202,
+      "expected": [
+        200,
+        202
+      ],
+      "passed": true,
+      "duration_ms": 109
+    },
+    {
+      "check": "New artifact generation states",
+      "states": {
+        "feasibility": "failed",
+        "deck": "queued",
+        "proposal": "queued",
+        "summary": "queued"
+      }
+    },
+    {
+      "check": "New startup publish gate",
+      "method": "POST",
+      "path": "/api/v1/startups/ecbe9ff2-6480-411b-88b5-e3db337b5511/publish",
+      "status": 409,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 39,
+      "error": {
+        "code": "not_ready_to_publish",
+        "message": "This startup cannot be published yet.",
+        "details": {
+          "missing": [
+            "status_ready",
+            "artifacts_ready",
+            "issuer_missing"
+          ]
+        }
+      }
+    },
+    {
+      "check": "Founder startup list",
+      "method": "GET",
+      "path": "/api/v1/startups",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 17
+    },
+    {
+      "check": "Existing investor deals",
+      "method": "GET",
+      "path": "/api/v1/deals",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Read published pitch VerifyFlow AI",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/public",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Published startup demo state",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/poc",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Published PoC specification",
+      "method": "GET",
+      "path": "/api/rdtd87eau5/spec",
+      "status": 404,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 31,
+      "error": {
+        "code": "poc_not_available",
+        "message": "This demo is not available.",
+        "details": {}
+      }
+    },
+    {
+      "check": "Published PoC browser renderer",
+      "method": "GET",
+      "path": "/rdtd87eau5",
+      "status": 503,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 3
+    },
+    {
+      "check": "Read published pitch HandyLoop",
+      "method": "GET",
+      "path": "/api/v1/startups/e801c363-6ebd-4fea-bf35-6f9d20893fe4/public",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 20
+    },
+    {
+      "check": "Published startup demo state",
+      "method": "GET",
+      "path": "/api/v1/startups/e801c363-6ebd-4fea-bf35-6f9d20893fe4/poc",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 17
+    },
+    {
+      "check": "Published PoC specification",
+      "method": "GET",
+      "path": "/api/jxjtasug37/spec",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 19
+    },
+    {
+      "check": "Published PoC browser renderer",
+      "method": "GET",
+      "path": "/jxjtasug37",
+      "status": 503,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 2
+    },
+    {
+      "check": "Second seeded investor login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 46
+    },
+    {
+      "check": "Second investor deals",
+      "method": "GET",
+      "path": "/api/v1/deals",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 11
+    },
+    {
+      "check": "Founder contracts",
+      "method": "GET",
+      "path": "/api/v1/contracts",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Existing contract TERMINATED",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Legal draft read",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/draft",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Legal signatures read",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/signatures",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Existing contract phases",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/phases",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 8
+    },
+    {
+      "check": "Existing contract fees",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/fees",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Existing contract milestones",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/milestones",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Existing contract statement",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/statement",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Existing contract COMPLETED",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Legal draft read",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/draft",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 8
+    },
+    {
+      "check": "Legal signatures read",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/signatures",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 9
+    },
+    {
+      "check": "Existing contract phases",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/phases",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 8
+    },
+    {
+      "check": "Existing contract fees",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/fees",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 9
+    },
+    {
+      "check": "Existing contract milestones",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/milestones",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Existing contract statement",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/statement",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Payout account",
+      "method": "GET",
+      "path": "/api/v1/payouts/account",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 7
+    },
+    {
+      "check": "Workspace connections",
+      "method": "GET",
+      "path": "/api/v1/integrations/connections",
+      "status": 400,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 8,
+      "error": {
+        "code": "validation_error",
+        "message": "Invalid input.",
+        "details": {
+          "fields": {
+            "startup_id": [
+              "This field is required."
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

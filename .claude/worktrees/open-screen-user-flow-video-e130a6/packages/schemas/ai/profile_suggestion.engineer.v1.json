@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "profile suggestion (engineer)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suggested_fields",
+    "interview_complete"
+  ],
+  "properties": {
+    "suggested_fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "full_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "linkedin": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "website": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "github": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "interview_complete": {
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "suggested_fields": {
+        "full_name": "Eli Engineer",
+        "country": "US",
+        "state": "WA",
+        "headline": "Backend engineer",
+        "background": "Eight years building APIs.",
+        "skills": [
+          "Python",
+          "Postgres"
+        ],
+        "links": {
+          "github": "https://github.com/eli"
+        }
+      },
+      "interview_complete": false
+    }
+  ]
+}

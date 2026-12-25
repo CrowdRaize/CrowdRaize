@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "LedgerLite",
+ "tagline": "Bookkeeping that closes the month for small shops",
+ "industry": "fintech",
+ "stage": "seed",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

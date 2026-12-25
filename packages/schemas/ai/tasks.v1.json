@@ -1,0 +1,170 @@
+{
+  "platform_echo": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 1024,
+    "streaming": true
+  },
+  "platform_info_echo": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 1024,
+    "streaming": true
+  },
+  "pitch_turn": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 1500,
+    "streaming": false
+  },
+  "pitch_step_extract": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 1000,
+    "streaming": false
+  },
+  "artifact_feasibility": {
+    "tier": "long",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 8000,
+    "streaming": false
+  },
+  "artifact_deck": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 4000,
+    "streaming": false
+  },
+  "artifact_proposal": {
+    "tier": "long",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 6000,
+    "streaming": false
+  },
+  "artifact_summary": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 1500,
+    "streaming": false
+  },
+  "artifact_quality_check": {
+    "tier": "chat",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 1500,
+    "streaming": false
+  },
+  "onboarding_interview": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 600,
+    "streaming": true
+  },
+  "onboarding_extract": {
+    "tier": "classify",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 2000,
+    "streaming": false
+  },
+  "onboarding_cv_map": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 3000,
+    "streaming": false
+  },
+  "deal_agent": {
+    "tier": "chat",
+    "budget_class": "essential",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 1800,
+    "streaming": false
+  },
+  "orchestrator_extract": {
+    "tier": "classify",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 1200,
+    "streaming": false
+  },
+  "deal_summary_extract": {
+    "tier": "chat",
+    "budget_class": "essential",
+    "advisory_scope": null,
+    "max_output_tokens": 1500,
+    "streaming": false
+  },
+  "deal_review": {
+    "tier": "chat",
+    "budget_class": "essential",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 1000,
+    "streaming": false
+  },
+  "mcp_sync": {
+    "tier": "classify",
+    "budget_class": "essential",
+    "advisory_scope": null,
+    "max_output_tokens": 1,
+    "streaming": false
+  },
+  "poc_spec_generate": {
+    "tier": "classify",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 30000,
+    "streaming": false
+  },
+  "poc_chat_patch": {
+    "tier": "classify",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 6000,
+    "streaming": false
+  },
+  "poc_upgrade_codegen": {
+    "tier": "long",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 32000,
+    "streaming": false
+  },
+  "poc_fit_check": {
+    "tier": "classify",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 800,
+    "streaming": false
+  },
+  "contract_draft_generate": {
+    "tier": "chat",
+    "budget_class": "essential",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 4000,
+    "streaming": false
+  },
+  "advisory_answer": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 1200,
+    "streaming": true
+  },
+  "advisory_classify": {
+    "tier": "classify",
+    "budget_class": "standard",
+    "advisory_scope": null,
+    "max_output_tokens": 200,
+    "streaming": false
+  }
+}

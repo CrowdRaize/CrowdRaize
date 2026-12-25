@@ -1,0 +1,486 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "healthtech_appointment",
+  "currency": "USD",
+  "branding": {
+    "product_name": "ClinicQ",
+    "tagline": "Walk-in clinic queue and check-in",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#047857",
+      "secondary": "#065F46",
+      "background": "#F8FAFC",
+      "text": "#064E3B"
+    },
+    "font": "lato",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "provider",
+      "label": "Care Provider",
+      "display_field": "full_name",
+      "fields": [
+        {
+          "key": "full_name",
+          "label": "Provider Name",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "specialty",
+          "label": "Focus Area",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "gait_review",
+            "strength_rehab",
+            "mobility"
+          ]
+        },
+        {
+          "key": "consult_fee",
+          "label": "Simulated Visit Fee",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "telehealth_ready",
+          "label": "Video Visit",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "next_opening",
+          "label": "Next Opening",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "appointment",
+      "label": "Simulated Visit",
+      "display_field": "visit_code",
+      "fields": [
+        {
+          "key": "visit_code",
+          "label": "Visit Reference",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "provider_ref",
+          "label": "Provider",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "provider"
+        },
+        {
+          "key": "visit_date",
+          "label": "Visit Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "visit_status",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "scheduled",
+            "checked_in",
+            "completed"
+          ]
+        },
+        {
+          "key": "reason_note",
+          "label": "Visit Note",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "StridePT Booking Scheduling",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "StridePT Booking Visit Scheduler (Demo - not real)"
+        },
+        {
+          "type": "text",
+          "text": "Runner mobility and physical therapy session scheduler. Simulated scheduling preview only; not medical advice."
+        },
+        {
+          "type": "button",
+          "label": "Find a provider",
+          "flow": "find_provider"
+        }
+      ]
+    },
+    {
+      "key": "providers",
+      "title": "Care Providers",
+      "type": "list",
+      "entity": "provider",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Select time window",
+          "flow": "pick_time"
+        }
+      ]
+    },
+    {
+      "key": "provider_detail",
+      "title": "Provider Profile",
+      "type": "detail",
+      "entity": "provider",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Schedule demo visit",
+          "page": "book_visit"
+        }
+      ]
+    },
+    {
+      "key": "book_visit",
+      "title": "Book Simulated Visit",
+      "type": "form",
+      "entity": "appointment",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "visit_code",
+          "provider_ref",
+          "visit_date",
+          "visit_status",
+          "reason_note"
+        ],
+        "submit_flow": "book_appointment"
+      }
+    },
+    {
+      "key": "appointments_board",
+      "title": "Upcoming Visits (Demo)",
+      "type": "dashboard",
+      "entity": "provider",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "widgets": [
+        {
+          "type": "stat",
+          "title": "Listed Providers",
+          "entity": "provider",
+          "aggregate": "count"
+        },
+        {
+          "type": "stat",
+          "title": "Simulated Visits",
+          "entity": "appointment",
+          "aggregate": "count"
+        },
+        {
+          "type": "table",
+          "title": "Scheduled Visits",
+          "entity": "appointment",
+          "columns": [
+            "visit_code",
+            "provider_ref",
+            "visit_date",
+            "visit_status"
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Refresh appointments",
+          "flow": "view_appointments"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "find_provider",
+      "label": "Browse care providers",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "providers"
+        }
+      ]
+    },
+    {
+      "key": "pick_time",
+      "label": "Open provider availability",
+      "trigger": {
+        "type": "button",
+        "page": "providers"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "provider_detail"
+        }
+      ]
+    },
+    {
+      "key": "book_appointment",
+      "label": "Book a simulated visit",
+      "trigger": {
+        "type": "form_submit",
+        "page": "book_visit"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "appointment",
+          "values": {
+            "visit_code": {
+              "expr": {
+                "var": "inputs.visit_code"
+              }
+            },
+            "provider_ref": {
+              "expr": {
+                "var": "inputs.provider_ref"
+              }
+            },
+            "visit_date": {
+              "expr": {
+                "var": "inputs.visit_date"
+              }
+            },
+            "visit_status": {
+              "expr": {
+                "var": "inputs.visit_status"
+              }
+            },
+            "reason_note": {
+              "expr": {
+                "var": "inputs.reason_note"
+              }
+            }
+          }
+        },
+        {
+          "type": "simulate_payment",
+          "amount": 75,
+          "label": "Demo - not real copay simulation"
+        },
+        {
+          "type": "show_toast",
+          "message": "Simulated visit scheduled (Demo - not real).",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "appointments_board"
+        }
+      ]
+    },
+    {
+      "key": "view_appointments",
+      "label": "View scheduled demo visits",
+      "trigger": {
+        "type": "button",
+        "page": "appointments_board"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "appointments_board"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "provider": [
+      {
+        "id": "prv-1",
+        "full_name": "Dr. Tessa Lind",
+        "specialty": "gait_review",
+        "consult_fee": 75,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-04"
+      },
+      {
+        "id": "prv-2",
+        "full_name": "Dr. Malcolm Grant",
+        "specialty": "strength_rehab",
+        "consult_fee": 85,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-06"
+      },
+      {
+        "id": "prv-3",
+        "full_name": "Dr. Priya Subramanian",
+        "specialty": "mobility",
+        "consult_fee": 95,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-08"
+      },
+      {
+        "id": "prv-4",
+        "full_name": "Dr. Jonas Weber",
+        "specialty": "gait_review",
+        "consult_fee": 105,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-10"
+      },
+      {
+        "id": "prv-5",
+        "full_name": "Dr. Elena Morales",
+        "specialty": "strength_rehab",
+        "consult_fee": 115,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-12"
+      },
+      {
+        "id": "prv-6",
+        "full_name": "Dr. Victor Chang",
+        "specialty": "mobility",
+        "consult_fee": 125,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-14"
+      },
+      {
+        "id": "prv-7",
+        "full_name": "Dr. Hannah Alston",
+        "specialty": "gait_review",
+        "consult_fee": 135,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-16"
+      },
+      {
+        "id": "prv-8",
+        "full_name": "Dr. Omar Farooq",
+        "specialty": "strength_rehab",
+        "consult_fee": 145,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-18"
+      },
+      {
+        "id": "prv-102",
+        "full_name": "Dr. Tessa Lind (2)",
+        "specialty": "gait_review",
+        "consult_fee": 75,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-04"
+      },
+      {
+        "id": "prv-104",
+        "full_name": "Dr. Malcolm Grant (3)",
+        "specialty": "strength_rehab",
+        "consult_fee": 85,
+        "telehealth_ready": true,
+        "next_opening": "2026-12-06"
+      }
+    ],
+    "appointment": [
+      {
+        "id": "apt-1",
+        "visit_code": "VISIT-301",
+        "provider_ref": "prv-1",
+        "visit_date": "2026-12-04",
+        "visit_status": "scheduled",
+        "reason_note": "Routine wellness check-in window #1 (Demo - not real)."
+      },
+      {
+        "id": "apt-2",
+        "visit_code": "VISIT-302",
+        "provider_ref": "prv-2",
+        "visit_date": "2026-12-07",
+        "visit_status": "checked_in",
+        "reason_note": "Routine wellness check-in window #2 (Demo - not real)."
+      },
+      {
+        "id": "apt-3",
+        "visit_code": "VISIT-303",
+        "provider_ref": "prv-3",
+        "visit_date": "2026-12-10",
+        "visit_status": "completed",
+        "reason_note": "Routine wellness check-in window #3 (Demo - not real)."
+      },
+      {
+        "id": "apt-4",
+        "visit_code": "VISIT-304",
+        "provider_ref": "prv-4",
+        "visit_date": "2026-12-13",
+        "visit_status": "scheduled",
+        "reason_note": "Routine wellness check-in window #4 (Demo - not real)."
+      },
+      {
+        "id": "apt-5",
+        "visit_code": "VISIT-305",
+        "provider_ref": "prv-5",
+        "visit_date": "2026-12-16",
+        "visit_status": "checked_in",
+        "reason_note": "Routine wellness check-in window #5 (Demo - not real)."
+      },
+      {
+        "id": "apt-6",
+        "visit_code": "VISIT-306",
+        "provider_ref": "prv-6",
+        "visit_date": "2026-12-19",
+        "visit_status": "completed",
+        "reason_note": "Routine wellness check-in window #6 (Demo - not real)."
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "patient",
+      "name": "Rachel Kim",
+      "role_label": "Patient",
+      "avatar_color": "#047857"
+    },
+    {
+      "key": "provider",
+      "name": "Dr. Tessa Lind",
+      "role_label": "Clinician",
+      "avatar_color": "#065F46"
+    }
+  ]
+}

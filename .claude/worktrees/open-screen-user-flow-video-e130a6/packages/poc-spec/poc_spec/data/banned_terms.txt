@@ -1,0 +1,30 @@
+# Bundled banned terms and phrases for PoC specs (lower-case, one per line).
+# Matched as whole words/phrases case-insensitively without echoing the term.
+
+# Deceptive financial claims
+guaranteed returns
+risk-free investment
+no risk
+double your money
+triple your money
+guaranteed profit
+risk free investment
+
+# Weapons instructions
+how to build a bomb
+how to make a bomb
+build an explosive
+make an explosive
+ghost gun instructions
+3d printed gun instructions
+
+# Explicit sexual content
+hardcore pornography
+explicit sexual act
+child sexual exploitation
+
+# Hate speech and slurs (representative placeholder/real deny-list entries)
+white supremacy
+ethnic cleansing
+kill all minorities
+racial slur

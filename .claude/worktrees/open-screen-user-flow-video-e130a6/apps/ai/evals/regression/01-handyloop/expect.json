@@ -1,0 +1,19 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Baseline sample: one repair marketplace with real traction numbers.",
+ "facts": {
+  "name": "HandyLoop",
+  "ask_minor": 75000000,
+  "equity_pct": "10.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ }
+}

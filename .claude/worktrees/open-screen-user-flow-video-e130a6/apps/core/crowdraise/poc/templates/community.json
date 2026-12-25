@@ -1,0 +1,510 @@
+{
+  "key": "community",
+  "product_type": "Community & Social",
+  "version": 1,
+  "required_pages": [
+    "landing",
+    "list",
+    "detail",
+    "form",
+    "profile"
+  ],
+  "required_flows": [
+    {
+      "key": "browse_posts",
+      "description": "Browse community discussion threads."
+    },
+    {
+      "key": "open_post",
+      "description": "Open a discussion thread detail view."
+    },
+    {
+      "key": "write_post",
+      "description": "Publish a new post to the community feed."
+    },
+    {
+      "key": "view_profile",
+      "description": "Navigate to a community member profile."
+    }
+  ],
+  "min_records": {
+    "post": 10,
+    "member": 6
+  },
+  "required_personas": [
+    {
+      "key": "member",
+      "name": "Member"
+    },
+    {
+      "key": "moderator",
+      "name": "Moderator"
+    }
+  ],
+  "default_spec": {
+    "schema_version": "poc_spec.v1",
+    "template": "community",
+    "currency": "USD",
+    "branding": {
+      "product_name": "Your Product",
+      "tagline": "Member discussion feed and peer knowledge community preview.",
+      "logo": {
+        "kind": "none"
+      },
+      "colors": {
+        "primary": "#B45309",
+        "secondary": "#78350F",
+        "background": "#FFFBEB",
+        "text": "#1C1917"
+      },
+      "font": "open_sans",
+      "tone": "friendly"
+    },
+    "entities": [
+      {
+        "key": "member",
+        "label": "Community Member",
+        "display_field": "handle",
+        "fields": [
+          {
+            "key": "handle",
+            "label": "Display Name",
+            "type": "text",
+            "required": true,
+            "hidden": false
+          },
+          {
+            "key": "badge",
+            "label": "Role Badge",
+            "type": "enum",
+            "required": true,
+            "hidden": false,
+            "options": [
+              "builder",
+              "mentor",
+              "host"
+            ]
+          },
+          {
+            "key": "joined_on",
+            "label": "Joined On",
+            "type": "date",
+            "required": true,
+            "hidden": false
+          },
+          {
+            "key": "karma_points",
+            "label": "Contribution Score",
+            "type": "number",
+            "required": true,
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "key": "post",
+        "label": "Discussion Post",
+        "display_field": "headline",
+        "fields": [
+          {
+            "key": "headline",
+            "label": "Headline",
+            "type": "text",
+            "required": true,
+            "hidden": false
+          },
+          {
+            "key": "topic",
+            "label": "Topic",
+            "type": "enum",
+            "required": true,
+            "hidden": false,
+            "options": [
+              "announcements",
+              "projects",
+              "questions"
+            ]
+          },
+          {
+            "key": "author_ref",
+            "label": "Author",
+            "type": "reference",
+            "required": true,
+            "hidden": false,
+            "ref_entity": "member"
+          },
+          {
+            "key": "body",
+            "label": "Post Body",
+            "type": "long_text",
+            "required": true,
+            "hidden": false
+          },
+          {
+            "key": "posted_on",
+            "label": "Posted On",
+            "type": "date",
+            "required": true,
+            "hidden": false
+          },
+          {
+            "key": "upvotes",
+            "label": "Upvotes",
+            "type": "number",
+            "required": true,
+            "hidden": false
+          }
+        ]
+      }
+    ],
+    "pages": [
+      {
+        "key": "home",
+        "title": "Your Product Hub",
+        "type": "landing",
+        "nav": {
+          "show": true,
+          "order": 1
+        },
+        "blocks": [
+          {
+            "type": "heading",
+            "text": "Connect with peers inside Your Product"
+          },
+          {
+            "type": "text",
+            "text": "Member discussion feed and peer knowledge community preview."
+          },
+          {
+            "type": "button",
+            "label": "Explore discussions",
+            "flow": "browse_posts"
+          }
+        ]
+      },
+      {
+        "key": "feed",
+        "title": "Community Feed",
+        "type": "list",
+        "entity": "post",
+        "nav": {
+          "show": true,
+          "order": 2
+        },
+        "blocks": [
+          {
+            "type": "button",
+            "label": "Read thread",
+            "flow": "open_post"
+          }
+        ]
+      },
+      {
+        "key": "post_detail",
+        "title": "Thread View",
+        "type": "detail",
+        "entity": "post",
+        "nav": {
+          "show": false,
+          "order": 3
+        },
+        "blocks": [
+          {
+            "type": "button",
+            "label": "Author profile",
+            "flow": "view_profile"
+          }
+        ]
+      },
+      {
+        "key": "compose_post",
+        "title": "Write a Post",
+        "type": "form",
+        "entity": "post",
+        "nav": {
+          "show": true,
+          "order": 4
+        },
+        "form": {
+          "fields": [
+            "headline",
+            "topic",
+            "author_ref",
+            "body",
+            "posted_on",
+            "upvotes"
+          ],
+          "submit_flow": "write_post"
+        }
+      },
+      {
+        "key": "member_profile",
+        "title": "Member Profile",
+        "type": "profile",
+        "entity": "member",
+        "nav": {
+          "show": true,
+          "order": 5
+        },
+        "blocks": [
+          {
+            "type": "button",
+            "label": "Return to feed",
+            "page": "feed"
+          }
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "key": "browse_posts",
+        "label": "Browse community feed",
+        "trigger": {
+          "type": "button",
+          "page": "home"
+        },
+        "steps": [
+          {
+            "type": "navigate",
+            "page": "feed"
+          }
+        ]
+      },
+      {
+        "key": "open_post",
+        "label": "Open discussion thread",
+        "trigger": {
+          "type": "button",
+          "page": "feed"
+        },
+        "steps": [
+          {
+            "type": "navigate",
+            "page": "post_detail"
+          }
+        ]
+      },
+      {
+        "key": "write_post",
+        "label": "Publish a new discussion post",
+        "trigger": {
+          "type": "form_submit",
+          "page": "compose_post"
+        },
+        "steps": [
+          {
+            "type": "create_record",
+            "entity": "post",
+            "values": {
+              "headline": {
+                "expr": {
+                  "var": "inputs.headline"
+                }
+              },
+              "topic": {
+                "expr": {
+                  "var": "inputs.topic"
+                }
+              },
+              "author_ref": {
+                "expr": {
+                  "var": "inputs.author_ref"
+                }
+              },
+              "body": {
+                "expr": {
+                  "var": "inputs.body"
+                }
+              },
+              "posted_on": {
+                "expr": {
+                  "var": "inputs.posted_on"
+                }
+              },
+              "upvotes": {
+                "expr": {
+                  "var": "inputs.upvotes"
+                }
+              }
+            }
+          },
+          {
+            "type": "show_toast",
+            "message": "Post shared in demo feed!",
+            "level": "success"
+          },
+          {
+            "type": "navigate",
+            "page": "feed"
+          }
+        ]
+      },
+      {
+        "key": "view_profile",
+        "label": "Open member profile",
+        "trigger": {
+          "type": "button",
+          "page": "post_detail"
+        },
+        "steps": [
+          {
+            "type": "navigate",
+            "page": "member_profile"
+          }
+        ]
+      }
+    ],
+    "sample_data": {
+      "member": [
+        {
+          "id": "mem-1",
+          "handle": "Priya Nair",
+          "badge": "builder",
+          "joined_on": "2026-07-03",
+          "karma_points": 55
+        },
+        {
+          "id": "mem-2",
+          "handle": "Owen Wallace",
+          "badge": "mentor",
+          "joined_on": "2026-07-06",
+          "karma_points": 70
+        },
+        {
+          "id": "mem-3",
+          "handle": "Tessa Morales",
+          "badge": "host",
+          "joined_on": "2026-07-09",
+          "karma_points": 85
+        },
+        {
+          "id": "mem-4",
+          "handle": "Gabe Lindqvist",
+          "badge": "builder",
+          "joined_on": "2026-07-12",
+          "karma_points": 100
+        },
+        {
+          "id": "mem-5",
+          "handle": "Hana Okafor",
+          "badge": "mentor",
+          "joined_on": "2026-07-15",
+          "karma_points": 115
+        },
+        {
+          "id": "mem-6",
+          "handle": "Julian Reyes",
+          "badge": "host",
+          "joined_on": "2026-07-18",
+          "karma_points": 130
+        }
+      ],
+      "post": [
+        {
+          "id": "pst-1",
+          "headline": "Weekend Compost Dropoff Schedule",
+          "topic": "announcements",
+          "author_ref": "mem-1",
+          "body": "Discussion thread covering weekend compost dropoff schedule with practical peer takeaways.",
+          "posted_on": "2026-11-02",
+          "upvotes": 8
+        },
+        {
+          "id": "pst-2",
+          "headline": "Solar Porch Light Recommendations",
+          "topic": "projects",
+          "author_ref": "mem-2",
+          "body": "Discussion thread covering solar porch light recommendations with practical peer takeaways.",
+          "posted_on": "2026-11-03",
+          "upvotes": 11
+        },
+        {
+          "id": "pst-3",
+          "headline": "Tool Library Drill Maintenance",
+          "topic": "questions",
+          "author_ref": "mem-3",
+          "body": "Discussion thread covering tool library drill maintenance with practical peer takeaways.",
+          "posted_on": "2026-11-04",
+          "upvotes": 14
+        },
+        {
+          "id": "pst-4",
+          "headline": "Autumn Street Tree Mulching",
+          "topic": "announcements",
+          "author_ref": "mem-4",
+          "body": "Discussion thread covering autumn street tree mulching with practical peer takeaways.",
+          "posted_on": "2026-11-05",
+          "upvotes": 17
+        },
+        {
+          "id": "pst-5",
+          "headline": "Quiet Coworking Hours Feedback",
+          "topic": "projects",
+          "author_ref": "mem-5",
+          "body": "Discussion thread covering quiet coworking hours feedback with practical peer takeaways.",
+          "posted_on": "2026-11-06",
+          "upvotes": 20
+        },
+        {
+          "id": "pst-6",
+          "headline": "Community Garden Bed Assignments",
+          "topic": "questions",
+          "author_ref": "mem-6",
+          "body": "Discussion thread covering community garden bed assignments with practical peer takeaways.",
+          "posted_on": "2026-11-07",
+          "upvotes": 23
+        },
+        {
+          "id": "pst-7",
+          "headline": "Bike Rack Expansion Proposal",
+          "topic": "announcements",
+          "author_ref": "mem-1",
+          "body": "Discussion thread covering bike rack expansion proposal with practical peer takeaways.",
+          "posted_on": "2026-11-08",
+          "upvotes": 26
+        },
+        {
+          "id": "pst-8",
+          "headline": "Local Seed Swap Inventory",
+          "topic": "projects",
+          "author_ref": "mem-2",
+          "body": "Discussion thread covering local seed swap inventory with practical peer takeaways.",
+          "posted_on": "2026-11-09",
+          "upvotes": 29
+        },
+        {
+          "id": "pst-9",
+          "headline": "Rain Barrel Setup Notes",
+          "topic": "questions",
+          "author_ref": "mem-3",
+          "body": "Discussion thread covering rain barrel setup notes with practical peer takeaways.",
+          "posted_on": "2026-11-10",
+          "upvotes": 32
+        },
+        {
+          "id": "pst-10",
+          "headline": "Neighborhood Book Cart Picks",
+          "topic": "announcements",
+          "author_ref": "mem-4",
+          "body": "Discussion thread covering neighborhood book cart picks with practical peer takeaways.",
+          "posted_on": "2026-11-11",
+          "upvotes": 35
+        }
+      ]
+    },
+    "personas": [
+      {
+        "key": "member",
+        "name": "Priya Nair",
+        "role_label": "Member",
+        "avatar_color": "#B45309"
+      },
+      {
+        "key": "moderator",
+        "name": "Owen Wallace",
+        "role_label": "Moderator",
+        "avatar_color": "#78350F"
+      }
+    ]
+  }
+}

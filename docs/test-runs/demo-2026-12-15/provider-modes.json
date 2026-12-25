@@ -1,0 +1,17 @@
+{
+  "accreditation": "fake",
+  "email": "fake",
+  "identity_check": "fake",
+  "llm": "fake",
+  "malware_scan": "fake",
+  "mcp_jira": "fake",
+  "mcp_notion": "fake",
+  "oauth_atlassian": "fake",
+  "oauth_google": "real",
+  "oauth_linkedin": "real",
+  "oauth_notion": "fake",
+  "payments": "fake",
+  "poc_containers": "fake",
+  "poc_runtime": "fake",
+  "push": "fake"
+}

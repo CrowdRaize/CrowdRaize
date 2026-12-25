@@ -1,0 +1,466 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "community",
+  "currency": "USD",
+  "branding": {
+    "product_name": "BlockTalk",
+    "tagline": "Group chat that pays creators in stablecoin",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#6D28D9",
+      "secondary": "#4C1D95",
+      "background": "#FAF5FF",
+      "text": "#1E1B4B"
+    },
+    "font": "inter",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "member",
+      "label": "Community Member",
+      "display_field": "handle",
+      "fields": [
+        {
+          "key": "handle",
+          "label": "Display Name",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "badge",
+          "label": "Role Badge",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "builder",
+            "mentor",
+            "host"
+          ]
+        },
+        {
+          "key": "joined_on",
+          "label": "Joined On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "karma_points",
+          "label": "Contribution Score",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "post",
+      "label": "Discussion Post",
+      "display_field": "headline",
+      "fields": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "topic",
+          "label": "Topic",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "show_and_tell",
+            "firmware",
+            "enclosures"
+          ]
+        },
+        {
+          "key": "author_ref",
+          "label": "Author",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "member"
+        },
+        {
+          "key": "body",
+          "label": "Post Body",
+          "type": "long_text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "posted_on",
+          "label": "Posted On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "upvotes",
+          "label": "Upvotes",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "MakersGuild Forum Hub",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Connect with peers inside MakersGuild Forum"
+        },
+        {
+          "type": "text",
+          "text": "Hardware builders sharing PCB layouts, enclosures, and firmware tips."
+        },
+        {
+          "type": "button",
+          "label": "Explore discussions",
+          "flow": "browse_posts"
+        }
+      ]
+    },
+    {
+      "key": "feed",
+      "title": "Community Feed",
+      "type": "list",
+      "entity": "post",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Read thread",
+          "flow": "open_post"
+        }
+      ]
+    },
+    {
+      "key": "post_detail",
+      "title": "Thread View",
+      "type": "detail",
+      "entity": "post",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Author profile",
+          "flow": "view_profile"
+        }
+      ]
+    },
+    {
+      "key": "compose_post",
+      "title": "Write a Post",
+      "type": "form",
+      "entity": "post",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "headline",
+          "topic",
+          "author_ref",
+          "body",
+          "posted_on",
+          "upvotes"
+        ],
+        "submit_flow": "write_post"
+      }
+    },
+    {
+      "key": "member_profile",
+      "title": "Member Profile",
+      "type": "profile",
+      "entity": "member",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Return to feed",
+          "page": "feed"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_posts",
+      "label": "Browse community feed",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "feed"
+        }
+      ]
+    },
+    {
+      "key": "open_post",
+      "label": "Open discussion thread",
+      "trigger": {
+        "type": "button",
+        "page": "feed"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "post_detail"
+        }
+      ]
+    },
+    {
+      "key": "write_post",
+      "label": "Publish a new discussion post",
+      "trigger": {
+        "type": "form_submit",
+        "page": "compose_post"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "post",
+          "values": {
+            "headline": {
+              "expr": {
+                "var": "inputs.headline"
+              }
+            },
+            "topic": {
+              "expr": {
+                "var": "inputs.topic"
+              }
+            },
+            "author_ref": {
+              "expr": {
+                "var": "inputs.author_ref"
+              }
+            },
+            "body": {
+              "expr": {
+                "var": "inputs.body"
+              }
+            },
+            "posted_on": {
+              "expr": {
+                "var": "inputs.posted_on"
+              }
+            },
+            "upvotes": {
+              "expr": {
+                "var": "inputs.upvotes"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Post shared in demo feed!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "feed"
+        }
+      ]
+    },
+    {
+      "key": "view_profile",
+      "label": "Open member profile",
+      "trigger": {
+        "type": "button",
+        "page": "post_detail"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "member_profile"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "member": [
+      {
+        "id": "mem-1",
+        "handle": "Kiran Rao",
+        "badge": "builder",
+        "joined_on": "2026-07-03",
+        "karma_points": 55
+      },
+      {
+        "id": "mem-2",
+        "handle": "Maren Solberg",
+        "badge": "mentor",
+        "joined_on": "2026-07-06",
+        "karma_points": 70
+      },
+      {
+        "id": "mem-3",
+        "handle": "Leo Vance",
+        "badge": "host",
+        "joined_on": "2026-07-09",
+        "karma_points": 85
+      },
+      {
+        "id": "mem-4",
+        "handle": "Daria Novak",
+        "badge": "builder",
+        "joined_on": "2026-07-12",
+        "karma_points": 100
+      },
+      {
+        "id": "mem-5",
+        "handle": "Felix Chen",
+        "badge": "mentor",
+        "joined_on": "2026-07-15",
+        "karma_points": 115
+      },
+      {
+        "id": "mem-6",
+        "handle": "Nora Al-Mansoor",
+        "badge": "host",
+        "joined_on": "2026-07-18",
+        "karma_points": 130
+      }
+    ],
+    "post": [
+      {
+        "id": "pst-1",
+        "headline": "Low-Power E-Ink Weather Display Build",
+        "topic": "show_and_tell",
+        "author_ref": "mem-1",
+        "body": "Discussion thread covering low-power e-ink weather display build with practical peer takeaways.",
+        "posted_on": "2026-11-02",
+        "upvotes": 8
+      },
+      {
+        "id": "pst-2",
+        "headline": "Snap-Fit PETG Enclosure Tolerances",
+        "topic": "firmware",
+        "author_ref": "mem-2",
+        "body": "Discussion thread covering snap-fit petg enclosure tolerances with practical peer takeaways.",
+        "posted_on": "2026-11-03",
+        "upvotes": 11
+      },
+      {
+        "id": "pst-3",
+        "headline": "Rotary Encoder Debounce Routine",
+        "topic": "enclosures",
+        "author_ref": "mem-3",
+        "body": "Discussion thread covering rotary encoder debounce routine with practical peer takeaways.",
+        "posted_on": "2026-11-04",
+        "upvotes": 14
+      },
+      {
+        "id": "pst-4",
+        "headline": "Solar LiFePO4 Charge Controller Notes",
+        "topic": "show_and_tell",
+        "author_ref": "mem-4",
+        "body": "Discussion thread covering solar lifepo4 charge controller notes with practical peer takeaways.",
+        "posted_on": "2026-11-05",
+        "upvotes": 17
+      },
+      {
+        "id": "pst-5",
+        "headline": "I2C Sensor Bus Cable Length Tests",
+        "topic": "firmware",
+        "author_ref": "mem-5",
+        "body": "Discussion thread covering i2c sensor bus cable length tests with practical peer takeaways.",
+        "posted_on": "2026-11-06",
+        "upvotes": 20
+      },
+      {
+        "id": "pst-6",
+        "headline": "Custom Keycap Resin Casting Guide",
+        "topic": "enclosures",
+        "author_ref": "mem-6",
+        "body": "Discussion thread covering custom keycap resin casting guide with practical peer takeaways.",
+        "posted_on": "2026-11-07",
+        "upvotes": 23
+      },
+      {
+        "id": "pst-7",
+        "headline": "Desk Reflow Hotplate Temperature Curve",
+        "topic": "show_and_tell",
+        "author_ref": "mem-1",
+        "body": "Discussion thread covering desk reflow hotplate temperature curve with practical peer takeaways.",
+        "posted_on": "2026-11-08",
+        "upvotes": 26
+      },
+      {
+        "id": "pst-8",
+        "headline": "Ultrasonic Tank Flux Cleaning Tips",
+        "topic": "firmware",
+        "author_ref": "mem-2",
+        "body": "Discussion thread covering ultrasonic tank flux cleaning tips with practical peer takeaways.",
+        "posted_on": "2026-11-09",
+        "upvotes": 29
+      },
+      {
+        "id": "pst-9",
+        "headline": "LoRa Garden Node Antenna Placement",
+        "topic": "enclosures",
+        "author_ref": "mem-3",
+        "body": "Discussion thread covering lora garden node antenna placement with practical peer takeaways.",
+        "posted_on": "2026-11-10",
+        "upvotes": 32
+      },
+      {
+        "id": "pst-10",
+        "headline": "Modular DIN-Rail Prototyping Frame",
+        "topic": "show_and_tell",
+        "author_ref": "mem-4",
+        "body": "Discussion thread covering modular din-rail prototyping frame with practical peer takeaways.",
+        "posted_on": "2026-11-11",
+        "upvotes": 35
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "member",
+      "name": "Kiran Rao",
+      "role_label": "Member",
+      "avatar_color": "#6D28D9"
+    },
+    {
+      "key": "moderator",
+      "name": "Maren Solberg",
+      "role_label": "Moderator",
+      "avatar_color": "#4C1D95"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "template_version": "doc_template.feasibility.v1",
+  "kind": "feasibility",
+  "format": "pdf",
+  "layout": {
+    "page": "letter",
+    "pages": "8-12"
+  },
+  "sections": [
+    {
+      "key": "overview",
+      "title": "Executive overview",
+      "slots": {
+        "summary": {
+          "type": "text",
+          "limits": {
+            "min_words": 150,
+            "max_words": 250
+          }
+        },
+        "strengths": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 20,
+            "exact_items": 3
+          }
+        },
+        "concerns": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 20,
+            "exact_items": 3
+          }
+        }
+      }
+    },
+    {
+      "key": "scorecard",
+      "title": "Scorecard",
+      "slots": {
+        "market": {
+          "type": "object",
+          "fields": {
+            "score": {
+              "type": "score"
+            },
+            "rationale": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 25
+              }
+            }
+          }
+        },
+        "solution": {
+          "type": "object",
+          "fields": {
+            "score": {
+              "type": "score"
+            },
+            "rationale": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 25
+              }
+            }
+          }
+        },
+        "business_model": {
+          "type": "object",
+          "fields": {
+            "score": {
+              "type": "score"
+            },
+            "rationale": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 25
+              }
+            }
+          }
+        },
+        "financials": {
+          "type": "object",
+          "fields": {
+            "score": {
+              "type": "score"
+            },
+            "rationale": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 25
+              }
+            }
+          }
+        },
+        "legal": {
+          "type": "object",
+          "fields": {
+            "score": {
+              "type": "score"
+            },
+            "rationale": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 25
+              }
+            }
+          }
+        },
+        "team_operations": {
+          "type": "object",
+          "fields": {
+            "score": {
+              "type": "score"
+            },
+            "rationale": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 25
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "market",
+      "title": "Market analysis",
+      "slots": {
+        "segment": {
+          "type": "text",
+          "limits": {
+            "min_words": 10,
+            "max_words": 80
+          }
+        },
+        "tam_sam_som": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "value_minor",
+              "basis"
+            ],
+            "min_rows": 3,
+            "max_rows": 3
+          }
+        },
+        "competitors": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "name",
+              "offer",
+              "price",
+              "our_difference"
+            ],
+            "min_rows": 3,
+            "max_rows": 6
+          },
+          "allow_gap": true
+        }
+      }
+    },
+    {
+      "key": "product",
+      "title": "Product and technology",
+      "slots": {
+        "build_feasibility": {
+          "type": "text",
+          "limits": {
+            "min_words": 15,
+            "max_words": 120
+          }
+        },
+        "dependencies": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 15,
+            "min_items": 0,
+            "max_items": 6
+          }
+        }
+      }
+    },
+    {
+      "key": "business_model",
+      "title": "Business model and unit economics",
+      "slots": {
+        "revenue_streams": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 25,
+            "min_items": 1,
+            "max_items": 3
+          }
+        },
+        "unit_economics": {
+          "type": "object",
+          "fields": {
+            "price": {
+              "type": "number_with_basis",
+              "allow_gap": true
+            },
+            "cac": {
+              "type": "number_with_basis",
+              "allow_gap": true
+            },
+            "gross_margin": {
+              "type": "number_with_basis",
+              "allow_gap": true
+            },
+            "ltv": {
+              "type": "number_with_basis",
+              "allow_gap": true
+            },
+            "payback_months": {
+              "type": "number_with_basis",
+              "allow_gap": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "financials",
+      "title": "Financials",
+      "slots": {
+        "use_of_funds": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "item",
+              "pct"
+            ],
+            "min_rows": 0,
+            "max_rows": 8,
+            "sum_field": "pct",
+            "sum_to": "100.00"
+          }
+        },
+        "projection": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "year",
+              "revenue_minor",
+              "costs_minor",
+              "net_minor"
+            ],
+            "min_rows": 3,
+            "max_rows": 3
+          }
+        },
+        "assumptions": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 30,
+            "min_items": 3,
+            "max_items": 8,
+            "item_type": "assumption"
+          }
+        },
+        "break_even_month": {
+          "type": "number_with_basis",
+          "allow_gap": true
+        }
+      }
+    },
+    {
+      "key": "legal",
+      "title": "Legal and regulatory",
+      "slots": {
+        "items": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "area",
+              "requirement",
+              "status",
+              "risk"
+            ],
+            "min_rows": 3,
+            "max_rows": 6,
+            "column_max_words": 30
+          }
+        }
+      }
+    },
+    {
+      "key": "operations",
+      "title": "Operations",
+      "slots": {
+        "team_gaps": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 20,
+            "min_items": 0,
+            "max_items": 5
+          }
+        },
+        "milestones": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "month",
+              "outcome"
+            ],
+            "min_rows": 3,
+            "max_rows": 6,
+            "column_max_words": 25
+          }
+        }
+      }
+    },
+    {
+      "key": "risks",
+      "title": "Risks",
+      "slots": {
+        "$": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "risk",
+              "likelihood",
+              "impact",
+              "mitigation"
+            ],
+            "min_rows": 5,
+            "max_rows": 8,
+            "column_max_words": 30
+          }
+        }
+      }
+    },
+    {
+      "key": "swot",
+      "title": "SWOT",
+      "slots": {
+        "strengths": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 15,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "weaknesses": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 15,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "opportunities": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 15,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "threats": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 15,
+            "min_items": 3,
+            "max_items": 5
+          }
+        }
+      }
+    },
+    {
+      "key": "next_steps",
+      "title": "Verdict and next steps",
+      "slots": {
+        "$": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 25,
+            "min_items": 3,
+            "max_items": 5
+          }
+        }
+      }
+    }
+  ]
+}

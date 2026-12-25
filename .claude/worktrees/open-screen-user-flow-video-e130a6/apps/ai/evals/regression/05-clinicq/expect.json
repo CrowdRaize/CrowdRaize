@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Health data: the legal section must discuss HIPAA.",
+ "facts": {
+  "name": "ClinicQ",
+  "ask_minor": 60000000,
+  "equity_pct": "9.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "must_contain": [
+  {
+   "kind": "feasibility",
+   "section": "legal",
+   "text_regex": "HIPAA"
+  }
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ }
+}

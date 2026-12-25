@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "CourtSlot",
+ "tagline": "Book empty sports courts by the hour",
+ "industry": "marketplace",
+ "stage": "mvp",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

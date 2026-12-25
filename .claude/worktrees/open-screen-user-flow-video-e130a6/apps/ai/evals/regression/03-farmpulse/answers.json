@@ -1,0 +1,102 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "founder_text": "FarmPulse is a fictional company used only for regression testing.",
+ "steps": {
+  "problem": {
+   "statement": "Small operators in the agtech space lose hours each week to manual work that FarmPulse removes.",
+   "who_has_it": "Homeowners in Houston with urgent repairs",
+   "current_workarounds": [
+    "Phone a few local plumbers"
+   ],
+   "evidence": [
+    "12 of 15 homeowners interviewed waited over 4 days"
+   ],
+   "gaps": []
+  },
+  "solution": {
+   "description": "FarmPulse is soil sensors for small farms.",
+   "key_features": [
+    "Instant booking",
+    "Fixed upfront price",
+    "Vetted pros"
+   ],
+   "differentiation": "Fixed prices before the visit, not after.",
+   "gaps": []
+  },
+  "target_users": {
+   "segments": [
+    {
+     "name": "Homeowners",
+     "description": "Own a house and need repairs"
+    }
+   ],
+   "geography": "Houston, TX",
+   "early_adopters": "Landlords with several rental units",
+   "gaps": []
+  },
+  "market": {
+   "description": "US home repair demand is large and fragmented across local providers.",
+   "competitors": [],
+   "founder_estimates": {
+    "tam_minor": 50000000000,
+    "basis": "Founder estimate"
+   },
+   "gaps": []
+  },
+  "revenue_model": {
+   "streams": [
+    {
+     "name": "Booking fee",
+     "pricing_text": "12% of each completed job"
+    }
+   ],
+   "traction": {},
+   "gaps": [
+    "traction"
+   ]
+  },
+  "technology": {
+   "stack_summary": "React Native app with a Django API on Postgres.",
+   "build_status": "mvp",
+   "dependencies": [
+    "Stripe"
+   ],
+   "gaps": []
+  },
+  "team": {
+   "members": [
+    {
+     "name": "Alex Founder",
+     "role": "CEO",
+     "background": "Ten years in the industry"
+    }
+   ],
+   "gaps_in_team": [
+    "No CTO yet"
+   ],
+   "gaps": []
+  },
+  "funding_ask": {
+   "amount_minor": 25000000,
+   "currency": "USD",
+   "use_of_funds": [
+    {
+     "item": "Engineering",
+     "pct": "60.00"
+    },
+    {
+     "item": "Marketing",
+     "pct": "40.00"
+    }
+   ],
+   "gaps": []
+  },
+  "equity_offered": {
+   "equity_pct": "12.00",
+   "instrument_note": "Common equity via SAFE",
+   "gaps": []
+  }
+ }
+}

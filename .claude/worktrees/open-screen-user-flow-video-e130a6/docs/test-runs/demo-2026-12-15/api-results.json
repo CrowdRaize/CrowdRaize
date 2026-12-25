@@ -1,0 +1,1495 @@
+{
+  "checked_at": "2026-12-15T10:36:42.729482+00:00",
+  "ids": {
+    "created_startup": "aac614eb-5ea7-4e34-8dbd-0b40c9665b90",
+    "existing_published_startup": "e346e3df-a224-45d5-8af9-1c82c8a4a763",
+    "poc_id": "rdtd87eau5",
+    "deal": "ecd40465-20d6-43cf-8c5b-264f312420cf",
+    "contract": "918f575a-09ee-43b6-ace7-0376c6fe0a3b",
+    "live_poc_id": "fe6gjgmzj3",
+    "second_investor_deal": "121f93c1-5120-4036-a8a1-f63da65138f9",
+    "verification_case": "17a288ac-dc67-408a-b19a-54ffd399b1d3"
+  },
+  "checks": [
+    {
+      "check": "Core liveness",
+      "method": "GET",
+      "path": "/health/live",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Core readiness",
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 19
+    },
+    {
+      "check": "Realtime liveness",
+      "method": "GET",
+      "path": "/health/live",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 5
+    },
+    {
+      "check": "PoC runtime readiness",
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 23
+    },
+    {
+      "check": "Web homepage",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1
+    },
+    {
+      "check": "Mailpit",
+      "method": "GET",
+      "path": "/livez",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 1
+    },
+    {
+      "check": "Public configuration",
+      "method": "GET",
+      "path": "/api/v1/config",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 20
+    },
+    {
+      "check": "founder seed login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 77
+    },
+    {
+      "check": "investor seed login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 119
+    },
+    {
+      "check": "Founder identity",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Investor identity",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Founder dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboards/founder",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 52
+    },
+    {
+      "check": "Investor dashboard",
+      "method": "GET",
+      "path": "/api/v1/dashboards/investor",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 84
+    },
+    {
+      "check": "Onboarding profile",
+      "method": "GET",
+      "path": "/api/v1/onboarding/profile",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Onboarding state",
+      "method": "GET",
+      "path": "/api/v1/onboarding/state",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Notifications",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 17
+    },
+    {
+      "check": "Matching feed",
+      "method": "GET",
+      "path": "/api/v1/matching/feed",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 17
+    },
+    {
+      "check": "Matching preferences",
+      "method": "GET",
+      "path": "/api/v1/matching/preferences",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 11
+    },
+    {
+      "check": "Create audit startup",
+      "method": "POST",
+      "path": "/api/v1/startups",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "duration_ms": 41
+    },
+    {
+      "check": "Open new pitch",
+      "method": "GET",
+      "path": "/api/v1/startups/aac614eb-5ea7-4e34-8dbd-0b40c9665b90/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Pitch problem",
+      "method": "POST",
+      "path": "/api/v1/startups/aac614eb-5ea7-4e34-8dbd-0b40c9665b90/pitch",
+      "status": 500,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 16,
+      "error": {
+        "code": "internal_error",
+        "message": "An unexpected error occurred.",
+        "details": {}
+      }
+    },
+    {
+      "check": "Pitch progress",
+      "method": "GET",
+      "path": "/api/v1/startups/aac614eb-5ea7-4e34-8dbd-0b40c9665b90/pitch",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 11
+    },
+    {
+      "check": "Founder startup list",
+      "method": "GET",
+      "path": "/api/v1/startups",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Anonymous public pitch API",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/public",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "passed": true,
+      "duration_ms": 3,
+      "error": {
+        "code": "unauthenticated",
+        "message": "Authentication credentials were not provided.",
+        "details": {}
+      },
+      "note": "Authentication required by PITCH-F08; expected behavior, not a defect."
+    },
+    {
+      "check": "Existing pitch documents",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/artifacts",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 42
+    },
+    {
+      "check": "feasibility download URL",
+      "method": "GET",
+      "path": "/api/v1/artifacts/4417ca47-6408-49be-bb54-5ca9fa847894/download",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 215
+    },
+    {
+      "check": "feasibility file retrieval",
+      "method": "GET",
+      "path": "/crowdraise-dev/documents/pitch_artifact/9407a980-0d28-4def-8bb7-8b26b6faaeee/63c3f3ff-699d-4cad-8b98-905e9040bd47",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 5
+    },
+    {
+      "check": "deck download URL",
+      "method": "GET",
+      "path": "/api/v1/artifacts/412c5022-c69e-48b4-9adf-6f5d392413f2/download",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 125
+    },
+    {
+      "check": "deck file retrieval",
+      "method": "GET",
+      "path": "/crowdraise-dev/documents/pitch_artifact/9407a980-0d28-4def-8bb7-8b26b6faaeee/f76e6ab7-36dd-46a6-97cc-faab64caeead",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 5
+    },
+    {
+      "check": "proposal download URL",
+      "method": "GET",
+      "path": "/api/v1/artifacts/49a6b028-00ec-4f6e-b3b0-fdf6c4a62914/download",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "proposal file retrieval",
+      "method": "GET",
+      "path": "/crowdraise-dev/documents/pitch_artifact/9407a980-0d28-4def-8bb7-8b26b6faaeee/7554083a-8388-44d7-a87a-c47da6dafe0b",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 3
+    },
+    {
+      "check": "summary download URL",
+      "method": "GET",
+      "path": "/api/v1/artifacts/519db93f-e840-4ae4-b7fa-3b940cd50771/download",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 21
+    },
+    {
+      "check": "summary file retrieval",
+      "method": "GET",
+      "path": "/crowdraise-dev/documents/pitch_artifact/9407a980-0d28-4def-8bb7-8b26b6faaeee/10258359-42d4-4c6d-b9f8-39a0cd395b11",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 4
+    },
+    {
+      "check": "Existing demo studio",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/poc",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 47
+    },
+    {
+      "check": "PoC version history",
+      "method": "GET",
+      "path": "/api/v1/pocs/rdtd87eau5/versions",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 22
+    },
+    {
+      "check": "Unpublished draft spec is inaccessible",
+      "method": "GET",
+      "path": "/api/rdtd87eau5/spec",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "passed": true,
+      "duration_ms": 31,
+      "error": {
+        "code": "poc_not_available",
+        "message": "This demo is not available.",
+        "details": {}
+      },
+      "note": "Initially selected PoC is a draft. Separate published PoC spec returns 200."
+    },
+    {
+      "check": "Published PoC browser renderer",
+      "method": "GET",
+      "path": "/rdtd87eau5",
+      "status": 503,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 4
+    },
+    {
+      "check": "Start investment deal",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 26
+    },
+    {
+      "check": "Founder deal room",
+      "method": "GET",
+      "path": "/api/v1/deals/ecd40465-20d6-43cf-8c5b-264f312420cf",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 29
+    },
+    {
+      "check": "Investor deal room",
+      "method": "GET",
+      "path": "/api/v1/deals/ecd40465-20d6-43cf-8c5b-264f312420cf",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 20
+    },
+    {
+      "check": "Term sheet",
+      "method": "GET",
+      "path": "/api/v1/deals/ecd40465-20d6-43cf-8c5b-264f312420cf/termsheet",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Private agent outputs",
+      "method": "GET",
+      "path": "/api/v1/deals/ecd40465-20d6-43cf-8c5b-264f312420cf/agent/outputs",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Founder contracts",
+      "method": "GET",
+      "path": "/api/v1/contracts",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Contract TERMINATED detail",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 19
+    },
+    {
+      "check": "Contract history",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/history",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Held payment view",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/held-payment",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Funding phases",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/phases",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Funding fee breakdown",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/fees",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 28
+    },
+    {
+      "check": "Milestones API",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/milestones",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Statement API",
+      "method": "GET",
+      "path": "/api/v1/contracts/918f575a-09ee-43b6-ace7-0376c6fe0a3b/statement",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 23
+    },
+    {
+      "check": "Contract COMPLETED detail",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Contract history",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/history",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Held payment view",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/held-payment",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Funding phases",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/phases",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "Funding fee breakdown",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/fees",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Milestones API",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/milestones",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Statement API",
+      "method": "GET",
+      "path": "/api/v1/contracts/6fde0136-6b14-4400-873d-366152828be9/statement",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 17
+    },
+    {
+      "check": "Payout account view",
+      "method": "GET",
+      "path": "/api/v1/payouts/account",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Payout list",
+      "method": "GET",
+      "path": "/api/v1/payouts",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 11
+    },
+    {
+      "check": "Workspace connections",
+      "method": "GET",
+      "path": "/api/v1/integrations/connections",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "passed": true,
+      "duration_ms": 12,
+      "error": {
+        "code": "validation_error",
+        "message": "Invalid input.",
+        "details": {
+          "fields": {
+            "startup_id": [
+              "This field is required."
+            ]
+          }
+        }
+      },
+      "note": "Initial probe omitted startup_id; corrected request returned 200. Not a product defect."
+    },
+    {
+      "check": "founder seed login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 95
+    },
+    {
+      "check": "Second seeded investor login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 69
+    },
+    {
+      "check": "Workspace connections with required startup parameter",
+      "method": "GET",
+      "path": "/api/v1/integrations/connections",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Founder progress snapshot",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/progress",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 10
+    },
+    {
+      "check": "Authenticated published pitch API",
+      "method": "GET",
+      "path": "/api/v1/startups/e346e3df-a224-45d5-8af9-1c82c8a4a763/public",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Live PoC fe6gjgmzj3 spec",
+      "method": "GET",
+      "path": "/api/fe6gjgmzj3/spec",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Live PoC sandbox state",
+      "method": "GET",
+      "path": "/api/fe6gjgmzj3/sandbox/state",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 3
+    },
+    {
+      "check": "Live PoC service data",
+      "method": "GET",
+      "path": "/api/fe6gjgmzj3/sandbox/service",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 2
+    },
+    {
+      "check": "Live PoC slot data",
+      "method": "GET",
+      "path": "/api/fe6gjgmzj3/sandbox/slot",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 2
+    },
+    {
+      "check": "Reset visitor sandbox",
+      "method": "POST",
+      "path": "/api/fe6gjgmzj3/sandbox/reset",
+      "status": 204,
+      "expected": [
+        204
+      ],
+      "passed": true,
+      "duration_ms": 2
+    },
+    {
+      "check": "Live PoC frontend renderer",
+      "method": "GET",
+      "path": "/fe6gjgmzj3",
+      "status": 503,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 1
+    },
+    {
+      "check": "Open deal as second demo investor",
+      "method": "POST",
+      "path": "/api/v1/deals",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 49
+    },
+    {
+      "check": "Live investor chat send",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/messages",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 36
+    },
+    {
+      "check": "Live founder chat receive",
+      "method": "GET",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/messages",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 22
+    },
+    {
+      "check": "Current demo deal terms",
+      "method": "GET",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Propose demo instrument",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 21
+    },
+    {
+      "check": "Founder confirms demo instrument",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/instrument/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Investor confirms demo instrument",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/instrument/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Propose demo investment_amount",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Founder confirms demo investment_amount",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/investment_amount/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Investor confirms demo investment_amount",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/investment_amount/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Propose demo currency",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 39
+    },
+    {
+      "check": "Founder confirms demo currency",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/currency/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "Investor confirms demo currency",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/currency/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Propose demo funding_mode",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Founder confirms demo funding_mode",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/funding_mode/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Investor confirms demo funding_mode",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/funding_mode/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Propose demo milestones",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Founder confirms demo milestones",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/milestones/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Investor confirms demo milestones",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/milestones/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Propose demo cooling_off_days",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Founder confirms demo cooling_off_days",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/cooling_off_days/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 47
+    },
+    {
+      "check": "Investor confirms demo cooling_off_days",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/cooling_off_days/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Propose demo governing_law",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 62
+    },
+    {
+      "check": "Founder confirms demo governing_law",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/governing_law/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Investor confirms demo governing_law",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/governing_law/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Propose demo pre_money_valuation",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "Founder confirms demo pre_money_valuation",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/pre_money_valuation/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Investor confirms demo pre_money_valuation",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/pre_money_valuation/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Propose demo equity_pct",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Founder confirms demo equity_pct",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/equity_pct/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "Investor confirms demo equity_pct",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/terms/equity_pct/agree",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Create new demo summary",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/summary",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "duration_ms": 41
+    },
+    {
+      "check": "New demo summary review",
+      "review_status": "pending"
+    },
+    {
+      "check": "Founder confirms new summary",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/summary/1/confirm",
+      "status": 409,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 27,
+      "error": {
+        "code": "review_pending",
+        "message": "The review is still running. Try again in a moment.",
+        "details": {}
+      }
+    },
+    {
+      "check": "Investor confirms new summary",
+      "method": "POST",
+      "path": "/api/v1/deals/121f93c1-5120-4036-a8a1-f63da65138f9/summary/1/confirm",
+      "status": 409,
+      "expected": [
+        200
+      ],
+      "passed": false,
+      "duration_ms": 16,
+      "error": {
+        "code": "review_pending",
+        "message": "The review is still running. Try again in a moment.",
+        "details": {}
+      }
+    },
+    {
+      "check": "Contracts after demo summary",
+      "method": "GET",
+      "path": "/api/v1/contracts",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "founder seed login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 93
+    },
+    {
+      "check": "WebSocket audit investor login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 58
+    },
+    {
+      "check": "Live WebSocket room connection and delivery",
+      "passed": false,
+      "error_type": "ConnectionClosedError",
+      "detail": "received 1013 (try again later); then sent 1013 (try again later)"
+    },
+    {
+      "check": "Fresh browser account API login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 108
+    },
+    {
+      "check": "Onboarding save basics",
+      "method": "PATCH",
+      "path": "/api/v1/onboarding/profile",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 19
+    },
+    {
+      "check": "Onboarding complete basics",
+      "method": "POST",
+      "path": "/api/v1/onboarding/steps/basics/complete",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Onboarding save background",
+      "method": "PATCH",
+      "path": "/api/v1/onboarding/profile",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 18
+    },
+    {
+      "check": "Onboarding complete background",
+      "method": "POST",
+      "path": "/api/v1/onboarding/steps/background/complete",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 14
+    },
+    {
+      "check": "Onboarding complete history",
+      "method": "POST",
+      "path": "/api/v1/onboarding/steps/startup_history/complete",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 36
+    },
+    {
+      "check": "Presign demo id_front",
+      "method": "POST",
+      "path": "/api/v1/onboarding/documents",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "duration_ms": 28
+    },
+    {
+      "check": "MinIO upload id_front",
+      "status": 204,
+      "passed": true
+    },
+    {
+      "check": "Complete id_front upload",
+      "method": "POST",
+      "path": "/api/v1/onboarding/documents/8db2f40d-da9a-459b-a88b-4646a67866ee/complete",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 41
+    },
+    {
+      "check": "id_front fake scan outcome",
+      "scan_status": "clean"
+    },
+    {
+      "check": "Presign demo id_back",
+      "method": "POST",
+      "path": "/api/v1/onboarding/documents",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "duration_ms": 13
+    },
+    {
+      "check": "MinIO upload id_back",
+      "status": 204,
+      "passed": true
+    },
+    {
+      "check": "Complete id_back upload",
+      "method": "POST",
+      "path": "/api/v1/onboarding/documents/61d9b6c9-d7c6-403e-b98c-f90553068b83/complete",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 16
+    },
+    {
+      "check": "id_back fake scan outcome",
+      "scan_status": "clean"
+    },
+    {
+      "check": "Presign demo selfie",
+      "method": "POST",
+      "path": "/api/v1/onboarding/documents",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "duration_ms": 15
+    },
+    {
+      "check": "MinIO upload selfie",
+      "status": 204,
+      "passed": true
+    },
+    {
+      "check": "Complete selfie upload",
+      "method": "POST",
+      "path": "/api/v1/onboarding/documents/0999dca6-a113-4939-87f1-a3cf2d1e766d/complete",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 31
+    },
+    {
+      "check": "selfie fake scan outcome",
+      "scan_status": "clean"
+    },
+    {
+      "check": "Submit synthetic identity case",
+      "method": "POST",
+      "path": "/api/v1/onboarding/verification",
+      "status": 201,
+      "expected": [
+        200,
+        201,
+        202
+      ],
+      "passed": true,
+      "duration_ms": 22
+    },
+    {
+      "check": "Identity case status",
+      "method": "GET",
+      "path": "/api/v1/onboarding/verification",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 27
+    },
+    {
+      "check": "Identity review gate",
+      "case_status": "needs_review",
+      "note": "No system approval or database override performed."
+    },
+    {
+      "check": "New user wizard state",
+      "method": "GET",
+      "path": "/api/v1/onboarding/state",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "duration_ms": 12
+    },
+    {
+      "check": "New user gated app access",
+      "method": "GET",
+      "path": "/api/v1/startups",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "passed": true,
+      "duration_ms": 10,
+      "error": {
+        "code": "account_not_active",
+        "message": "Finish setting up your account to use this.",
+        "details": {
+          "status": "pending_verification",
+          "next_step": "await_verification"
+        }
+      }
+    },
+    {
+      "check": "Browser upload CORS preflight",
+      "status": 204,
+      "allowed_origin": "http://localhost:5173",
+      "passed": true
+    },
+    {
+      "check": "Clean frontend install from checked-in manifest and lock",
+      "passed": false,
+      "exit_code": 1,
+      "peer_conflict": "@vitejs/plugin-react@4.7.0 excludes Vite 8"
+    }
+  ]
+}

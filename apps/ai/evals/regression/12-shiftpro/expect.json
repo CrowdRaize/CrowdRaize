@@ -1,0 +1,20 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Contradictory answers (team size and payroll) the checker should notice.",
+ "facts": {
+  "name": "ShiftPro",
+  "ask_minor": 45000000,
+  "equity_pct": "10.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ },
+ "contradiction_flag": true
+}

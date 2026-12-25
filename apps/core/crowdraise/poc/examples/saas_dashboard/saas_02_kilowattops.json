@@ -1,0 +1,485 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "saas_dashboard",
+  "currency": "USD",
+  "branding": {
+    "product_name": "KilowattOps",
+    "tagline": "Commercial HVAC demand-response and meter anomaly console.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#1E3A8A",
+      "background": "#F8FAFC",
+      "text": "#0F172A"
+    },
+    "font": "roboto",
+    "tone": "professional"
+  },
+  "entities": [
+    {
+      "key": "record",
+      "label": "Workspace Record",
+      "display_field": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Record Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "status",
+          "label": "Stage",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "optimal",
+            "watch",
+            "scheduled"
+          ]
+        },
+        {
+          "key": "annual_value",
+          "label": "Contract Value",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "due_date",
+          "label": "Review Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "priority_flag",
+          "label": "Priority",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "metric",
+      "label": "KPI Snapshot",
+      "display_field": "metric_name",
+      "fields": [
+        {
+          "key": "metric_name",
+          "label": "Metric",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "recorded_on",
+          "label": "Recorded On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "score_value",
+          "label": "Index Value",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "channel",
+          "label": "Channel",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "organic",
+            "partner",
+            "direct"
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "KilowattOps Overview",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Operational visibility with KilowattOps"
+        },
+        {
+          "type": "text",
+          "text": "Commercial HVAC demand-response and meter anomaly console."
+        },
+        {
+          "type": "button",
+          "label": "Open dashboard",
+          "flow": "open_dashboard"
+        }
+      ]
+    },
+    {
+      "key": "analytics",
+      "title": "KPI Dashboard",
+      "type": "dashboard",
+      "entity": "record",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "widgets": [
+        {
+          "type": "stat",
+          "title": "Tracked Accounts",
+          "entity": "record",
+          "aggregate": "count"
+        },
+        {
+          "type": "stat",
+          "title": "Pipeline Value",
+          "entity": "record",
+          "aggregate": "sum",
+          "field": "annual_value"
+        },
+        {
+          "type": "line_chart",
+          "title": "KPI Trend by Channel",
+          "entity": "metric",
+          "group_by": "channel",
+          "value": "score_value"
+        }
+      ]
+    },
+    {
+      "key": "records",
+      "title": "Records",
+      "type": "list",
+      "entity": "record",
+      "nav": {
+        "show": true,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Open selected record",
+          "flow": "open_record"
+        }
+      ]
+    },
+    {
+      "key": "record_detail",
+      "title": "Record Detail",
+      "type": "detail",
+      "entity": "record",
+      "nav": {
+        "show": false,
+        "order": 4
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Back to list",
+          "page": "records"
+        }
+      ]
+    },
+    {
+      "key": "add_record_page",
+      "title": "Add Record",
+      "type": "form",
+      "entity": "record",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "form": {
+        "fields": [
+          "title",
+          "status",
+          "annual_value",
+          "due_date",
+          "priority_flag"
+        ],
+        "submit_flow": "add_record"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "key": "open_dashboard",
+      "label": "Open the analytics dashboard",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "analytics"
+        }
+      ]
+    },
+    {
+      "key": "open_record",
+      "label": "Inspect a workspace record",
+      "trigger": {
+        "type": "button",
+        "page": "records"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "record_detail"
+        }
+      ]
+    },
+    {
+      "key": "add_record",
+      "label": "Create a new workspace record",
+      "trigger": {
+        "type": "form_submit",
+        "page": "add_record_page"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "record",
+          "values": {
+            "title": {
+              "expr": {
+                "var": "inputs.title"
+              }
+            },
+            "status": {
+              "expr": {
+                "var": "inputs.status"
+              }
+            },
+            "annual_value": {
+              "expr": {
+                "var": "inputs.annual_value"
+              }
+            },
+            "due_date": {
+              "expr": {
+                "var": "inputs.due_date"
+              }
+            },
+            "priority_flag": {
+              "expr": {
+                "var": "inputs.priority_flag"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Record saved in demo workspace!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "records"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "record": [
+      {
+        "id": "rec-1",
+        "title": "East Wing Chiller Loop",
+        "status": "optimal",
+        "annual_value": 1650,
+        "due_date": "2026-12-02",
+        "priority_flag": false
+      },
+      {
+        "id": "rec-2",
+        "title": "Loading Dock Air Curtain",
+        "status": "watch",
+        "annual_value": 2100,
+        "due_date": "2026-12-03",
+        "priority_flag": false
+      },
+      {
+        "id": "rec-3",
+        "title": "Rooftop Unit RTU-04",
+        "status": "scheduled",
+        "annual_value": 2550,
+        "due_date": "2026-12-04",
+        "priority_flag": true
+      },
+      {
+        "id": "rec-4",
+        "title": "Cold Room Compressor Bank",
+        "status": "optimal",
+        "annual_value": 3000,
+        "due_date": "2026-12-05",
+        "priority_flag": false
+      },
+      {
+        "id": "rec-5",
+        "title": "Atrium Variable Air Volume",
+        "status": "watch",
+        "annual_value": 3450,
+        "due_date": "2026-12-06",
+        "priority_flag": false
+      },
+      {
+        "id": "rec-6",
+        "title": "Server Closet Split Cooling",
+        "status": "scheduled",
+        "annual_value": 3900,
+        "due_date": "2026-12-07",
+        "priority_flag": true
+      },
+      {
+        "id": "rec-7",
+        "title": "Mezzanine Heat Pump",
+        "status": "optimal",
+        "annual_value": 4350,
+        "due_date": "2026-12-08",
+        "priority_flag": false
+      },
+      {
+        "id": "rec-8",
+        "title": "Packaging Floor Make-Up Air",
+        "status": "watch",
+        "annual_value": 4800,
+        "due_date": "2026-12-09",
+        "priority_flag": false
+      },
+      {
+        "id": "rec-9",
+        "title": "Lobby Radiant Zone",
+        "status": "scheduled",
+        "annual_value": 5250,
+        "due_date": "2026-12-10",
+        "priority_flag": true
+      },
+      {
+        "id": "rec-10",
+        "title": "Lab Exhaust Scrubbers",
+        "status": "optimal",
+        "annual_value": 5700,
+        "due_date": "2026-12-11",
+        "priority_flag": false
+      }
+    ],
+    "metric": [
+      {
+        "id": "met-1",
+        "metric_name": "Cohort Cycle 1 Throughput",
+        "recorded_on": "2026-01-31",
+        "score_value": 74,
+        "channel": "organic"
+      },
+      {
+        "id": "met-2",
+        "metric_name": "Cohort Cycle 2 Throughput",
+        "recorded_on": "2026-02-28",
+        "score_value": 76,
+        "channel": "partner"
+      },
+      {
+        "id": "met-3",
+        "metric_name": "Cohort Cycle 3 Throughput",
+        "recorded_on": "2026-03-31",
+        "score_value": 78,
+        "channel": "direct"
+      },
+      {
+        "id": "met-4",
+        "metric_name": "Cohort Cycle 4 Throughput",
+        "recorded_on": "2026-04-30",
+        "score_value": 80,
+        "channel": "organic"
+      },
+      {
+        "id": "met-5",
+        "metric_name": "Cohort Cycle 5 Throughput",
+        "recorded_on": "2026-05-31",
+        "score_value": 82,
+        "channel": "partner"
+      },
+      {
+        "id": "met-6",
+        "metric_name": "Cohort Cycle 6 Throughput",
+        "recorded_on": "2026-06-30",
+        "score_value": 84,
+        "channel": "direct"
+      },
+      {
+        "id": "met-7",
+        "metric_name": "Cohort Cycle 7 Throughput",
+        "recorded_on": "2026-07-31",
+        "score_value": 86,
+        "channel": "organic"
+      },
+      {
+        "id": "met-8",
+        "metric_name": "Cohort Cycle 8 Throughput",
+        "recorded_on": "2026-08-31",
+        "score_value": 88,
+        "channel": "partner"
+      },
+      {
+        "id": "met-9",
+        "metric_name": "Cohort Cycle 9 Throughput",
+        "recorded_on": "2026-09-30",
+        "score_value": 90,
+        "channel": "direct"
+      },
+      {
+        "id": "met-10",
+        "metric_name": "Cohort Cycle 10 Throughput",
+        "recorded_on": "2026-10-31",
+        "score_value": 92,
+        "channel": "organic"
+      },
+      {
+        "id": "met-11",
+        "metric_name": "Cohort Cycle 11 Throughput",
+        "recorded_on": "2026-11-30",
+        "score_value": 94,
+        "channel": "partner"
+      },
+      {
+        "id": "met-12",
+        "metric_name": "Cohort Cycle 12 Throughput",
+        "recorded_on": "2026-12-15",
+        "score_value": 96,
+        "channel": "direct"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "member",
+      "name": "Soren Lindholm",
+      "role_label": "Team Member",
+      "avatar_color": "#1D4ED8"
+    },
+    {
+      "key": "admin",
+      "name": "Alicia Boone",
+      "role_label": "Workspace Admin",
+      "avatar_color": "#1E3A8A"
+    }
+  ]
+}

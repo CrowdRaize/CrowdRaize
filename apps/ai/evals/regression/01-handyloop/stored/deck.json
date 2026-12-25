@@ -1,0 +1,316 @@
+{
+ "meta": {
+  "fictional": true,
+  "source": "FakeLLM schema example, assembled by the real content functions; not yet human-reviewed"
+ },
+ "slides": [
+  {
+   "kind": "title",
+   "headline": "HandyLoop",
+   "bullets": [],
+   "notes": "Welcome and thank you for your time. This deck introduces HandyLoop, the problem we address, our solution and the funding we are raising. Every number in this deck is copied from our pitch record or from the feasibility report, so the documents always agree. Estimates are labelled as estimates throughout.",
+   "visual": {
+    "kind": "title",
+    "tagline": "On-demand home repair booking with up-front prices"
+   }
+  },
+  {
+   "kind": "problem",
+   "headline": "Freelancers cannot see their cash position",
+   "bullets": [
+    "Weekly cash is unclear for most freelancers",
+    "Taxes arrive as an unpleasant surprise",
+    "Spreadsheets break and take hours each month"
+   ],
+   "notes": "Freelancers and small agencies handle invoices, expenses and taxes alone. Most use spreadsheets or tools built for larger companies, so the weekly question of how much cash they truly have stays unanswered. Interviews show the pain is frequent, which is why we start here.",
+   "visual": {
+    "kind": "big_stat",
+    "value": "Hours every month",
+    "label": "lost to manual bookkeeping by solo workers"
+   }
+  },
+  {
+   "kind": "solution",
+   "headline": "One weekly view of cash and taxes",
+   "bullets": [
+    "Connects to bank accounts and invoices",
+    "Shows cash, tax set-aside and unpaid invoices",
+    "Needs no accounting knowledge to use"
+   ],
+   "notes": "Our product connects to the accounts a freelancer already has. It turns raw transactions into three simple answers: what is in the bank, what belongs to taxes and who still owes money. The goal is a ten minute weekly habit, not a new job.",
+   "visual": {
+    "kind": "steps",
+    "steps": [
+     "Connect accounts",
+     "See weekly cash view",
+     "Set tax money aside"
+    ]
+   }
+  },
+  {
+   "kind": "product",
+   "headline": "A simple app built for solo workers",
+   "bullets": [
+    "Web dashboard with weekly cash summary",
+    "Automatic tax set-aside suggestions",
+    "Invoice reminders sent in one click"
+   ],
+   "notes": "The current product is a web application with a focused set of features. Each feature maps to a question freelancers told us they ask every week. We deliberately avoid full accounting depth to keep onboarding under five minutes and support costs low.",
+   "visual": {
+    "kind": "feature_grid",
+    "features": [
+     "Instant booking",
+     "Fixed upfront price",
+     "Vetted pros"
+    ]
+   }
+  },
+  {
+   "kind": "market",
+   "headline": "A large group of self-employed workers",
+   "bullets": [
+    "Tens of millions of self-employed workers in the US",
+    "Most tools target larger teams",
+    "Founder estimates are labelled in the report"
+   ],
+   "notes": "The United States has a very large self-employed workforce, and many of them pay for software already. We use founder estimates for market size and label them clearly as estimates in the feasibility report. Our first segment is solo freelancers and agencies with up to five people.",
+   "visual": {
+    "kind": "tam_sam_som",
+    "rows": [
+     {
+      "label": "TAM",
+      "value_minor": null,
+      "basis": "No founder estimate was given"
+     },
+     {
+      "label": "SAM",
+      "value_minor": null,
+      "basis": "No founder estimate was given"
+     },
+     {
+      "label": "SOM",
+      "value_minor": null,
+      "basis": "No founder estimate was given"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "business_model",
+   "headline": "A simple monthly subscription",
+   "bullets": [
+    "Monthly subscription per account",
+    "Free trial lowers the barrier to start",
+    "Accountant sharing planned as paid add-on"
+   ],
+   "notes": "We charge a flat monthly price per account, which is easy to explain and predict. Unit economics are detailed in the feasibility report, and several figures are still data gaps until we collect more retention data. The add-on for accountants is a second revenue stream we plan to test.",
+   "visual": {
+    "kind": "streams",
+    "streams": [
+     "Monthly subscription per account with a free trial",
+     "Optional paid add-on for accountant sharing"
+    ],
+    "unit_economics": {
+     "price": {
+      "value": 1500,
+      "basis": "Founder-stated price per month in cents"
+     },
+     "cac": {
+      "gap": true,
+      "note": "The founder gave no acquisition cost data"
+     },
+     "gross_margin": {
+      "gap": true,
+      "note": "No cost of service data was provided"
+     },
+     "ltv": {
+      "gap": true,
+      "note": "Retention data is not available yet"
+     },
+     "payback_months": {
+      "gap": true,
+      "note": "Needs acquisition cost and margin"
+     }
+    }
+   }
+  },
+  {
+   "kind": "traction",
+   "headline": "Early paying customers validate demand",
+   "bullets": [
+    "Paying customers already use the product",
+    "Revenue is small but recurring",
+    "More retention data is being collected"
+   ],
+   "notes": "We have a small base of paying customers and recurring monthly revenue. The numbers are early, so we present them as signals rather than proof. Our focus for the next quarter is measuring retention by cohort so that investors can judge durability with real data.",
+   "visual": {
+    "kind": "metrics",
+    "metrics": [
+     {
+      "label": "Paying customers",
+      "value": "40"
+     },
+     {
+      "label": "Monthly revenue",
+      "value": "$3,000"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "competition",
+   "headline": "Incumbents leave solo workers underserved",
+   "bullets": [
+    "Incumbent tools are broad and priced for teams",
+    "Spreadsheets remain the real competitor",
+    "We compete on simplicity and speed"
+   ],
+   "notes": "The main alternatives are general bookkeeping products and plain spreadsheets. They work, but they ask the user to learn accounting concepts or do manual upkeep. Our difference is a single weekly view, with tax guidance built in and almost no setup.",
+   "visual": {
+    "kind": "table",
+    "rows": [
+     {
+      "name": "QuickBooks",
+      "note": "Broad accounting tool"
+     },
+     {
+      "name": "FreshBooks",
+      "note": "Invoicing focus"
+     },
+     {
+      "name": "Spreadsheets",
+      "note": "Manual and error prone"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "go_to_market",
+   "headline": "We grow through referrals and accountants",
+   "bullets": [
+    "Referral prompts inside the product",
+    "Partnerships with independent accountants",
+    "Content aimed at freelancer communities"
+   ],
+   "notes": "Our acquisition plan favours low cost channels because early budgets are small. Referrals from happy users come first, followed by accountant partnerships that bring many clients at once. We will measure acquisition cost per channel and double down only where it stays low.",
+   "visual": {
+    "kind": "timeline",
+    "channels": [
+     {
+      "channel": "Referrals",
+      "when": "Months 1-3"
+     },
+     {
+      "channel": "Accountants",
+      "when": "Months 4-9"
+     },
+     {
+      "channel": "Content",
+      "when": "Months 6-12"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "team",
+   "headline": "A team that knows the problem",
+   "bullets": [
+    "Founders have direct experience with small businesses",
+    "Product and support covered by the core team",
+    "Technical redundancy is a hiring priority"
+   ],
+   "notes": "The team combines operations experience with product building skills. We are open about the main gap: a second senior engineer so the product does not depend on one person. A portion of the raise is aimed at closing that gap early, which also lowers the risk for investors reviewing the team.",
+   "visual": {
+    "kind": "people",
+    "people": [
+     {
+      "name": "Alex Founder",
+      "role": "CEO",
+      "background": "Ten years in the industry"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "financials",
+   "headline": "Revenue grows while costs stay controlled",
+   "bullets": [
+    "Three year projection is an estimate",
+    "Break-even depends on retention and acquisition cost",
+    "Use of funds focuses on product and growth"
+   ],
+   "notes": "The projection comes from the feasibility report and is marked as an estimate. It assumes steady monthly customer growth and moderate churn among small accounts. We will update it quarterly as real retention and acquisition data replaces assumptions, and we will share every change openly with investors.",
+   "visual": {
+    "kind": "bar_chart",
+    "projection": [
+     {
+      "year": 1,
+      "revenue_minor": 18000000,
+      "costs_minor": 30000000,
+      "net_minor": -12000000
+     },
+     {
+      "year": 2,
+      "revenue_minor": 72000000,
+      "costs_minor": 60000000,
+      "net_minor": 12000000
+     },
+     {
+      "year": 3,
+      "revenue_minor": 180000000,
+      "costs_minor": 110000000,
+      "net_minor": 70000000
+     }
+    ]
+   }
+  },
+  {
+   "kind": "ask",
+   "headline": "Funding to prove retention and grow",
+   "bullets": [
+    "Funds extend the runway for product and growth",
+    "Targets are defined for the next twelve months",
+    "Terms are shown in the offering documents"
+   ],
+   "notes": "This slide states the amount we are raising and the equity offered, which the platform copies from our pitch record. The money funds engineering and marketing, and the milestones we plan to reach with it. Investors should read the full risks in the feasibility report before deciding.",
+   "visual": {
+    "kind": "ask",
+    "ask_minor": 75000000,
+    "currency": "USD",
+    "equity_pct": "10.00",
+    "use_of_funds": [
+     {
+      "item": "Engineering",
+      "pct": "60.00"
+     },
+     {
+      "item": "Marketing",
+      "pct": "40.00"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "contact",
+   "headline": "Let's talk",
+   "bullets": [],
+   "notes": "Thank you for reading. If you would like to discuss HandyLoop further, use the contact details on this slide or open the full pitch page on CrowdRaise. The feasibility report contains the risks, assumptions and data gaps in detail, and we encourage every investor to read it before making any decision.",
+   "visual": {
+    "kind": "contact",
+    "email": null,
+    "poc_url": null
+   }
+  }
+ ],
+ "facts": {
+  "startup_name": "HandyLoop",
+  "tagline": "On-demand home repair booking with up-front prices",
+  "funding_ask_minor": 75000000,
+  "currency": "USD",
+  "equity_pct": "10.00",
+  "team": [
+   "Alex Founder"
+  ]
+ },
+ "feasibility_version": 1
+}

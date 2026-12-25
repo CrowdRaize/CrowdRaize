@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step technology",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stack_summary",
+    "build_status",
+    "dependencies"
+  ],
+  "properties": {
+    "stack_summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "build_status": {
+      "enum": [
+        "idea",
+        "prototype",
+        "mvp",
+        "live"
+      ]
+    },
+    "dependencies": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 150
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "stack_summary": "React Native app with a Django API on Postgres.",
+      "build_status": "mvp",
+      "dependencies": [
+        "Stripe"
+      ],
+      "gaps": []
+    }
+  ]
+}

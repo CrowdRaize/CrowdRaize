@@ -1,0 +1,21 @@
+# Shared tool settings for every Python app in the monorepo. This is not a package.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# App roots, so first-party imports (config, crowdraise, app) sort correctly when ruff runs from the repo root.
+src = ["apps/core", "apps/ai", "apps/realtime", "packages/poc-spec"]
+# Django migrations are generated code; they stay type-checked by mypy but are not style-linted.
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest uses bare asserts; tests use obviously fake secrets on purpose.
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true

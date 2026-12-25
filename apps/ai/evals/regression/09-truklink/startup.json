@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "TrukLink",
+ "tagline": "Freight matching for independent truckers",
+ "industry": "logistics",
+ "stage": "seed",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

@@ -1,0 +1,406 @@
+{
+  "template_version": "doc_template.deck.v1",
+  "kind": "deck",
+  "format": "pptx",
+  "layout": {
+    "size": "16:9",
+    "slides": "10-13"
+  },
+  "sections": [
+    {
+      "key": "title",
+      "title": "Title",
+      "required": true,
+      "code_built": true,
+      "slots": {}
+    },
+    {
+      "key": "problem",
+      "title": "Problem",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        },
+        "big_stat": {
+          "type": "object",
+          "fields": {
+            "value": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 6
+              }
+            },
+            "label": {
+              "type": "text",
+              "limits": {
+                "min_words": 1,
+                "max_words": 14
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "key": "solution",
+      "title": "Solution",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        },
+        "steps": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 8,
+            "exact_items": 3
+          }
+        }
+      }
+    },
+    {
+      "key": "product",
+      "title": "Product",
+      "required": false,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        }
+      }
+    },
+    {
+      "key": "market",
+      "title": "Market",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        }
+      }
+    },
+    {
+      "key": "business_model",
+      "title": "Business model",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        }
+      }
+    },
+    {
+      "key": "traction",
+      "title": "Traction",
+      "required": false,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        },
+        "metrics": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "label",
+              "value"
+            ],
+            "min_rows": 1,
+            "max_rows": 4
+          }
+        }
+      }
+    },
+    {
+      "key": "competition",
+      "title": "Competition",
+      "required": false,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        },
+        "rows": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "name",
+              "note"
+            ],
+            "min_rows": 3,
+            "max_rows": 5,
+            "column_max_words": 15
+          }
+        }
+      }
+    },
+    {
+      "key": "go_to_market",
+      "title": "Go to market",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        },
+        "channels": {
+          "type": "table",
+          "limits": {
+            "columns": [
+              "channel",
+              "when"
+            ],
+            "min_rows": 2,
+            "max_rows": 5,
+            "column_max_words": 12
+          }
+        }
+      }
+    },
+    {
+      "key": "team",
+      "title": "Team",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        }
+      }
+    },
+    {
+      "key": "financials",
+      "title": "Financials",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        }
+      }
+    },
+    {
+      "key": "ask",
+      "title": "Ask",
+      "required": true,
+      "slots": {
+        "headline": {
+          "type": "text",
+          "limits": {
+            "min_words": 1,
+            "max_words": 10
+          }
+        },
+        "bullets": {
+          "type": "list",
+          "limits": {
+            "item_max_words": 12,
+            "min_items": 3,
+            "max_items": 5
+          }
+        },
+        "notes": {
+          "type": "text",
+          "limits": {
+            "min_words": 40,
+            "max_words": 90
+          }
+        }
+      }
+    },
+    {
+      "key": "contact",
+      "title": "Contact",
+      "required": true,
+      "code_built": true,
+      "slots": {}
+    }
+  ],
+  "container": "slides"
+}

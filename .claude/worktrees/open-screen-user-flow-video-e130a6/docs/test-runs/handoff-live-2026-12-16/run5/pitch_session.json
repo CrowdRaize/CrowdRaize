@@ -1,0 +1,410 @@
+{
+  "startup_id": "514c3ca6-756d-48fc-8ba5-ceab0646e5ff",
+  "steps": [
+    {
+      "key": "problem",
+      "title": "Problem",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "solution",
+      "title": "Solution",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "target_users",
+      "title": "Target users",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "market",
+      "title": "Market",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "revenue_model",
+      "title": "Revenue model",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "technology",
+      "title": "Technology",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "team",
+      "title": "Team",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "funding_ask",
+      "title": "Funding ask",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    },
+    {
+      "key": "equity_offered",
+      "title": "Equity offered",
+      "status": "completed",
+      "followups": 0,
+      "forced": false,
+      "can_force_complete": false
+    }
+  ],
+  "answers": {
+    "team": {
+      "text": "Sara Malik, CEO, a licensed pharmacist with 8 years running an independent pharmacy in Austin. Omar Khan, CTO, 6 years as a backend engineer at a logistics SaaS company. Gap: we have no dedicated sales lead yet and plan to hire one after the round.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "members": [
+          {
+            "name": "Sara Malik",
+            "role": "CEO",
+            "background": "Licensed pharmacist with 8 years running an independent pharmacy in Austin."
+          },
+          {
+            "name": "Omar Khan",
+            "role": "CTO",
+            "background": "6 years as a backend engineer at a logistics SaaS company."
+          }
+        ],
+        "gaps_in_team": [
+          "No dedicated sales lead yet; plans to hire one after the round."
+        ]
+      },
+      "updated_at": "2026-12-16T17:51:04.635164Z"
+    },
+    "market": {
+      "text": "There are about 19,000 independent pharmacies in the US. At $149 per store per month that is roughly a $34M annual serviceable market; our 3-year goal is 1,000 stores. Competitors are PioneerRx and Liberty inventory modules bundled in pharmacy management systems, Datarithm for purchasing optimization, and spreadsheets. None focus on expiry tracking with wholesaler return windows.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "competitors": [
+          {
+            "name": "PioneerRx",
+            "note": "Inventory module bundled in a pharmacy management system."
+          },
+          {
+            "name": "Liberty",
+            "note": "Inventory module bundled in a pharmacy management system."
+          },
+          {
+            "name": "Datarithm",
+            "note": "Purchasing optimization."
+          },
+          {
+            "name": "Spreadsheets",
+            "note": "Manual alternative for tracking inventory."
+          }
+        ],
+        "description": "The US market includes about 19,000 independent pharmacies. The founder\u2019s three-year goal is 1,000 stores.",
+        "founder_estimates": {
+          "basis": "Founder estimates roughly $34M annually based on 19,000 US independent pharmacies at $149 per store per month.",
+          "sam_minor": 3400000000
+        }
+      },
+      "updated_at": "2026-12-16T17:50:50.742692Z"
+    },
+    "problem": {
+      "text": "Independent pharmacies in the US lose an estimated 2-4% of revenue to expired and overstocked medicines because they track expiry dates on paper or in spreadsheets. Pharmacists told us they spend 3-5 hours a week on manual shelf checks. In 22 interviews with pharmacy owners in Texas, 19 said expired stock write-offs were a top-three cost problem.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "evidence": [
+          "Pharmacists said they spend 3-5 hours a week on manual shelf checks.",
+          "In 22 interviews with pharmacy owners in Texas, 19 said expired stock write-offs were a top-three cost problem.",
+          "The founder estimates revenue losses from expired and overstocked medicines at 2.00%-4.00%."
+        ],
+        "statement": "Independent pharmacies in the US lose an estimated 2.00%-4.00% of revenue to expired and overstocked medicines while tracking expiry dates manually.",
+        "who_has_it": "Independent pharmacies in the US",
+        "current_workarounds": [
+          "Tracking expiry dates on paper or in spreadsheets",
+          "Manual shelf checks"
+        ]
+      },
+      "updated_at": "2026-12-16T17:50:32.577033Z"
+    },
+    "solution": {
+      "text": "ShelfLife is a web and mobile app that scans the barcode and lot number of every incoming medicine, tracks expiry dates, alerts staff 90/60/30 days before expiry, and suggests return-to-wholesaler or transfer to partner pharmacies. Unlike generic inventory tools, it reads GS1 DataMatrix codes, knows wholesaler return windows and works offline in the store.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "description": "ShelfLife is a web and mobile app that scans incoming medicines, tracks expiry dates, alerts staff before expiry, and suggests returns or transfers.",
+        "key_features": [
+          "Scans medicine barcodes and lot numbers",
+          "Tracks expiry dates and alerts staff 90/60/30 days before expiry",
+          "Suggests returns to wholesalers or transfers to partner pharmacies",
+          "Reads GS1 DataMatrix codes",
+          "Works offline in the store"
+        ],
+        "differentiation": "Unlike generic inventory tools, ShelfLife reads GS1 DataMatrix codes, knows wholesaler return windows and works offline in the store."
+      },
+      "updated_at": "2026-12-16T17:50:37.197798Z"
+    },
+    "technology": {
+      "text": "React Native mobile scanner app and a React web dashboard, backed by a Django and PostgreSQL API on AWS. We use GS1 barcode parsing libraries and an NDC drug database. A working prototype scans DataMatrix codes and sends expiry alerts; wholesaler return integrations are not built yet. We do not store patient data, so HIPAA exposure is limited.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "build_status": "prototype",
+        "dependencies": [
+          "AWS",
+          "GS1 barcode parsing libraries",
+          "NDC drug database"
+        ],
+        "stack_summary": "React Native mobile scanner app and React web dashboard, backed by a Django and PostgreSQL API on AWS. The working prototype scans DataMatrix codes and sends expiry alerts; wholesaler return integrations are not yet built. The app does not store patient data."
+      },
+      "updated_at": "2026-12-16T17:50:59.877077Z"
+    },
+    "funding_ask": {
+      "text": "We are raising $400,000 USD. Use of funds: 45% product and engineering, 25% sales and onboarding, 15% wholesaler integrations, 10% compliance and legal, 5% operations.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "currency": "USD",
+        "amount_minor": 40000000,
+        "use_of_funds": [
+          {
+            "pct": "45.00",
+            "item": "Product and engineering"
+          },
+          {
+            "pct": "25.00",
+            "item": "Sales and onboarding"
+          },
+          {
+            "pct": "15.00",
+            "item": "Wholesaler integrations"
+          },
+          {
+            "pct": "10.00",
+            "item": "Compliance and legal"
+          },
+          {
+            "pct": "5.00",
+            "item": "Operations"
+          }
+        ]
+      },
+      "updated_at": "2026-12-16T17:51:08.603978Z"
+    },
+    "target_users": {
+      "text": "Independent retail pharmacies in the United States, starting with the roughly 1,900 independents in Texas. Early adopters are owner-pharmacists with one to three stores who already use a wholesaler like McKesson or Cardinal. Three pharmacies in Austin agreed to pilot.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "segments": [
+          {
+            "name": "Independent retail pharmacies",
+            "description": "Independent retail pharmacies in the United States, starting with roughly 1,900 independents in Texas."
+          }
+        ],
+        "geography": "United States, starting in Texas; three pilot pharmacies in Austin.",
+        "early_adopters": "Owner-pharmacists with one to three stores who already use a wholesaler like McKesson or Cardinal. Three pharmacies in Austin agreed to pilot."
+      },
+      "updated_at": "2026-12-16T17:50:42.248247Z"
+    },
+    "revenue_model": {
+      "text": "SaaS subscription at $149 per store per month, plus a 5% fee on value recovered through inter-pharmacy transfers. Traction: 3 signed pilot letters of intent in Austin, 2 of which start paid at $99 per month after a 60-day free pilot. No revenue yet.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "streams": [
+          {
+            "name": "SaaS subscription",
+            "unit": "store per month",
+            "price_minor": 14900,
+            "pricing_text": "$149 per store per month"
+          },
+          {
+            "name": "Transfer fee",
+            "pricing_text": "5.00% of value recovered through inter-pharmacy transfers"
+          }
+        ],
+        "traction": {
+          "other": [
+            "3 signed pilot letters of intent in Austin.",
+            "2 pilots start paid at $99 per month after a 60-day free pilot.",
+            "No revenue yet."
+          ],
+          "mrr_minor": 0
+        }
+      },
+      "updated_at": "2026-12-16T17:50:55.485587Z"
+    },
+    "equity_offered": {
+      "text": "We are offering 10% equity for this round.",
+      "draft": null,
+      "forced": false,
+      "structured": {
+        "equity_pct": "10.00"
+      },
+      "updated_at": "2026-12-16T17:51:11.409513Z"
+    }
+  },
+  "transcript": [
+    {
+      "ts": "2026-12-16T17:50:32.577033Z",
+      "role": "founder",
+      "step": "problem",
+      "content": "Independent pharmacies in the US lose an estimated 2-4% of revenue to expired and overstocked medicines because they track expiry dates on paper or in spreadsheets. Pharmacists told us they spend 3-5 hours a week on manual shelf checks. In 22 interviews with pharmacy owners in Texas, 19 said expired stock write-offs were a top-three cost problem."
+    },
+    {
+      "ts": "2026-12-16T17:50:32.577033Z",
+      "role": "assistant",
+      "step": "problem",
+      "content": "Thanks. I\u2019ve captured the problem, who experiences it, current workarounds, and your interview evidence.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:50:37.197798Z",
+      "role": "founder",
+      "step": "solution",
+      "content": "ShelfLife is a web and mobile app that scans the barcode and lot number of every incoming medicine, tracks expiry dates, alerts staff 90/60/30 days before expiry, and suggests return-to-wholesaler or transfer to partner pharmacies. Unlike generic inventory tools, it reads GS1 DataMatrix codes, knows wholesaler return windows and works offline in the store."
+    },
+    {
+      "ts": "2026-12-16T17:50:37.197798Z",
+      "role": "assistant",
+      "step": "solution",
+      "content": "Thanks. ShelfLife combines medicine expiry tracking and return or transfer suggestions with pharmacy-specific capabilities and offline access.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:50:42.248247Z",
+      "role": "founder",
+      "step": "target_users",
+      "content": "Independent retail pharmacies in the United States, starting with the roughly 1,900 independents in Texas. Early adopters are owner-pharmacists with one to three stores who already use a wholesaler like McKesson or Cardinal. Three pharmacies in Austin agreed to pilot."
+    },
+    {
+      "ts": "2026-12-16T17:50:42.248247Z",
+      "role": "assistant",
+      "step": "target_users",
+      "content": "Got it: independent US pharmacies, starting in Texas, with owner-pharmacists as early adopters and three Austin pharmacies committed to a pilot.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:50:50.742692Z",
+      "role": "founder",
+      "step": "market",
+      "content": "There are about 19,000 independent pharmacies in the US. At $149 per store per month that is roughly a $34M annual serviceable market; our 3-year goal is 1,000 stores. Competitors are PioneerRx and Liberty inventory modules bundled in pharmacy management systems, Datarithm for purchasing optimization, and spreadsheets. None focus on expiry tracking with wholesaler return windows."
+    },
+    {
+      "ts": "2026-12-16T17:50:50.742692Z",
+      "role": "assistant",
+      "step": "market",
+      "content": "Thanks. I\u2019ve captured your market estimate, its basis, your three-year store goal, and the competing alternatives.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:50:55.485587Z",
+      "role": "founder",
+      "step": "revenue_model",
+      "content": "SaaS subscription at $149 per store per month, plus a 5% fee on value recovered through inter-pharmacy transfers. Traction: 3 signed pilot letters of intent in Austin, 2 of which start paid at $99 per month after a 60-day free pilot. No revenue yet."
+    },
+    {
+      "ts": "2026-12-16T17:50:55.485587Z",
+      "role": "assistant",
+      "step": "revenue_model",
+      "content": "Got it: a $149 monthly subscription per store and a transfer fee, with three signed pilot letters of intent and no revenue yet.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:50:59.877077Z",
+      "role": "founder",
+      "step": "technology",
+      "content": "React Native mobile scanner app and a React web dashboard, backed by a Django and PostgreSQL API on AWS. We use GS1 barcode parsing libraries and an NDC drug database. A working prototype scans DataMatrix codes and sends expiry alerts; wholesaler return integrations are not built yet. We do not store patient data, so HIPAA exposure is limited."
+    },
+    {
+      "ts": "2026-12-16T17:50:59.877077Z",
+      "role": "assistant",
+      "step": "technology",
+      "content": "Got it: you have a working prototype, and wholesaler return integrations are still to be built.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:51:04.635164Z",
+      "role": "founder",
+      "step": "team",
+      "content": "Sara Malik, CEO, a licensed pharmacist with 8 years running an independent pharmacy in Austin. Omar Khan, CTO, 6 years as a backend engineer at a logistics SaaS company. Gap: we have no dedicated sales lead yet and plan to hire one after the round."
+    },
+    {
+      "ts": "2026-12-16T17:51:04.635164Z",
+      "role": "assistant",
+      "step": "team",
+      "content": "Thanks. I\u2019ve captured Sara and Omar\u2019s backgrounds and the planned sales lead hire.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:51:08.603978Z",
+      "role": "founder",
+      "step": "funding_ask",
+      "content": "We are raising $400,000 USD. Use of funds: 45% product and engineering, 25% sales and onboarding, 15% wholesaler integrations, 10% compliance and legal, 5% operations."
+    },
+    {
+      "ts": "2026-12-16T17:51:08.603978Z",
+      "role": "assistant",
+      "step": "funding_ask",
+      "content": "You\u2019re raising $400,000, allocated across product and engineering, sales and onboarding, wholesaler integrations, compliance and legal, and operations.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    },
+    {
+      "ts": "2026-12-16T17:51:11.409513Z",
+      "role": "founder",
+      "step": "equity_offered",
+      "content": "We are offering 10% equity for this round."
+    },
+    {
+      "ts": "2026-12-16T17:51:11.409513Z",
+      "role": "assistant",
+      "step": "equity_offered",
+      "content": "Got it\u2014you\u2019re offering 10% equity for this round. That completes the pitch.",
+      "ai_model": "gpt-6.1-terra",
+      "sufficient": true,
+      "ai_prompt_version": "pitch_turn@v1"
+    }
+  ],
+  "progress_pct": 100,
+  "current_step": null,
+  "completed_at": "2026-12-16T17:51:11.412846Z",
+  "ai_generated": true
+}

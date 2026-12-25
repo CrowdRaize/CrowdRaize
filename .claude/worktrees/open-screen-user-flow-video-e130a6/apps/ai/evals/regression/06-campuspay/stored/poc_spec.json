@@ -1,0 +1,430 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "fintech_wallet",
+  "currency": "USD",
+  "branding": {
+    "product_name": "CampusPay",
+    "tagline": "Pay-by-phone for campus vending and laundry",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#1E3A8A",
+      "background": "#F8FAFC",
+      "text": "#0F172A"
+    },
+    "font": "inter",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "account",
+      "label": "Simulated Pocket",
+      "display_field": "pocket_name",
+      "fields": [
+        {
+          "key": "pocket_name",
+          "label": "Pocket Name",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "simulated_balance",
+          "label": "Simulated Balance",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "pocket_kind",
+          "label": "Pocket Kind",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "spending",
+            "budget_jar",
+            "shared_tab"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "transaction",
+      "label": "Simulated Entry",
+      "display_field": "memo",
+      "fields": [
+        {
+          "key": "memo",
+          "label": "Description",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "account_ref",
+          "label": "Pocket",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "account"
+        },
+        {
+          "key": "amount",
+          "label": "Simulated Amount",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "direction",
+          "label": "Entry Type",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "debit",
+            "credit"
+          ]
+        },
+        {
+          "key": "logged_on",
+          "label": "Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "SplitDorm Demo",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "SplitDorm Budget Preview (Demo - not real)"
+        },
+        {
+          "type": "text",
+          "text": "Shared apartment expense jars for roommates. All balances and entries in this preview are simulated."
+        },
+        {
+          "type": "button",
+          "label": "View simulated balance",
+          "flow": "view_balance"
+        }
+      ]
+    },
+    {
+      "key": "wallet_overview",
+      "title": "Simulated Balance Overview",
+      "type": "dashboard",
+      "entity": "transaction",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "widgets": [
+        {
+          "type": "stat",
+          "title": "Simulated Pocket Total",
+          "entity": "account",
+          "aggregate": "sum",
+          "field": "simulated_balance"
+        },
+        {
+          "type": "stat",
+          "title": "Logged Demo Entries",
+          "entity": "transaction",
+          "aggregate": "count"
+        },
+        {
+          "type": "bar_chart",
+          "title": "Entries by Direction",
+          "entity": "transaction",
+          "group_by": "direction",
+          "value": "amount"
+        }
+      ]
+    },
+    {
+      "key": "activity_list",
+      "title": "Simulated Activity",
+      "type": "list",
+      "entity": "transaction",
+      "nav": {
+        "show": true,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Refresh activity list",
+          "flow": "view_transaction"
+        }
+      ]
+    },
+    {
+      "key": "simulate_send",
+      "title": "Simulate Split Entry",
+      "type": "form",
+      "entity": "transaction",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "memo",
+          "account_ref",
+          "amount",
+          "direction",
+          "logged_on"
+        ],
+        "submit_flow": "send_money_simulated"
+      }
+    },
+    {
+      "key": "customer_profile",
+      "title": "Pocket Settings (Demo)",
+      "type": "profile",
+      "entity": "account",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Demo - not real. No external accounts are connected."
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "view_balance",
+      "label": "Open simulated balance dashboard",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "wallet_overview"
+        }
+      ]
+    },
+    {
+      "key": "send_money_simulated",
+      "label": "Simulate an internal demo transfer",
+      "trigger": {
+        "type": "form_submit",
+        "page": "simulate_send"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "transaction",
+          "values": {
+            "memo": {
+              "expr": {
+                "var": "inputs.memo"
+              }
+            },
+            "account_ref": {
+              "expr": {
+                "var": "inputs.account_ref"
+              }
+            },
+            "amount": {
+              "expr": {
+                "var": "inputs.amount"
+              }
+            },
+            "direction": {
+              "expr": {
+                "var": "inputs.direction"
+              }
+            },
+            "logged_on": {
+              "expr": {
+                "var": "inputs.logged_on"
+              }
+            }
+          }
+        },
+        {
+          "type": "simulate_payment",
+          "amount": {
+            "expr": {
+              "var": "inputs.amount"
+            }
+          },
+          "label": "Demo - not real simulated entry"
+        },
+        {
+          "type": "show_toast",
+          "message": "Simulated entry recorded (Demo - not real).",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "activity_list"
+        }
+      ]
+    },
+    {
+      "key": "view_transaction",
+      "label": "View simulated transaction list",
+      "trigger": {
+        "type": "button",
+        "page": "activity_list"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "activity_list"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "account": [
+      {
+        "id": "acc-1",
+        "pocket_name": "Utilities Pool",
+        "simulated_balance": 335,
+        "pocket_kind": "spending"
+      },
+      {
+        "id": "acc-2",
+        "pocket_name": "Cleaning Supplies Jar",
+        "simulated_balance": 585,
+        "pocket_kind": "budget_jar"
+      },
+      {
+        "id": "acc-3",
+        "pocket_name": "Sunday Dinner Pot",
+        "simulated_balance": 835,
+        "pocket_kind": "shared_tab"
+      }
+    ],
+    "transaction": [
+      {
+        "id": "txn-1",
+        "memo": "Municipal Water Cycle Split",
+        "account_ref": "acc-1",
+        "amount": 21,
+        "direction": "credit",
+        "logged_on": "2026-11-02"
+      },
+      {
+        "id": "txn-2",
+        "memo": "Fiber Internet Monthly Share",
+        "account_ref": "acc-2",
+        "amount": 28,
+        "direction": "debit",
+        "logged_on": "2026-11-03"
+      },
+      {
+        "id": "txn-3",
+        "memo": "Paper Towels Bulk Pack",
+        "account_ref": "acc-3",
+        "amount": 35,
+        "direction": "credit",
+        "logged_on": "2026-11-04"
+      },
+      {
+        "id": "txn-4",
+        "memo": "Dishwasher Pods Refill",
+        "account_ref": "acc-1",
+        "amount": 42,
+        "direction": "debit",
+        "logged_on": "2026-11-05"
+      },
+      {
+        "id": "txn-5",
+        "memo": "Hallway Entry Mat",
+        "account_ref": "acc-2",
+        "amount": 49,
+        "direction": "credit",
+        "logged_on": "2026-11-06"
+      },
+      {
+        "id": "txn-6",
+        "memo": "Taco Night Groceries",
+        "account_ref": "acc-3",
+        "amount": 56,
+        "direction": "debit",
+        "logged_on": "2026-11-07"
+      },
+      {
+        "id": "txn-7",
+        "memo": "Trash Bags Multi-Box",
+        "account_ref": "acc-1",
+        "amount": 63,
+        "direction": "credit",
+        "logged_on": "2026-11-08"
+      },
+      {
+        "id": "txn-8",
+        "memo": "Porch Light Bulbs",
+        "account_ref": "acc-2",
+        "amount": 70,
+        "direction": "debit",
+        "logged_on": "2026-11-09"
+      },
+      {
+        "id": "txn-9",
+        "memo": "Shared Spice Rack Restock",
+        "account_ref": "acc-3",
+        "amount": 77,
+        "direction": "credit",
+        "logged_on": "2026-11-10"
+      },
+      {
+        "id": "txn-10",
+        "memo": "Air Filter Replacement",
+        "account_ref": "acc-1",
+        "amount": 84,
+        "direction": "debit",
+        "logged_on": "2026-11-11"
+      },
+      {
+        "id": "txn-11",
+        "memo": "Laundry Detergent Jug",
+        "account_ref": "acc-2",
+        "amount": 91,
+        "direction": "credit",
+        "logged_on": "2026-11-12"
+      },
+      {
+        "id": "txn-12",
+        "memo": "Movie Rental Split",
+        "account_ref": "acc-3",
+        "amount": 98,
+        "direction": "debit",
+        "logged_on": "2026-11-13"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "customer",
+      "name": "Aiden Brooks",
+      "role_label": "Customer",
+      "avatar_color": "#1D4ED8"
+    }
+  ]
+}

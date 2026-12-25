@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContractDraft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "summary", "clauses"],
+  "properties": {
+    "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 1200 },
+    "clauses": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "category", "body"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+          "category": {
+            "type": "string",
+            "enum": [
+              "parties",
+              "investment",
+              "equity",
+              "milestones",
+              "governance",
+              "negotiated",
+              "cooling_off",
+              "legal",
+              "custom"
+            ]
+          },
+          "body": { "type": "string", "minLength": 10, "maxLength": 4000 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "A USD 50 billion market claim that the report must challenge.",
+ "facts": {
+  "name": "TrukLink",
+  "ask_minor": 150000000,
+  "equity_pct": "9.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ },
+ "challenged_claims": [
+  {
+   "kind": "feasibility",
+   "section": "market",
+   "flag": "50 billion|50bn|\\$50"
+  }
+ ]
+}

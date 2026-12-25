@@ -1,0 +1,232 @@
+[
+  {
+    "method": "POST",
+    "path": "/startups",
+    "status": 201
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/pitch",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/artifacts",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "path": "/startups/514c3ca6-756d-48fc-8ba5-ceab0646e5ff/poc",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "path": "/pocs/tzgrhvrusw/versions/1/publish",
+    "status": 200
+  }
+]

@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "HandyLoop",
+ "tagline": "On-demand home repair booking with up-front prices",
+ "industry": "ecommerce",
+ "stage": "mvp",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

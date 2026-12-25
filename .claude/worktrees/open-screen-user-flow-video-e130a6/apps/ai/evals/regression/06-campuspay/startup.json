@@ -1,0 +1,11 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "name": "CampusPay",
+ "tagline": "Pay-by-phone for campus vending and laundry",
+ "industry": "fintech",
+ "stage": "mvp",
+ "state": "CA",
+ "founder_name": "Alex Founder"
+}

@@ -1,0 +1,12 @@
+{
+  "template": "edtech_course",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "browse_courses",
+    "open_lesson",
+    "enrol_course",
+    "view_progress"
+  ],
+  "forbid_text": [],
+  "min_fit_score": 4
+}

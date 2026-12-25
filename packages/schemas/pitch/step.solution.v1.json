@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step solution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "description",
+    "key_features",
+    "differentiation"
+  ],
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 800
+    },
+    "key_features": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "differentiation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "description": "A mobile marketplace that books vetted home repair pros with upfront fixed prices.",
+      "key_features": [
+        "Instant booking",
+        "Fixed upfront price",
+        "Vetted pros"
+      ],
+      "differentiation": "Fixed prices before the visit, not after.",
+      "gaps": []
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contract Funding &amp; Held Balance Hub — CrowdRaise</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#0B2850',
+        'royal-blue': '#174A80',
+        'electric-blue': '#2878D0',
+        'teal': '#19A89A',
+        'main-background': '#F5F7FB',
+        'white-cards': '#FFFFFF',
+        'dark-text': '#172B45',
+        'primary': '#174A80',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0B2850',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#00315D',
+        'secondary': '#0B2850',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#ECF0FF',
+        'on-secondary-container': '#153058',
+        'tertiary': '#006A61',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#B3FFF3',
+        'on-tertiary-container': '#003732',
+        'surface': '#F5F7FB',
+        'on-surface': '#172B45',
+        'surface-card': '#FFFFFF',
+        'surface-muted': '#EDF1FB',
+        'on-surface-muted': '#4C5F7C',
+        'surface-navy-hover': '#153058',
+        'on-navy': '#FFFFFF',
+        'on-navy-muted': '#AFC7F8',
+        'outline': '#737781',
+        'outline-variant': '#DFE2ED',
+        'success': '#006B5E',
+        'on-success': '#FFFFFF',
+        'success-container': '#B5FFF0',
+        'on-success-container': '#00201C',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <header class="min-h-16 py-2 bg-surface-card border-b border-outline-variant px-gutter-lg flex items-center justify-between flex-wrap gap-gutter-sm">
+    <a href="../v2-investor-dashboard/InvestorDashboard.html" class="font-label text-label-md text-primary hover:underline">← Dashboard</a>
+    <h1 class="font-title text-title-md text-on-surface">Funding &amp; Held Balance • CR-LEG-8812</h1>
+    <div role="tablist" class="flex gap-1 p-1 rounded bg-surface-muted">
+      <button type="button" data-fund-role="investor" class="px-3 py-1 rounded bg-surface-card text-on-surface font-label text-label-sm shadow-sm">Investor View</button>
+      <button type="button" data-fund-role="founder" class="px-3 py-1 rounded text-on-surface-muted font-label text-label-sm">Founder View</button>
+    </div>
+  </header>
+
+  <main class="flex-1 p-gutter-md lg:p-gutter-xl max-w-[1040px] w-full mx-auto flex flex-col gap-gutter-lg">
+    <div class="p-gutter-md rounded bg-primary-container text-on-primary-container text-body-sm">
+      <strong>USD &amp; ACH Only:</strong> US accredited-investor rules apply. Investment funding uses ACH bank debit only into Held Payment accounts.
+    </div>
+
+    <!-- Investor Role View -->
+    <section data-fund-panel="investor" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md tabular-nums">
+      <div class="flex items-center justify-between flex-wrap gap-gutter-sm">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Instructions Sent</span>
+          <h2 class="font-headline text-headline-sm text-on-surface mt-1">Next Payable: Phase 1 — Initial Closing</h2>
+        </div>
+        <a href="../v2-payments-ledger/PaymentsAndRefundsLedger.html" class="font-label text-label-md text-primary hover:underline">Payment &amp; Refund Ledger →</a>
+      </div>
+      <div class="divide-y divide-outline-variant border border-outline-variant rounded bg-surface">
+        <div class="p-gutter-md flex justify-between"><span>Investment Amount</span><strong>$475,000.00 USD</strong></div>
+        <div class="p-gutter-md flex justify-between"><span>1% Investor Platform Fee</span><strong>$4,750.00 USD</strong></div>
+        <div class="p-gutter-md flex justify-between"><span>ACH Processing Cost</span><strong>$25.00 USD</strong></div>
+        <div class="p-gutter-md flex justify-between bg-primary-container text-on-primary-container font-title text-title-md"><span>Total Amount Charged</span><span>$479,775.00 USD</span></div>
+      </div>
+      <button type="button" class="w-full sm:w-fit min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover">Authorize $479,775.00 ACH Debit</button>
+    </section>
+
+    <!-- Founder Role View (No Pay Button) -->
+    <section data-fund-panel="founder" class="hidden bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex-col gap-gutter-md tabular-nums">
+      <h2 class="font-headline text-headline-sm text-on-surface">Held Payment Balance (Founder Read-Only)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+        <div class="p-gutter-md rounded bg-surface border border-outline-variant"><span class="font-label text-label-sm text-on-surface-muted uppercase">Held Balance</span><p class="font-headline text-headline-md text-success mt-1">$475,000.00</p></div>
+        <div class="p-gutter-md rounded bg-surface border border-outline-variant"><span class="font-label text-label-sm text-on-surface-muted uppercase">Paid to Date</span><p class="font-headline text-headline-md text-on-surface mt-1">$475,000.00</p></div>
+        <div class="p-gutter-md rounded bg-surface border border-outline-variant"><span class="font-label text-label-sm text-on-surface-muted uppercase">Outstanding</span><p class="font-headline text-headline-md text-on-surface mt-1">$475,000.00</p></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll('[data-fund-role]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = btn.getAttribute('data-fund-role');
+        document.querySelectorAll('[data-fund-role]').forEach(b => b.className = b === btn ? 'px-3 py-1 rounded bg-surface-card text-on-surface font-label text-label-sm shadow-sm' : 'px-3 py-1 rounded text-on-surface-muted font-label text-label-sm');
+        document.querySelectorAll('[data-fund-panel]').forEach(p => {
+          p.classList.toggle('hidden', p.getAttribute('data-fund-panel') !== r);
+          p.classList.toggle('flex', p.getAttribute('data-fund-panel') === r);
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

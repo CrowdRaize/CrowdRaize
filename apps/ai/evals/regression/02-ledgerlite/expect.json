@@ -1,0 +1,19 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Baseline sample: a seed-stage software company with revenue.",
+ "facts": {
+  "name": "LedgerLite",
+  "ask_minor": 100000000,
+  "equity_pct": "8.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ }
+}

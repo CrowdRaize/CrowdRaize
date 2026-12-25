@@ -1,0 +1,326 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "generic",
+  "currency": "USD",
+  "branding": {
+    "product_name": "ApiaryLog",
+    "tagline": "Hive inspection records and seasonal nectar weight tracker.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#B45309",
+      "secondary": "#78350F",
+      "background": "#FFFBEB",
+      "text": "#1C1917"
+    },
+    "font": "lato",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "item",
+      "label": "Item",
+      "display_field": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "healthy",
+            "requeening",
+            "honey_super"
+          ]
+        },
+        {
+          "key": "metric_reading",
+          "label": "Reading",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "logged_date",
+          "label": "Logged Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "active_flag",
+          "label": "Active",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "long_text",
+          "required": false,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "ApiaryLog Workspace",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Explore ApiaryLog"
+        },
+        {
+          "type": "text",
+          "text": "Hive inspection records and seasonal nectar weight tracker."
+        },
+        {
+          "type": "button",
+          "label": "Browse items",
+          "flow": "browse_items"
+        }
+      ]
+    },
+    {
+      "key": "items",
+      "title": "Items",
+      "type": "list",
+      "entity": "item",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Open item",
+          "flow": "open_item"
+        }
+      ]
+    },
+    {
+      "key": "item_detail",
+      "title": "Item Detail",
+      "type": "detail",
+      "entity": "item",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Add another item",
+          "page": "new_item"
+        }
+      ]
+    },
+    {
+      "key": "new_item",
+      "title": "Add Item",
+      "type": "form",
+      "entity": "item",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "title",
+          "category",
+          "metric_reading",
+          "logged_date",
+          "active_flag",
+          "notes"
+        ],
+        "submit_flow": "add_item"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_items",
+      "label": "Browse workspace items",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "items"
+        }
+      ]
+    },
+    {
+      "key": "open_item",
+      "label": "Open item detail view",
+      "trigger": {
+        "type": "button",
+        "page": "items"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "item_detail"
+        }
+      ]
+    },
+    {
+      "key": "add_item",
+      "label": "Add a new workspace item",
+      "trigger": {
+        "type": "form_submit",
+        "page": "new_item"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "item",
+          "values": {
+            "title": {
+              "expr": {
+                "var": "inputs.title"
+              }
+            },
+            "category": {
+              "expr": {
+                "var": "inputs.category"
+              }
+            },
+            "metric_reading": {
+              "expr": {
+                "var": "inputs.metric_reading"
+              }
+            },
+            "logged_date": {
+              "expr": {
+                "var": "inputs.logged_date"
+              }
+            },
+            "active_flag": {
+              "expr": {
+                "var": "inputs.active_flag"
+              }
+            },
+            "notes": {
+              "expr": {
+                "var": "inputs.notes"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Item added to demo!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "items"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "item": [
+      {
+        "id": "itm-1",
+        "title": "Clover Ridge Hive #01",
+        "category": "healthy",
+        "metric_reading": 21,
+        "logged_date": "2026-11-03",
+        "active_flag": true,
+        "notes": "Operational entry for clover ridge hive #01 recorded during field run."
+      },
+      {
+        "id": "itm-2",
+        "title": "Clover Ridge Hive #02",
+        "category": "requeening",
+        "metric_reading": 27,
+        "logged_date": "2026-11-05",
+        "active_flag": true,
+        "notes": "Operational entry for clover ridge hive #02 recorded during field run."
+      },
+      {
+        "id": "itm-3",
+        "title": "South Meadow Langstroth #03",
+        "category": "honey_super",
+        "metric_reading": 33,
+        "logged_date": "2026-11-07",
+        "active_flag": true,
+        "notes": "Operational entry for south meadow langstroth #03 recorded during field run."
+      },
+      {
+        "id": "itm-4",
+        "title": "Apple Blossom Yard #04",
+        "category": "healthy",
+        "metric_reading": 39,
+        "logged_date": "2026-11-09",
+        "active_flag": true,
+        "notes": "Operational entry for apple blossom yard #04 recorded during field run."
+      },
+      {
+        "id": "itm-5",
+        "title": "Creekside Pollinator Box #05",
+        "category": "requeening",
+        "metric_reading": 45,
+        "logged_date": "2026-11-11",
+        "active_flag": true,
+        "notes": "Operational entry for creekside pollinator box #05 recorded during field run."
+      },
+      {
+        "id": "itm-6",
+        "title": "Hilltop Queen Nucleus #06",
+        "category": "honey_super",
+        "metric_reading": 51,
+        "logged_date": "2026-11-13",
+        "active_flag": true,
+        "notes": "Operational entry for hilltop queen nucleus #06 recorded during field run."
+      },
+      {
+        "id": "itm-7",
+        "title": "Linden Grove Super #07",
+        "category": "healthy",
+        "metric_reading": 57,
+        "logged_date": "2026-11-15",
+        "active_flag": true,
+        "notes": "Operational entry for linden grove super #07 recorded during field run."
+      },
+      {
+        "id": "itm-8",
+        "title": "Wildflower Edge Hive #08",
+        "category": "requeening",
+        "metric_reading": 63,
+        "logged_date": "2026-11-17",
+        "active_flag": true,
+        "notes": "Operational entry for wildflower edge hive #08 recorded during field run."
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "user",
+      "name": "Beatrice Holloway",
+      "role_label": "User",
+      "avatar_color": "#B45309"
+    }
+  ]
+}

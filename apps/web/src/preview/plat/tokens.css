@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  /* CrowdRaise palette: deep-navy #0B2850, royal-blue #174A80, electric-blue #2878D0, teal #19A89A */
+  --color-paper: #F5F7FB; --color-paper-2: #EDF1FB; --color-paper-3: #DFE2ED;
+  --color-ink: #172B45; --color-ink-2: #0B2850; --color-muted: #4C5F7C;
+  --color-rule: #DFE2ED; --color-rule-2: #C3CADB;
+  --color-accent: #19A89A; --color-accent-ink: #FFFFFF; --color-accent-2: #006A61; --color-focus: #2878D0;
+  --color-cotton: #FFFFFF; --color-desk: #F5F7FB; --color-print: #172B45;
+  --color-board: #174A80; --color-board-type: #FFFFFF; --color-paid: #006B5E;
+  --color-navy: #0B2850; --color-navy-hover: #153058; --color-on-navy: #FFFFFF; --color-on-navy-muted: #AFC7F8;
+  --color-link: #2878D0; --color-primary-container: #EBF1FF; --color-teal-container: #B3FFF3;
+  --color-error: #BA1A1A; --color-success: #006B5E; --color-warning: #904D00;
+  --color-error-container: #FFEDEA; --color-warning-container: #FFEDE3; --color-success-container: #B5FFF0;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px rgb(11 40 80 / 0.06);
+  --tracking-display: -0.03em; --display-weight: 600;
+}

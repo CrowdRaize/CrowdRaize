@@ -1,0 +1,118 @@
+{
+  "id": "612d8b4a-87c2-4d73-8f8d-6c38d7640f8f",
+  "version": 3,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pdf",
+  "ai_generated": true,
+  "ai_model": "gpt-6.1-terra",
+  "template_version": "doc_template.summary.v1",
+  "created_at": "2026-12-16T16:52:00.645270Z",
+  "stale": false,
+  "job_id": "82b290cd-31aa-4f2f-9111-6ad18f6d377a",
+  "quality": {
+    "scores": {
+      "clarity": 4,
+      "grounding": 3,
+      "consistency": 3,
+      "specificity": 3,
+      "completeness": 4,
+      "investor_usefulness": 3
+    },
+    "status": "flagged",
+    "attempts": 2,
+    "weighted": "3.25",
+    "code_issues": [],
+    "weak_sections": [
+      "market",
+      "assumptions_and_gaps",
+      "shared",
+      "problem"
+    ]
+  },
+  "content": {
+    "team": [
+      "CEO: Licensed pharmacist with independent pharmacy management experience",
+      "CTO: Backend engineering experience in logistics software"
+    ],
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 1720",
+      "funding_ask_minor": 40000000
+    },
+    "market": {
+      "text": "Independent pharmacies in the United States are the intended market. Priority locations, pharmacy sizes, decision-makers and market size have not been specified."
+    },
+    "shared": {
+      "team": [
+        {
+          "name": "Sara Malik",
+          "role": "CEO"
+        },
+        {
+          "name": "Omar Khan",
+          "role": "CTO"
+        }
+      ],
+      "score": 34,
+      "state": null,
+      "verdict": "weak",
+      "top_uses": [
+        {
+          "pct": "100.00",
+          "item": "Unallocated proceeds pending a founder expenditure plan"
+        }
+      ],
+      "ask_minor": 40000000,
+      "equity_pct": "10.00",
+      "market_figures": [
+        {
+          "basis": "Total addressable market cannot be calculated without a supported pharmacy count and annual spending basis.",
+          "value_minor": null
+        },
+        {
+          "basis": "Serviceable market cannot be calculated without geographic coverage, product compatibility and customer eligibility criteria.",
+          "value_minor": null
+        },
+        {
+          "basis": "Obtainable market cannot be calculated without acquisition capacity, conversion evidence and a defined sales period.",
+          "value_minor": null
+        }
+      ]
+    },
+    "problem": {
+      "text": "Independent pharmacies need to track inventory expiration dates. The frequency and impact of expired inventory, and how pharmacies manage it today, have not been documented."
+    },
+    "solution": {
+      "text": "An expiry-tracking product for independent pharmacies, intended to help identify inventory approaching expiration. Its features, data collection methods and integrations have not been specified."
+    },
+    "traction": {
+      "gap": true,
+      "note": "No customer, revenue or usage traction was supplied."
+    },
+    "render_info": {
+      "pages": 1
+    },
+    "business_model": {
+      "text": "Revenue streams, pricing and how pharmacies would be charged have not been specified."
+    },
+    "assumptions_and_gaps": [
+      {
+        "kind": "data_gap",
+        "path": "traction",
+        "text": "No customer, revenue or usage traction was supplied."
+      },
+      {
+        "kind": "data_gap",
+        "path": "identity.state",
+        "text": "The founder's state is not available."
+      }
+    ]
+  }
+}

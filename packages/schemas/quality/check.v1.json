@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quality/check.v1",
+  "type": "object",
+  "required": ["scores", "weak_sections"],
+  "additionalProperties": false,
+  "properties": {
+    "scores": {
+      "type": "object",
+      "required": ["grounding", "specificity", "consistency", "completeness", "investor_usefulness", "clarity"],
+      "additionalProperties": false,
+      "properties": {
+        "grounding": {"type": "integer", "minimum": 1, "maximum": 5},
+        "specificity": {"type": "integer", "minimum": 1, "maximum": 5},
+        "consistency": {"type": "integer", "minimum": 1, "maximum": 5},
+        "completeness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "investor_usefulness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "clarity": {"type": "integer", "minimum": 1, "maximum": 5}
+      }
+    },
+    "weak_sections": {"type": "array", "maxItems": 5, "items": {"type": "string", "maxLength": 80}},
+    "notes": {"type": "string", "maxLength": 600}
+  },
+  "examples": [
+    {
+      "scores": {"grounding": 4, "specificity": 4, "consistency": 4, "completeness": 4, "investor_usefulness": 4, "clarity": 4},
+      "weak_sections": [],
+      "notes": ""
+    }
+  ]
+}

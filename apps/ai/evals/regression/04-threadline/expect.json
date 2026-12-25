@@ -1,0 +1,19 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Growth stage company with many customers and a large use-of-funds list.",
+ "facts": {
+  "name": "Threadline",
+  "ask_minor": 200000000,
+  "equity_pct": "6.50"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ }
+}

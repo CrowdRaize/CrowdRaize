@@ -1,0 +1,495 @@
+{
+  "id": "9bd81f37-7113-44d5-8e6a-0cc92f15ffd7",
+  "version": 3,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pdf",
+  "ai_generated": true,
+  "ai_model": "gpt-6.3-astra",
+  "template_version": "doc_template.feasibility.v1",
+  "created_at": "2026-12-16T16:52:00.631897Z",
+  "stale": false,
+  "job_id": "c00ecd99-c679-43b5-99f9-859790b4c15f",
+  "quality": {
+    "scores": {
+      "clarity": 5,
+      "grounding": 4,
+      "consistency": 4,
+      "specificity": 4,
+      "completeness": 4,
+      "investor_usefulness": 4
+    },
+    "status": "passed",
+    "attempts": 1,
+    "weighted": "4.10",
+    "code_issues": [],
+    "weak_sections": [
+      "market",
+      "overview",
+      "risks"
+    ]
+  },
+  "content": {
+    "swot": {
+      "threats": [
+        "Existing inventory management systems may already address the proposed use case.",
+        "Additional data entry could discourage routine use.",
+        "Privacy and pharmacy recordkeeping requirements could increase implementation costs."
+      ],
+      "strengths": [
+        "Direct experience managing an independent pharmacy.",
+        "Backend engineering experience relevant to inventory applications.",
+        "A defined operational area for product testing."
+      ],
+      "weaknesses": [
+        "No documented evidence of customer demand.",
+        "No verified product capabilities or integration plan.",
+        "No established pricing or operating budget."
+      ],
+      "opportunities": [
+        "Measure whether better expiration tracking reduces inventory write-offs.",
+        "Evaluate whether pharmacy staff will adopt a dedicated expiration tracking workflow.",
+        "Explore compatibility with existing inventory record formats."
+      ]
+    },
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 1720",
+      "funding_ask_minor": 40000000
+    },
+    "legal": {
+      "items": [
+        {
+          "area": "Securities offering",
+          "risk": "H",
+          "status": "Offering structure and exemption have not been documented.",
+          "requirement": "Identify the applicable SEC registration exemption and satisfy its intermediary, disclosure, filing and investor eligibility requirements."
+        },
+        {
+          "area": "HIPAA",
+          "risk": "H",
+          "status": "Patient data access and processing activities are unknown.",
+          "requirement": "Determine whether the application handles protected health information for covered entities and execute business associate agreements where required."
+        },
+        {
+          "area": "State pharmacy licensing",
+          "risk": "M",
+          "status": "Product functions and operating jurisdictions require clarification.",
+          "requirement": "Review state pharmacy board rules and determine whether proposed inventory functions require licensing, registration or pharmacist supervision."
+        },
+        {
+          "area": "Consumer privacy",
+          "risk": "M",
+          "status": "Data inventory and privacy policies were not supplied.",
+          "requirement": "Assess CCPA applicability and other state privacy obligations based on business thresholds, personal information collected and applicable exemptions."
+        },
+        {
+          "area": "Drug inventory records",
+          "risk": "M",
+          "status": "Inventory record scope and regulatory responsibilities are undefined.",
+          "requirement": "Determine whether the software supports regulated drug tracing or recordkeeping and identify applicable federal and state retention requirements."
+        }
+      ]
+    },
+    "risks": [
+      {
+        "risk": "Pharmacies may not experience sufficient expiration-related losses to justify purchasing separate software.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Collect historical inventory write-offs and compare potential savings with the proposed service cost."
+      },
+      {
+        "risk": "Incomplete or inaccurate expiration records could undermine product reliability.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Test data capture and reconciliation against physical inventory during supervised pilots."
+      },
+      {
+        "risk": "Existing pharmacy systems may be difficult to integrate with the proposed application.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Document available data formats and verify integration access before committing to development schedules."
+      },
+      {
+        "risk": "Unnecessary access to patient information could increase privacy obligations and operating costs.",
+        "impact": "H",
+        "likelihood": "M",
+        "mitigation": "Map data flows and exclude patient identifiers wherever inventory tracking does not require them."
+      },
+      {
+        "risk": "Unplanned development and support spending could exhaust available financing.",
+        "impact": "H",
+        "likelihood": "H",
+        "mitigation": "Prepare a monthly operating budget and tie discretionary expenditure to documented pilot results."
+      }
+    ],
+    "market": {
+      "segment": "Independent pharmacies in the United States that manage inventory with expiration dates. The founder has not identified priority locations, pharmacy sizes or purchasing decision-makers.",
+      "competitors": {
+        "gap": true,
+        "note": "The founder did not name any competitors."
+      },
+      "tam_sam_som": [
+        {
+          "basis": "Total addressable market cannot be calculated without a supported pharmacy count and annual spending basis.",
+          "value_minor": null
+        },
+        {
+          "basis": "Serviceable market cannot be calculated without geographic coverage, product compatibility and customer eligibility criteria.",
+          "value_minor": null
+        },
+        {
+          "basis": "Obtainable market cannot be calculated without acquisition capacity, conversion evidence and a defined sales period.",
+          "value_minor": null
+        }
+      ]
+    },
+    "product": {
+      "dependencies": [
+        {
+          "gap": true,
+          "note": "The technology stack, inventory data sources, integration requirements and external service dependencies were not supplied."
+        }
+      ],
+      "build_feasibility": "A software application for recording expiration dates is technically plausible. The reported development stage cannot be verified from the supplied information. Feasibility depends on whether staff can capture accurate expiration data without excessive manual work and whether the application must connect to existing pharmacy systems. A product demonstration and technical architecture are needed to assess development effort and reliability."
+    },
+    "computed": {
+      "score": 34,
+      "verdict": "weak"
+    },
+    "overview": {
+      "summary": "The proposed product focuses on tracking expiration dates for independent pharmacies in the United States. Its intended purpose is to help pharmacies identify inventory approaching expiration and manage the associated operational work. The founder describes the business as being at the minimum viable product stage, but provides no technical documentation, demonstration results or customer feedback. The combination of pharmacy management experience and backend engineering experience is relevant to the proposed application. However, the commercial case remains unproven. There is no evidence documenting the frequency or financial impact of expired inventory among prospective customers. The founder has not described existing inventory management practices, competing products or the proposed product's distinguishing features. Pricing, customer acquisition costs and operating expenses are also unavailable. Technical feasibility depends on how expiration data is collected, maintained and reconciled with pharmacy inventory records. The legal requirements will depend partly on whether the application processes patient information or performs regulated pharmacy functions. The immediate priorities are to document the product, establish the extent of the customer problem and test whether pharmacies will pay for the proposed service.",
+      "concerns": [
+        "No documented customer research, commercial traction or evidence of inventory losses.",
+        "Product capabilities, integration requirements and competitive differentiation remain undocumented.",
+        "No revenue model, operating budget or financial performance data was supplied."
+      ],
+      "strengths": [
+        "A defined application for independent pharmacies.",
+        "Leadership experience in operating an independent pharmacy.",
+        "Technical experience in backend systems for logistics software."
+      ]
+    },
+    "scorecard": {
+      "legal": {
+        "score": 36,
+        "rationale": "The healthcare context raises privacy and licensing questions that cannot be resolved without a product scope and data flow description."
+      },
+      "market": {
+        "score": 34,
+        "rationale": "The target business category is identifiable, but demand, market size and purchasing behavior have not been established."
+      },
+      "solution": {
+        "score": 38,
+        "rationale": "Expiration tracking is a defined application, but the available material does not demonstrate a working product or explain how inventory data is collected."
+      },
+      "financials": {
+        "score": 15,
+        "rationale": "The proposed financing lacks a supporting expenditure plan, revenue forecast and operating cost breakdown."
+      },
+      "business_model": {
+        "score": 18,
+        "rationale": "The founder has not identified revenue streams, pricing or customer acquisition channels."
+      },
+      "team_operations": {
+        "score": 61,
+        "rationale": "The leadership backgrounds cover pharmacy operations and backend engineering, but delivery responsibilities and commercial capabilities remain undocumented."
+      }
+    },
+    "financials": {
+      "projection": [
+        {
+          "year": 1,
+          "net_minor": null,
+          "costs_minor": null,
+          "revenue_minor": null
+        },
+        {
+          "year": 2,
+          "net_minor": null,
+          "costs_minor": null,
+          "revenue_minor": null
+        },
+        {
+          "year": 3,
+          "net_minor": null,
+          "costs_minor": null,
+          "revenue_minor": null
+        }
+      ],
+      "assumptions": [
+        {
+          "text": "For preliminary pricing research, test a monthly subscription of 100 dollars per pharmacy location. This is not a founder-approved price.",
+          "label": "Estimate"
+        },
+        {
+          "text": "For an initial cost sensitivity analysis, assume direct hosting and support costs of 25 dollars per active location per month.",
+          "label": "Estimate"
+        },
+        {
+          "text": "For customer acquisition sensitivity analysis, assume 600 dollars in sales and onboarding expenditure per new pharmacy location.",
+          "label": "Estimate"
+        },
+        {
+          "text": "For retention sensitivity analysis, assume monthly customer churn of 2 percent until actual customer cohort data is available.",
+          "label": "Estimate"
+        },
+        {
+          "text": "The use-of-funds split is an estimate; the founder gave none.",
+          "label": "Estimate"
+        }
+      ],
+      "use_of_funds": [
+        {
+          "pct": "100.00",
+          "item": "Unallocated proceeds pending a founder expenditure plan"
+        }
+      ],
+      "break_even_month": {
+        "gap": true,
+        "note": "A break-even date requires a customer acquisition schedule, validated pricing, fixed operating expenses and direct service costs."
+      }
+    },
+    "next_steps": [
+      "Interview independent pharmacy decision-makers and document current expiration tracking practices and inventory losses.",
+      "Demonstrate the reported product and document its features, technical dependencies and data flows.",
+      "Conduct a supervised pilot measuring record accuracy, staff workload and willingness to pay.",
+      "Prepare a monthly financial model and allocate proposed proceeds to documented expenditure categories.",
+      "Confirm the securities offering pathway and applicable pharmacy and privacy obligations with qualified counsel."
+    ],
+    "operations": {
+      "team_gaps": [
+        "No documented responsibility for customer acquisition and pharmacy onboarding.",
+        "No identified owner for healthcare privacy and regulatory compliance.",
+        "No documented arrangements for product testing, customer support or service continuity."
+      ],
+      "milestones": [
+        {
+          "month": "Not scheduled",
+          "outcome": "Document pharmacy expiration management workflows and establish a measurable baseline for inventory losses."
+        },
+        {
+          "month": "Not scheduled",
+          "outcome": "Demonstrate the product using representative inventory records and verify expiration tracking accuracy."
+        },
+        {
+          "month": "Not scheduled",
+          "outcome": "Complete a pharmacy pilot and document adoption, operating costs and willingness to pay."
+        }
+      ]
+    },
+    "business_model": {
+      "unit_economics": {
+        "cac": {
+          "gap": true,
+          "note": "No sales expenditure or customer acquisition data was supplied."
+        },
+        "ltv": {
+          "gap": true,
+          "note": "Customer revenue, retention and gross margin data are unavailable."
+        },
+        "price": {
+          "gap": true,
+          "note": "No proposed or tested customer price was supplied."
+        },
+        "gross_margin": {
+          "gap": true,
+          "note": "Revenue and direct service delivery costs are unavailable."
+        },
+        "payback_months": {
+          "gap": true,
+          "note": "Customer acquisition cost and monthly gross profit per customer are unavailable."
+        }
+      },
+      "revenue_streams": [
+        {
+          "gap": true,
+          "note": "The founder has not specified how pharmacies would be charged or which services would generate revenue."
+        }
+      ]
+    },
+    "assumptions_and_gaps": [
+      {
+        "kind": "data_gap",
+        "path": "market.competitors",
+        "text": "The founder did not name any competitors."
+      },
+      {
+        "kind": "data_gap",
+        "path": "product.dependencies[0]",
+        "text": "The technology stack, inventory data sources, integration requirements and external service dependencies were not supplied."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.revenue_streams[0]",
+        "text": "The founder has not specified how pharmacies would be charged or which services would generate revenue."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.price",
+        "text": "No proposed or tested customer price was supplied."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.cac",
+        "text": "No sales expenditure or customer acquisition data was supplied."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.gross_margin",
+        "text": "Revenue and direct service delivery costs are unavailable."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.ltv",
+        "text": "Customer revenue, retention and gross margin data are unavailable."
+      },
+      {
+        "kind": "data_gap",
+        "path": "business_model.unit_economics.payback_months",
+        "text": "Customer acquisition cost and monthly gross profit per customer are unavailable."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[0]",
+        "text": "For preliminary pricing research, test a monthly subscription of 100 dollars per pharmacy location. This is not a founder-approved price."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[1]",
+        "text": "For an initial cost sensitivity analysis, assume direct hosting and support costs of 25 dollars per active location per month."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[2]",
+        "text": "For customer acquisition sensitivity analysis, assume 600 dollars in sales and onboarding expenditure per new pharmacy location."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[3]",
+        "text": "For retention sensitivity analysis, assume monthly customer churn of 2 percent until actual customer cohort data is available."
+      },
+      {
+        "kind": "assumption",
+        "path": "financials.assumptions[4]",
+        "text": "The use-of-funds split is an estimate; the founder gave none."
+      },
+      {
+        "kind": "data_gap",
+        "path": "financials.break_even_month",
+        "text": "A break-even date requires a customer acquisition schedule, validated pricing, fixed operating expenses and direct service costs."
+      },
+      {
+        "kind": "data_gap",
+        "path": "funding.use_of_funds",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.description",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.founder_estimates",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.sam",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.som",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "market.tam",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "problem.current_workarounds",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "problem.evidence",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "problem.statement",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "problem.who_has_it",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "revenue_model.streams",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "revenue_model.traction",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "solution.description",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "solution.differentiation",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "solution.key_features",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "target_users.early_adopters",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "target_users.geography",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "target_users.segments",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "technology.build_status",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "technology.dependencies",
+        "text": "Not provided by the founder."
+      },
+      {
+        "kind": "data_gap",
+        "path": "technology.stack_summary",
+        "text": "Not provided by the founder."
+      }
+    ]
+  }
+}

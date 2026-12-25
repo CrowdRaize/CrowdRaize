@@ -1,0 +1,528 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "marketplace",
+  "currency": "USD",
+  "branding": {
+    "product_name": "GreenBrick",
+    "tagline": "Low-carbon bricks for small builders",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#1E3A8A",
+      "background": "#F8FAFC",
+      "text": "#0F172A"
+    },
+    "font": "inter",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "listing",
+      "label": "Listing",
+      "display_field": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "woodshop",
+            "metalwork",
+            "fabrication"
+          ]
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "available_date",
+          "label": "Available Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "verified_seller",
+          "label": "Verified Seller",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "type": "long_text",
+          "required": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "order",
+      "label": "Order",
+      "display_field": "order_code",
+      "fields": [
+        {
+          "key": "order_code",
+          "label": "Order Code",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "listing_ref",
+          "label": "Listing",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "listing"
+        },
+        {
+          "key": "total_amount",
+          "label": "Total Amount",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "pending",
+            "confirmed",
+            "completed"
+          ]
+        },
+        {
+          "key": "placed_on",
+          "label": "Placed On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "CraftBench Home",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Discover vetted offers on CraftBench"
+        },
+        {
+          "type": "text",
+          "text": "Book local woodworking and fabrication bench hours."
+        },
+        {
+          "type": "button",
+          "label": "Browse listings",
+          "flow": "browse_listings"
+        },
+        {
+          "type": "feature_grid",
+          "items": [
+            {
+              "title": "Direct Discovery",
+              "text": "Compare transparent listings side by side."
+            },
+            {
+              "title": "Simulated Checkout",
+              "text": "Demo booking flow with instant confirmation."
+            },
+            {
+              "title": "Seller Studio",
+              "text": "Publish new offers in seconds."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "listings",
+      "title": "Browse Listings",
+      "type": "list",
+      "entity": "listing",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Inspect featured listing",
+          "flow": "view_listing"
+        }
+      ]
+    },
+    {
+      "key": "listing_detail",
+      "title": "Listing Details",
+      "type": "detail",
+      "entity": "listing",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Request Order (Demo)",
+          "flow": "contact_or_buy"
+        }
+      ]
+    },
+    {
+      "key": "new_listing",
+      "title": "Post a Listing",
+      "type": "form",
+      "entity": "listing",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "title",
+          "category",
+          "price",
+          "available_date",
+          "verified_seller",
+          "summary"
+        ],
+        "submit_flow": "create_listing"
+      }
+    },
+    {
+      "key": "activity_dashboard",
+      "title": "Marketplace Overview",
+      "type": "dashboard",
+      "entity": "listing",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "widgets": [
+        {
+          "type": "stat",
+          "title": "Active Listings",
+          "entity": "listing",
+          "aggregate": "count"
+        },
+        {
+          "type": "stat",
+          "title": "Order Volume",
+          "entity": "order",
+          "aggregate": "sum",
+          "field": "total_amount"
+        },
+        {
+          "type": "bar_chart",
+          "title": "Listings by Category",
+          "entity": "listing",
+          "group_by": "category",
+          "value": "count"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_listings",
+      "label": "Browse marketplace listings",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "listings"
+        }
+      ]
+    },
+    {
+      "key": "view_listing",
+      "label": "Open listing details",
+      "trigger": {
+        "type": "button",
+        "page": "listings"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "listing_detail"
+        }
+      ]
+    },
+    {
+      "key": "contact_or_buy",
+      "label": "Place simulated order for listing",
+      "trigger": {
+        "type": "button",
+        "page": "listing_detail"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "order",
+          "values": {
+            "order_code": "ORD-DEMO-901",
+            "listing_ref": {
+              "expr": {
+                "var": "context.record_id"
+              }
+            },
+            "total_amount": 120,
+            "status": "confirmed",
+            "placed_on": "2026-12-01"
+          }
+        },
+        {
+          "type": "simulate_payment",
+          "amount": 120,
+          "label": "Demo order reservation"
+        },
+        {
+          "type": "show_toast",
+          "message": "Demo order placed!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "activity_dashboard"
+        }
+      ]
+    },
+    {
+      "key": "create_listing",
+      "label": "Publish a new listing",
+      "trigger": {
+        "type": "form_submit",
+        "page": "new_listing"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "listing",
+          "values": {
+            "title": {
+              "expr": {
+                "var": "inputs.title"
+              }
+            },
+            "category": {
+              "expr": {
+                "var": "inputs.category"
+              }
+            },
+            "price": {
+              "expr": {
+                "var": "inputs.price"
+              }
+            },
+            "available_date": {
+              "expr": {
+                "var": "inputs.available_date"
+              }
+            },
+            "verified_seller": {
+              "expr": {
+                "var": "inputs.verified_seller"
+              }
+            },
+            "summary": {
+              "expr": {
+                "var": "inputs.summary"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Listing added to demo!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "listings"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "listing": [
+      {
+        "id": "lst-1",
+        "title": "CNC Router Half-Day Bay",
+        "category": "woodshop",
+        "price": 63,
+        "available_date": "2026-11-06",
+        "verified_seller": true,
+        "summary": "Curated cnc router half-day bay offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-2",
+        "title": "Hardwood Planer & Jointer Pass",
+        "category": "metalwork",
+        "price": 81,
+        "available_date": "2026-11-07",
+        "verified_seller": false,
+        "summary": "Curated hardwood planer & jointer pass offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-3",
+        "title": "TIG Welding Booth Rental",
+        "category": "fabrication",
+        "price": 99,
+        "available_date": "2026-11-08",
+        "verified_seller": true,
+        "summary": "Curated tig welding booth rental offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-4",
+        "title": "Laser Cutter Precision Slot",
+        "category": "woodshop",
+        "price": 117,
+        "available_date": "2026-11-09",
+        "verified_seller": false,
+        "summary": "Curated laser cutter precision slot offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-5",
+        "title": "Spray Finishing Downdraft Room",
+        "category": "metalwork",
+        "price": 135,
+        "available_date": "2026-11-10",
+        "verified_seller": true,
+        "summary": "Curated spray finishing downdraft room offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-6",
+        "title": "Lathe Turning Workstation",
+        "category": "fabrication",
+        "price": 153,
+        "available_date": "2026-11-11",
+        "verified_seller": false,
+        "summary": "Curated lathe turning workstation offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-7",
+        "title": "Ceramics Slab Roller Table",
+        "category": "woodshop",
+        "price": 171,
+        "available_date": "2026-11-12",
+        "verified_seller": true,
+        "summary": "Curated ceramics slab roller table offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-8",
+        "title": "Upholstery Sewing Loft",
+        "category": "metalwork",
+        "price": 189,
+        "available_date": "2026-11-13",
+        "verified_seller": false,
+        "summary": "Curated upholstery sewing loft offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-9",
+        "title": "Electronics Soldering Bench",
+        "category": "fabrication",
+        "price": 207,
+        "available_date": "2026-11-14",
+        "verified_seller": true,
+        "summary": "Curated electronics soldering bench offered with transparent milestone scheduling."
+      },
+      {
+        "id": "lst-102",
+        "title": "CNC Router Half-Day Bay (2)",
+        "category": "woodshop",
+        "price": 63,
+        "available_date": "2026-11-06",
+        "verified_seller": true,
+        "summary": "Curated cnc router half-day bay offered with transparent milestone scheduling."
+      }
+    ],
+    "order": [
+      {
+        "id": "ord-1",
+        "order_code": "ORD-2026-101",
+        "listing_ref": "lst-1",
+        "total_amount": 82,
+        "status": "pending",
+        "placed_on": "2026-10-03"
+      },
+      {
+        "id": "ord-2",
+        "order_code": "ORD-2026-102",
+        "listing_ref": "lst-2",
+        "total_amount": 104,
+        "status": "confirmed",
+        "placed_on": "2026-10-06"
+      },
+      {
+        "id": "ord-3",
+        "order_code": "ORD-2026-103",
+        "listing_ref": "lst-3",
+        "total_amount": 126,
+        "status": "completed",
+        "placed_on": "2026-10-09"
+      },
+      {
+        "id": "ord-4",
+        "order_code": "ORD-2026-104",
+        "listing_ref": "lst-4",
+        "total_amount": 148,
+        "status": "pending",
+        "placed_on": "2026-10-12"
+      },
+      {
+        "id": "ord-5",
+        "order_code": "ORD-2026-105",
+        "listing_ref": "lst-5",
+        "total_amount": 170,
+        "status": "confirmed",
+        "placed_on": "2026-10-15"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "buyer",
+      "name": "Nolan Pierce",
+      "role_label": "Buyer",
+      "avatar_color": "#1D4ED8"
+    },
+    {
+      "key": "seller",
+      "name": "Keiko Tanaka",
+      "role_label": "Seller",
+      "avatar_color": "#1E3A8A"
+    }
+  ]
+}

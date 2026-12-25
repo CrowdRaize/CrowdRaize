@@ -1,0 +1,109 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "founder_text": "TrukLink is a fictional company used only for regression testing.",
+ "steps": {
+  "problem": {
+   "statement": "Small operators in the logistics space lose hours each week to manual work that TrukLink removes.",
+   "who_has_it": "Homeowners in Houston with urgent repairs",
+   "current_workarounds": [
+    "Phone a few local plumbers"
+   ],
+   "evidence": [
+    "12 of 15 homeowners interviewed waited over 4 days"
+   ],
+   "gaps": []
+  },
+  "solution": {
+   "description": "TrukLink is freight matching for independent truckers.",
+   "key_features": [
+    "Instant booking",
+    "Fixed upfront price",
+    "Vetted pros"
+   ],
+   "differentiation": "Fixed prices before the visit, not after.",
+   "gaps": []
+  },
+  "target_users": {
+   "segments": [
+    {
+     "name": "Homeowners",
+     "description": "Own a house and need repairs"
+    }
+   ],
+   "geography": "Houston, TX",
+   "early_adopters": "Landlords with several rental units",
+   "gaps": []
+  },
+  "market": {
+   "description": "We address a USD 50 billion global freight market.",
+   "competitors": [
+    {
+     "name": "Angi",
+     "note": "Lead-fee marketplace"
+    }
+   ],
+   "founder_estimates": {
+    "tam_minor": 5000000000000,
+    "basis": "Founder estimate"
+   },
+   "gaps": []
+  },
+  "revenue_model": {
+   "streams": [
+    {
+     "name": "Booking fee",
+     "pricing_text": "12% of each completed job"
+    }
+   ],
+   "traction": {
+    "paying_customers": 40,
+    "mrr_minor": 300000,
+    "other": []
+   },
+   "gaps": []
+  },
+  "technology": {
+   "stack_summary": "React Native app with a Django API on Postgres.",
+   "build_status": "mvp",
+   "dependencies": [
+    "Stripe"
+   ],
+   "gaps": []
+  },
+  "team": {
+   "members": [
+    {
+     "name": "Alex Founder",
+     "role": "CEO",
+     "background": "Ten years in the industry"
+    }
+   ],
+   "gaps_in_team": [
+    "No CTO yet"
+   ],
+   "gaps": []
+  },
+  "funding_ask": {
+   "amount_minor": 150000000,
+   "currency": "USD",
+   "use_of_funds": [
+    {
+     "item": "Engineering",
+     "pct": "60.00"
+    },
+    {
+     "item": "Marketing",
+     "pct": "40.00"
+    }
+   ],
+   "gaps": []
+  },
+  "equity_offered": {
+   "equity_pct": "9.00",
+   "instrument_note": "Common equity via SAFE",
+   "gaps": []
+  }
+ }
+}

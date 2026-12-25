@@ -1,0 +1,369 @@
+{
+  "id": "fc5d2ddf-333c-428f-9394-538f3af23179",
+  "version": 5,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pptx",
+  "ai_generated": true,
+  "ai_model": "gpt-6.1-terra",
+  "template_version": "doc_template.deck.v1",
+  "created_at": "2026-12-16T18:21:44.497837Z",
+  "stale": false,
+  "job_id": "5255a330-3639-48c0-814e-8697974a08ee",
+  "quality": {
+    "scores": {
+      "clarity": 4,
+      "grounding": 2,
+      "consistency": 3,
+      "specificity": 2,
+      "completeness": 3,
+      "investor_usefulness": 2
+    },
+    "status": "flagged",
+    "attempts": 2,
+    "weighted": "2.50",
+    "code_issues": [],
+    "weak_sections": [
+      "market",
+      "business_model",
+      "traction",
+      "financials",
+      "contact"
+    ]
+  },
+  "content": {
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 2250",
+      "funding_ask_minor": 40000000
+    },
+    "slides": [
+      {
+        "kind": "title",
+        "notes": "Welcome and thank you for your time. This deck introduces ShelfLife 2250, the problem we address, our solution and the funding we are raising. Every number in this deck is copied from our pitch record or from the feasibility report, so the documents always agree. Estimates are labelled as estimates throughout.",
+        "visual": {
+          "kind": "title",
+          "tagline": "Expiry tracking for independent pharmacies"
+        },
+        "bullets": [],
+        "headline": "ShelfLife 2250"
+      },
+      {
+        "kind": "problem",
+        "notes": "Independent pharmacies often rely on paper, spreadsheets and manual shelf checks to identify medicines approaching expiry. Pharmacy owners interviewed in Texas reported that write-offs are a significant cost concern. The founder's estimate of revenue lost to expired and overstocked medicines has not been independently validated.",
+        "visual": {
+          "kind": "big_stat",
+          "label": "A cost concern raised in pharmacy owner interviews",
+          "value": "Recurring write-offs"
+        },
+        "bullets": [
+          "Staff check shelves and track expiry dates manually",
+          "Expired stock and overstock can erode pharmacy revenue",
+          "Owner interviews identified write-offs as a significant concern"
+        ],
+        "headline": "Manual expiry checks burden independent pharmacies"
+      },
+      {
+        "kind": "solution",
+        "notes": "The proposed workflow captures medicine information as inventory arrives and alerts staff as expiry approaches. It aims to help pharmacies identify returns or transfers before stock loses value. Return guidance still requires validation against wholesaler policies, and transfers depend on legal review and operational readiness.",
+        "visual": {
+          "kind": "steps",
+          "steps": [
+            "Scan incoming medicine",
+            "Review expiry alerts",
+            "Identify return options"
+          ]
+        },
+        "bullets": [
+          "Scan incoming medicine and capture expiry information",
+          "Alert staff before stock expires",
+          "Suggest returns or transfers where permitted"
+        ],
+        "headline": "Expiry alerts guide timely inventory action"
+      },
+      {
+        "kind": "product",
+        "notes": "The working prototype scans DataMatrix codes and sends expiry alerts. The proposed product combines a mobile scanner with a web dashboard and does not store patient data. Offline reliability and return eligibility guidance remain to be tested, while wholesaler return integrations have not yet been built.",
+        "visual": {
+          "kind": "feature_grid",
+          "features": [
+            "Scans medicine barcodes and lot numbers",
+            "Tracks expiry dates and alerts staff 90/60/30 days before expiry",
+            "Suggests returns to wholesalers or transfers to partner pharmacies",
+            "Reads GS1 DataMatrix codes",
+            "Works offline in the store"
+          ]
+        },
+        "bullets": [
+          "Mobile scanner reads medicine DataMatrix codes",
+          "Web dashboard supports expiry tracking",
+          "Wholesaler return integrations are not yet built",
+          "Offline synchronization still requires testing"
+        ],
+        "headline": "A working prototype scans and alerts"
+      },
+      {
+        "kind": "market",
+        "notes": "The initial segment is independent retail pharmacies, starting with owner-operated stores in Texas. The founder's annual serviceable market estimate uses the national independent pharmacy count and proposed subscription price, excluding transfer fees. A broader addressable market and a validated obtainable market calculation remain gaps.",
+        "visual": {
+          "kind": "tam_sam_som",
+          "rows": [
+            {
+              "basis": "TAM: No broader addressable market calculation was supplied.",
+              "label": "TAM",
+              "value_minor": null
+            },
+            {
+              "basis": "SAM: The founder calculated annual subscription potential using the national independent pharmacy count and proposed monthly store price. The calculation excludes transfer fees.",
+              "label": "SAM",
+              "value_minor": null
+            },
+            {
+              "basis": "SOM: The founder supplied a store acquisition target but no validated sales capacity, conversion rate or obtainable market calculation.",
+              "label": "SOM",
+              "value_minor": null
+            }
+          ]
+        },
+        "bullets": [
+          "Target owner-operated independent pharmacies in Texas first",
+          "National independent pharmacies define the broader initial segment",
+          "Addressable and obtainable market estimates remain incomplete"
+        ],
+        "headline": "Independent pharmacies are the initial market"
+      },
+      {
+        "kind": "business_model",
+        "notes": "The proposed model charges pharmacies a monthly subscription per location. Discounted pilot terms differ from standard pricing, and realized pricing remains unverified. A fee on recovered inventory value is also proposed for legally permitted transfers. Acquisition cost, gross margin, retention and payback remain data gaps.",
+        "visual": {
+          "kind": "streams",
+          "streams": [
+            "Monthly software subscription charged per pharmacy location.",
+            "Proposed fee based on recovered inventory value from legally permitted inter-pharmacy transfers."
+          ],
+          "unit_economics": {
+            "cac": {
+              "gap": true,
+              "note": "No sales expenditure or completed paying customer acquisition data was provided."
+            },
+            "ltv": {
+              "gap": true,
+              "note": "No paid retention history or contribution margin data is available."
+            },
+            "price": {
+              "basis": "The founder supplied a standard monthly store price and discounted pilot terms. Realized subscription pricing remains unverified.",
+              "value": null
+            },
+            "gross_margin": {
+              "gap": true,
+              "note": "Hosting, database licensing, integration and store support costs are missing."
+            },
+            "payback_months": {
+              "gap": true,
+              "note": "Acquisition cost and monthly gross profit per store are unknown."
+            }
+          }
+        },
+        "bullets": [
+          "Charge a monthly subscription per pharmacy location",
+          "Pilot pricing differs from the proposed standard price",
+          "Transfer fees depend on legal and operational validation",
+          "Acquisition cost and retention remain unknown"
+        ],
+        "headline": "Subscriptions anchor the proposed revenue model"
+      },
+      {
+        "kind": "traction",
+        "notes": "Signed letters of intent from Austin pharmacies provide an opportunity to test the product in stores. Some pilot terms provide for paid subscriptions after a free period, but there is no collected revenue or paid retention history. Field testing should measure scanning compliance, recovered inventory value and staff time.",
+        "visual": {
+          "kind": "metrics",
+          "metrics": [
+            {
+              "label": "Pilot status",
+              "value": "Signed letters of intent"
+            },
+            {
+              "label": "Revenue",
+              "value": "None collected"
+            }
+          ]
+        },
+        "bullets": [
+          "Signed pilot letters indicate early pharmacy interest",
+          "Some pilots have agreed paid terms after a free period",
+          "No revenue has been collected yet"
+        ],
+        "headline": "Pilot commitments support initial field testing"
+      },
+      {
+        "kind": "competition",
+        "notes": "Alternatives include inventory modules within pharmacy management systems, purchasing optimization software and spreadsheets. The proposed distinction is focused barcode capture and expiry alerts, with return guidance planned. Pilot results need to show incremental savings over existing tools before willingness to pay for separate software can be established.",
+        "visual": {
+          "kind": "table",
+          "rows": [
+            {
+              "name": "PioneerRx",
+              "note": "Inventory module within pharmacy management software"
+            },
+            {
+              "name": "Liberty",
+              "note": "Inventory module within pharmacy management software"
+            },
+            {
+              "name": "Datarithm",
+              "note": "Purchasing optimization"
+            },
+            {
+              "name": "Spreadsheets",
+              "note": "Manual expiry tracking"
+            }
+          ]
+        },
+        "bullets": [
+          "Pharmacy management systems bundle inventory functionality",
+          "Purchasing tools address a different inventory decision",
+          "Spreadsheets remain a manual tracking alternative"
+        ],
+        "headline": "Expiry workflows compete with bundled inventory tools"
+      },
+      {
+        "kind": "go_to_market",
+        "notes": "The initial approach centers on Austin pilot pharmacies and owner-operated stores in Texas. During pilots, the team can compare recovered inventory and labor savings with subscription cost, while observing whether staff consistently scan incoming stock. Independent pharmacy owner networks are a potential expansion channel after results are validated.",
+        "visual": {
+          "kind": "timeline",
+          "channels": [
+            {
+              "when": "Initial testing",
+              "channel": "Austin pharmacy pilots"
+            },
+            {
+              "when": "After savings validation",
+              "channel": "Independent pharmacy owner networks"
+            }
+          ]
+        },
+        "bullets": [
+          "Start with signed pilot pharmacies in Austin",
+          "Measure savings and workflow adoption during pilots",
+          "Explore owner networks after validating results"
+        ],
+        "headline": "Texas pilots lead the initial market approach"
+      },
+      {
+        "kind": "team",
+        "notes": "The founding team combines hands-on independent pharmacy operations with backend software engineering. That mix informs the receiving workflow and prototype development. The feasibility report identifies a need to clarify dedicated compliance, integration and sales responsibilities as the company moves from local pilots toward broader deployment.",
+        "visual": {
+          "kind": "people",
+          "people": [
+            {
+              "name": "Sara Malik",
+              "role": "CEO",
+              "background": "Licensed pharmacist with 8 years running an independent pharmacy in Austin."
+            },
+            {
+              "name": "Omar Khan",
+              "role": "CTO",
+              "background": "6 years as a backend engineer at a logistics SaaS company."
+            }
+          ]
+        },
+        "bullets": [
+          "CEO brings independent pharmacy operating experience",
+          "CTO brings backend engineering experience",
+          "Compliance, integrations and sales responsibilities need clarity"
+        ],
+        "headline": "Pharmacy and engineering experience shape the prototype"
+      },
+      {
+        "kind": "financials",
+        "notes": "The feasibility report's financial projection is an estimate based on assumed growth in paying stores, discounted realized subscription pricing and operating costs. It excludes transfer fees pending validation. The model shows an annual operating surplus in its final projection year, but cannot establish monthly break-even timing or reliable unit economics.",
+        "visual": {
+          "kind": "bar_chart",
+          "projection": [
+            {
+              "year": 1,
+              "net_minor": -18000000,
+              "costs_minor": 21000000,
+              "revenue_minor": 3000000
+            },
+            {
+              "year": 2,
+              "net_minor": -13500000,
+              "costs_minor": 28500000,
+              "revenue_minor": 15000000
+            },
+            {
+              "year": 3,
+              "net_minor": 6000000,
+              "costs_minor": 39000000,
+              "revenue_minor": 45000000
+            }
+          ]
+        },
+        "bullets": [
+          "Feasibility projections are estimates, not revenue history",
+          "Projected subscription growth drives eventual annual operating surplus",
+          "Transfer fees are excluded from projected revenue",
+          "Break-even timing and unit economics remain unknown"
+        ],
+        "headline": "Projections depend on unverified store growth"
+      },
+      {
+        "kind": "ask",
+        "notes": "The offering terms and funding amount are provided separately by the platform. The planned allocation prioritizes product and engineering, followed by sales and onboarding, wholesaler integrations, compliance and legal, and operations. Key execution risks include pilot conversion, accurate inventory capture, return guidance and transfer compliance.",
+        "visual": {
+          "kind": "ask",
+          "currency": "USD",
+          "ask_minor": 40000000,
+          "equity_pct": "10.00",
+          "use_of_funds": [
+            {
+              "pct": "45.00",
+              "item": "Product and engineering"
+            },
+            {
+              "pct": "25.00",
+              "item": "Sales and onboarding"
+            },
+            {
+              "pct": "15.00",
+              "item": "Wholesaler integrations"
+            },
+            {
+              "pct": "10.00",
+              "item": "Compliance and legal"
+            },
+            {
+              "pct": "5.00",
+              "item": "Operations"
+            }
+          ]
+        },
+        "bullets": [
+          "Product and engineering are the largest planned allocation",
+          "Sales, onboarding and integrations support pilot execution",
+          "Compliance, legal and operations also receive funding"
+        ],
+        "headline": "Funding supports pilots and product development"
+      },
+      {
+        "kind": "contact",
+        "notes": "Thank you for reading. If you would like to discuss ShelfLife 2250 further, use the contact details on this slide or open the full pitch page on CrowdRaise. The feasibility report contains the risks, assumptions and data gaps in detail, and we encourage every investor to read it before making any decision.",
+        "visual": {
+          "kind": "contact",
+          "email": "founder2@demo.crowdraise.app",
+          "poc_url": "https://poc.crowdraise.app/tzgrhvrusw"
+        },
+        "bullets": [],
+        "headline": "Let's talk"
+      }
+    ],
+    "feasibility_version": 4
+  }
+}

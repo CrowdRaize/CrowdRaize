@@ -1,0 +1,47 @@
+{
+  "product_name": "CrowdRaise",
+  "api_version": "v1",
+  "provider_modes": {
+    "accreditation": "fake",
+    "email": "fake",
+    "identity_check": "fake",
+    "llm": "real",
+    "malware_scan": "fake",
+    "mcp_jira": "fake",
+    "mcp_notion": "fake",
+    "oauth_atlassian": "fake",
+    "oauth_google": "real",
+    "oauth_linkedin": "real",
+    "oauth_notion": "fake",
+    "payments": "fake",
+    "poc_containers": "fake",
+    "poc_runtime": "fake",
+    "push": "fake"
+  },
+  "payment_provider": "fake",
+  "support_email": null,
+  "features": {
+    "held_payments_enabled": false,
+    "legal_drafting_mode": "template_only",
+    "charging_enabled": false,
+    "upgrade_tier_enabled": false,
+    "platform_fee_investor_pct": "1.00",
+    "platform_fee_founder_pct": "1.00",
+    "accreditation_valid_days": 90,
+    "payout_change_hold_hours": 72,
+    "dispute_window_days": 14,
+    "dispute_response_days": 3,
+    "dispute_decision_days": 7,
+    "ai_budget_level": "normal",
+    "ai_paused_until": null,
+    "social_providers": [
+      "google",
+      "linkedin"
+    ]
+  },
+  "texts": {
+    "ai_generated_label": "AI-generated \u2014 assistance only, not financial/legal advice",
+    "ai_info_disclaimer": "AI output is informational only and is not investment advice.",
+    "legal_disclaimer": "This is an informational draft, not legal advice. Review it with a qualified lawyer before signing."
+  }
+}

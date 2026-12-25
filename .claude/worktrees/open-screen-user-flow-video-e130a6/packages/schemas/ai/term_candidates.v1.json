@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "term candidates (orchestrator extraction)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidates",
+    "mentions"
+  ],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term_key",
+          "value",
+          "confidence",
+          "source_seq"
+        ],
+        "properties": {
+          "term_key": {
+            "enum": [
+              "instrument",
+              "investment_amount",
+              "currency",
+              "pre_money_valuation",
+              "equity_pct",
+              "valuation_cap",
+              "discount_pct",
+              "profit_share_pct",
+              "funding_mode",
+              "funding_phases",
+              "milestones",
+              "distribution_frequency",
+              "distribution_ratio_pct",
+              "board_seat",
+              "information_rights",
+              "pro_rata_rights",
+              "liquidation_preference",
+              "vesting",
+              "cooling_off_days",
+              "governing_law",
+              "other_terms"
+            ]
+          },
+          "value": {},
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source_seq": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "mentions": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "term_keys"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "term_keys": {
+            "type": "array",
+            "maxItems": 21,
+            "items": {
+              "enum": [
+                "instrument",
+                "investment_amount",
+                "currency",
+                "pre_money_valuation",
+                "equity_pct",
+                "valuation_cap",
+                "discount_pct",
+                "profit_share_pct",
+                "funding_mode",
+                "funding_phases",
+                "milestones",
+                "distribution_frequency",
+                "distribution_ratio_pct",
+                "board_seat",
+                "information_rights",
+                "pro_rata_rights",
+                "liquidation_preference",
+                "vesting",
+                "cooling_off_days",
+                "governing_law",
+                "other_terms"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

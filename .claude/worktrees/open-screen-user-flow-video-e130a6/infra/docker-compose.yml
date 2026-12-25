@@ -1,0 +1,346 @@
+# CrowdRaise local infrastructure. Run through the Makefile:
+#   docker compose -f infra/docker-compose.yml --env-file infra/.env up -d --wait --wait-timeout 180
+name: crowdraise
+
+x-core-env: &core-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in infra/.env}
+  AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:?set AUDIT_HMAC_KEY in infra/.env}
+  ENCRYPTION_KEYS: ${ENCRYPTION_KEYS:?set ENCRYPTION_KEYS in infra/.env}
+  ENCRYPTION_ACTIVE_KID: ${ENCRYPTION_ACTIVE_KID:?set ENCRYPTION_ACTIVE_KID in infra/.env}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+  # Gateway and worker callbacks address Core by its Docker service name.
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1},core
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+  SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  PRODUCT_NAME: ${PRODUCT_NAME:-CrowdRaise}
+  PROVIDER_MODE: ${PROVIDER_MODE:-fake}
+  BOLDSIGN_API_KEY: ${BOLDSIGN_API_KEY:-}
+  BOLDSIGN_ENVIRONMENT: ${BOLDSIGN_ENVIRONMENT:-}
+  BOLDSIGN_REGION: ${BOLDSIGN_REGION:-eu}
+  BOLDSIGN_RETURN_ORIGIN: ${BOLDSIGN_RETURN_ORIGIN:-}
+  BOLDSIGN_WEBHOOK_SECRET: ${BOLDSIGN_WEBHOOK_SECRET:-}
+  BOLDSIGN_WEBHOOK_SECRET_2: ${BOLDSIGN_WEBHOOK_SECRET_2:-}
+  PROVIDER_LLM: ${PROVIDER_LLM:-fake}
+  PITCH_DEMO_FAKE_COMPLETE: ${PITCH_DEMO_FAKE_COMPLETE:-false}
+  AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-anthropic}
+  AI_MODEL_DEGRADED_CHAT: ${AI_MODEL_DEGRADED_CHAT:-}
+  # Inside the Compose network the services are reached by name, not localhost.
+  DATABASE_URL: postgres://crowdraise:${POSTGRES_PASSWORD}@postgres:5432/crowdraise
+  REDIS_URL: redis://redis:6379/0
+  SERVICE_JWT_KEYS: ${SERVICE_JWT_KEYS:?set SERVICE_JWT_KEYS in infra/.env}
+  SERVICE_JWT_ACTIVE_KID: ${SERVICE_JWT_ACTIVE_KID:?set SERVICE_JWT_ACTIVE_KID in infra/.env}
+  AI_SERVICE_URL: http://ai:8000
+  # File storage and malware scanning (PLAT-F12). Presigned URLs are handed to browsers, so S3_PUBLIC_ENDPOINT_URL is
+  # the address a browser can reach (the minio host name only resolves inside the Compose network).
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_ENDPOINT_URL:-http://localhost:9000}
+  S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET in infra/.env}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in infra/.env}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in infra/.env}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_SSE: ${S3_SSE:-}
+  CLAMAV_HOST: clamav
+  CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+  # Notifications (PLAT-F16). Mail goes to Mailpit inside the Compose network.
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  PROVIDER_EMAIL: ${PROVIDER_EMAIL:-fake}
+  PROVIDER_PUSH: ${PROVIDER_PUSH:-fake}
+  # Social sign-in (AUTH-F06): empty means PROVIDER_MODE applies.
+  PROVIDER_OAUTH_GOOGLE: ${PROVIDER_OAUTH_GOOGLE:-}
+  PROVIDER_OAUTH_LINKEDIN: ${PROVIDER_OAUTH_LINKEDIN:-}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  EMAIL_FROM: ${EMAIL_FROM:-CrowdRaise <no-reply@crowdraise.app>}
+  EMAIL_FAKE_SMTP: ${EMAIL_FAKE_SMTP:-false}
+  FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:3000}
+  FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+  FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
+  # Authentication (AUTH-F01)
+  AUTH_VERIFY_EMAIL_TTL_HOURS: ${AUTH_VERIFY_EMAIL_TTL_HOURS:-24}
+  AUTH_RESEND_PER_HOUR: ${AUTH_RESEND_PER_HOUR:-3}
+  AUTH_RESET_TTL_MINUTES: ${AUTH_RESET_TTL_MINUTES:-60}
+  AUTH_RESET_PER_HOUR: ${AUTH_RESET_PER_HOUR:-3}
+  # AI budget (PLAT-F21)
+  AI_PRICE_TABLE: ${AI_PRICE_TABLE:-}
+  AI_PRICE_CURRENCY: ${AI_PRICE_CURRENCY:-USD}
+  # Login and tokens (AUTH-F02). The same JWT_SIGNING_KEY is given to the real-time gateway.
+  JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in infra/.env}
+  AUTH_ACCESS_TTL_SECONDS: ${AUTH_ACCESS_TTL_SECONDS:-900}
+  AUTH_REFRESH_TTL_DAYS: ${AUTH_REFRESH_TTL_DAYS:-14}
+  AUTH_ADMIN_SESSION_HOURS: ${AUTH_ADMIN_SESSION_HOURS:-12}
+  AUTH_LOCKOUT_THRESHOLD: ${AUTH_LOCKOUT_THRESHOLD:-5}
+  AUTH_LOCKOUT_WINDOW_MINUTES: ${AUTH_LOCKOUT_WINDOW_MINUTES:-15}
+  AUTH_LOCKOUT_MINUTES: ${AUTH_LOCKOUT_MINUTES:-15}
+  AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+  LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+  AUTH_OAUTH_REDIRECT_URIS: ${AUTH_OAUTH_REDIRECT_URIS:-http://localhost:5173/auth/callback/google,http://localhost:5173/auth/callback/linkedin}
+  AUTH_SIGNUP_TOKEN_TTL_MINUTES: ${AUTH_SIGNUP_TOKEN_TTL_MINUTES:-15}
+  # PoC Runtime & Studio (POC-F04/F06)
+  POC_BASE_URL: ${POC_BASE_URL:-http://localhost:8030}
+  POC_RUNTIME_URL: http://poc-runtime:8000
+  POC_PREVIEW_SIGNING_KEY: ${POC_PREVIEW_SIGNING_KEY:?set POC_PREVIEW_SIGNING_KEY in infra/.env}
+  POC_PREVIEW_TTL_S: ${POC_PREVIEW_TTL_S:-600}
+
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: crowdraise
+      POSTGRES_USER: crowdraise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crowdraise -d crowdraise"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.2
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  chroma:
+    image: chromadb/chroma:0.6.3
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma-data:/chroma/chroma
+    healthcheck:
+      # The image has Python but no curl: try the v2 heartbeat, fall back to v1.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import sys, urllib.request
+          for path in ("/api/v2/heartbeat", "/api/v1/heartbeat"):
+              try:
+                  urllib.request.urlopen("http://localhost:8000" + path, timeout=3)
+                  sys.exit(0)
+              except Exception:
+                  pass
+          sys.exit(1)
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  clamav:
+    image: clamav/clamav-debian:1.4
+    ports:
+      - "3310:3310"
+    volumes:
+      # Keeps downloaded virus signatures between restarts so later boots are fast.
+      - clamav-data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdscan", "--ping", "1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      # First boot downloads the signature database before clamd listens.
+      start_period: 120s
+
+  minio:
+    # Official MinIO images were withdrawn (community edition archived, Oct 2025).
+    # pgsty/minio is a maintained community fork of the same server; it also ships the mc client.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in infra/.env}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set S3_SECRET_KEY in infra/.env}
+      # MinIO has no per-bucket CORS; this is the server-wide equivalent (same origins as the API, never `*`).
+      MINIO_API_CORS_ALLOW_ORIGIN: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio-init:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET in infra/.env}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        mc alias set local http://minio:9000 "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" &&
+        mc mb --ignore-existing "local/$$S3_BUCKET" &&
+        mc anonymous set none "local/$$S3_BUCKET"
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025/livez"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # --- Application services: profile "app" (`make up-app`); `make up` starts infrastructure only. ---
+  core:
+    profiles: ["app"]
+    build:
+      context: ../apps/core
+      additional_contexts:
+        schemas: ../packages/schemas
+        pocspec: ../packages/poc-spec
+    image: crowdraise-core:dev
+    environment: *core-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Celery (PLAT-F07). Same image as core. Run exactly ONE beat replica: two would schedule every task twice.
+  worker:
+    profiles: ["app"]
+    image: crowdraise-core:dev
+    pull_policy: never # built by the core service (make up-app --build)
+    command: ["celery", "-A", "config", "worker", "-l", "info"]
+    environment: *core-env
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME -t 5"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    profiles: ["app"]
+    image: crowdraise-core:dev
+    pull_policy: never
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule", "--pidfile", "/tmp/celerybeat.pid"]
+    environment: *core-env
+    healthcheck:
+      # Beat has no HTTP endpoint. Check the scheduler process that owns its PID file.
+      test: ["CMD-SHELL", "kill -0 $$(cat /tmp/celerybeat.pid)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 3
+    deploy:
+      replicas: 1
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  ai:
+    profiles: ["app"]
+    build:
+      context: ../apps/ai
+      additional_contexts:
+        schemas: ../packages/schemas
+    image: crowdraise-ai:dev
+    environment:
+      SERVICE_JWT_KEYS: ${SERVICE_JWT_KEYS:?set SERVICE_JWT_KEYS in infra/.env}
+      SERVICE_JWT_ACTIVE_KID: ${SERVICE_JWT_ACTIVE_KID:?set SERVICE_JWT_ACTIVE_KID in infra/.env}
+      AI_DEFAULT_TOKEN_BUDGET: ${AI_DEFAULT_TOKEN_BUDGET:-8000}
+      PROVIDER_LLM: ${PROVIDER_LLM:-fake}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT:-low}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT:-low}
+      AI_MODEL_TIER_LONG: ${AI_MODEL_TIER_LONG:-}
+      AI_MODEL_TIER_CHAT: ${AI_MODEL_TIER_CHAT:-}
+      AI_MODEL_TIER_CLASSIFY: ${AI_MODEL_TIER_CLASSIFY:-}
+      AI_MODEL_DEGRADED_CHAT: ${AI_MODEL_DEGRADED_CHAT:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    # The AI service is internal and publishes no host port. For local debugging only, add the override file
+    # infra/docker-compose.ai-debug.yml with AI_PUBLISH_PORT set. In production it sits on a private network.
+
+  realtime:
+    profiles: ["app"]
+    build:
+      context: ../apps/realtime
+    image: crowdraise-realtime:dev
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      CORE_INTERNAL_URL: http://core:8000
+      RT_ALLOWED_ORIGINS: ${RT_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      RT_MAX_CONNECTIONS_PER_USER: ${RT_MAX_CONNECTIONS_PER_USER:-20}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in infra/.env}
+      SERVICE_JWT_KEYS: ${SERVICE_JWT_KEYS:?set SERVICE_JWT_KEYS in infra/.env}
+      SERVICE_JWT_ACTIVE_KID: ${SERVICE_JWT_ACTIVE_KID:?set SERVICE_JWT_ACTIVE_KID in infra/.env}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8002:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  poc-runtime:
+    profiles: ["app"]
+    build:
+      context: ../apps/poc-runtime
+      dockerfile: ../../infra/docker/poc-runtime.Dockerfile
+      additional_contexts:
+        poc_spec: ../packages/poc-spec
+        poc_web: ../apps/poc-web
+    image: crowdraise-poc-runtime:dev
+    environment:
+      POC_BASE_URL: ${POC_BASE_URL:-http://localhost:8030}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET in infra/.env}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      POC_RUNTIME_S3_ACCESS_KEY: ${POC_RUNTIME_S3_ACCESS_KEY:-crowdraise}
+      POC_RUNTIME_S3_SECRET_KEY: ${POC_RUNTIME_S3_SECRET_KEY:-crowdraise-dev-secret}
+      POC_PREVIEW_SIGNING_KEY: ${POC_PREVIEW_SIGNING_KEY:?set POC_PREVIEW_SIGNING_KEY in infra/.env}
+      SERVICE_JWT_KEYS: ${SERVICE_JWT_KEYS:?set SERVICE_JWT_KEYS in infra/.env}
+      SERVICE_JWT_ACTIVE_KID: ${SERVICE_JWT_ACTIVE_KID:?set SERVICE_JWT_ACTIVE_KID in infra/.env}
+      POC_IMAGE_HOST_ALLOWLIST: ${POC_IMAGE_HOST_ALLOWLIST:-images.unsplash.com,images.pexels.com}
+      POC_WEB_DIST_DIR: ${POC_WEB_DIST_DIR:-/app/poc-web-dist}
+      POC_COOKIE_DEV: ${POC_COOKIE_DEV:-true}
+      POC_RATE_LIMIT_PER_MIN: ${POC_RATE_LIMIT_PER_MIN:-120}
+      POC_SANDBOX_TTL_S: ${POC_SANDBOX_TTL_S:-86400}
+      POC_SANDBOX_MAX_CHANGES: ${POC_SANDBOX_MAX_CHANGES:-500}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8030:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  chroma-data:
+  clamav-data:
+  minio-data:

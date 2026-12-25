@@ -1,0 +1,437 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "ecommerce",
+  "currency": "USD",
+  "branding": {
+    "product_name": "KilnFolk Tableware",
+    "tagline": "Wheel-thrown stoneware dinnerware glazed with lead-free minerals.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#BE123C",
+      "secondary": "#881337",
+      "background": "#FFF1F2",
+      "text": "#1F2937"
+    },
+    "font": "source_serif",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "product",
+      "label": "Product",
+      "display_field": "name",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Product Name",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "collection",
+          "label": "Collection",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "bowls",
+            "plates",
+            "serveware"
+          ]
+        },
+        {
+          "key": "unit_price",
+          "label": "Unit Price",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "in_stock",
+          "label": "In Stock",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "restock_date",
+          "label": "Batch Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "order",
+      "label": "Order",
+      "display_field": "receipt_no",
+      "fields": [
+        {
+          "key": "receipt_no",
+          "label": "Receipt Number",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "product_ref",
+          "label": "Product",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "product"
+        },
+        {
+          "key": "order_total",
+          "label": "Order Total",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "order_status",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "processing",
+            "packed",
+            "shipped"
+          ]
+        },
+        {
+          "key": "ordered_on",
+          "label": "Ordered On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "KilnFolk Tableware Storefront",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Shop crafted essentials from KilnFolk Tableware"
+        },
+        {
+          "type": "text",
+          "text": "Wheel-thrown stoneware dinnerware glazed with lead-free minerals."
+        },
+        {
+          "type": "button",
+          "label": "Browse catalog",
+          "flow": "browse_products"
+        }
+      ]
+    },
+    {
+      "key": "catalog",
+      "title": "Catalog",
+      "type": "list",
+      "entity": "product",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "View item details",
+          "page": "product_detail"
+        }
+      ]
+    },
+    {
+      "key": "product_detail",
+      "title": "Product Detail",
+      "type": "detail",
+      "entity": "product",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Add to cart",
+          "flow": "add_to_cart"
+        }
+      ]
+    },
+    {
+      "key": "checkout_page",
+      "title": "Simulated Checkout",
+      "type": "checkout",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "checkout": {
+        "cart_entity": "order",
+        "total_field": "order_total",
+        "pay_flow": "pay_order"
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Pay (Demo Only)",
+          "flow": "pay_order"
+        }
+      ]
+    },
+    {
+      "key": "order_confirmation",
+      "title": "Order Summary",
+      "type": "order",
+      "entity": "order",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Refresh order status",
+          "flow": "view_order"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_products",
+      "label": "Browse product catalog",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "catalog"
+        }
+      ]
+    },
+    {
+      "key": "add_to_cart",
+      "label": "Add selected item to demo cart",
+      "trigger": {
+        "type": "button",
+        "page": "product_detail"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "order",
+          "values": {
+            "receipt_no": "RCPT-DEMO-501",
+            "product_ref": {
+              "expr": {
+                "var": "context.record_id"
+              }
+            },
+            "order_total": 58,
+            "order_status": "processing",
+            "ordered_on": "2026-12-02"
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Added to demo cart!",
+          "level": "info"
+        },
+        {
+          "type": "navigate",
+          "page": "checkout_page"
+        }
+      ]
+    },
+    {
+      "key": "pay_order",
+      "label": "Complete simulated checkout payment",
+      "trigger": {
+        "type": "button",
+        "page": "checkout_page"
+      },
+      "steps": [
+        {
+          "type": "simulate_payment",
+          "amount": 58,
+          "label": "Demo storefront checkout"
+        },
+        {
+          "type": "show_toast",
+          "message": "Simulated payment approved!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "order_confirmation"
+        }
+      ]
+    },
+    {
+      "key": "view_order",
+      "label": "View order confirmation page",
+      "trigger": {
+        "type": "button",
+        "page": "order_confirmation"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "order_confirmation"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "product": [
+      {
+        "id": "prd-1",
+        "name": "Speckled Ramen Bowl Pair",
+        "collection": "bowls",
+        "unit_price": 33,
+        "in_stock": true,
+        "restock_date": "2026-11-03"
+      },
+      {
+        "id": "prd-2",
+        "name": "Matte Slate Dinner Plate",
+        "collection": "plates",
+        "unit_price": 42,
+        "in_stock": true,
+        "restock_date": "2026-11-04"
+      },
+      {
+        "id": "prd-3",
+        "name": "Pour-Over Carafe 600ml",
+        "collection": "serveware",
+        "unit_price": 51,
+        "in_stock": true,
+        "restock_date": "2026-11-05"
+      },
+      {
+        "id": "prd-4",
+        "name": "Thumb-Rest Matcha Cup",
+        "collection": "bowls",
+        "unit_price": 60,
+        "in_stock": true,
+        "restock_date": "2026-11-06"
+      },
+      {
+        "id": "prd-5",
+        "name": "Olive Oil Cruet Bottle",
+        "collection": "plates",
+        "unit_price": 69,
+        "in_stock": true,
+        "restock_date": "2026-11-07"
+      },
+      {
+        "id": "prd-6",
+        "name": "Stacking Tapas Dish Set",
+        "collection": "serveware",
+        "unit_price": 78,
+        "in_stock": true,
+        "restock_date": "2026-11-08"
+      },
+      {
+        "id": "prd-7",
+        "name": "Oval Serving Platter",
+        "collection": "bowls",
+        "unit_price": 87,
+        "in_stock": true,
+        "restock_date": "2026-11-09"
+      },
+      {
+        "id": "prd-8",
+        "name": "Salt Cellar with Bamboo Lid",
+        "collection": "plates",
+        "unit_price": 96,
+        "in_stock": true,
+        "restock_date": "2026-11-10"
+      },
+      {
+        "id": "prd-9",
+        "name": "stoneware Butter Keeper",
+        "collection": "serveware",
+        "unit_price": 105,
+        "in_stock": true,
+        "restock_date": "2026-11-11"
+      },
+      {
+        "id": "prd-10",
+        "name": "Fluted Bud Vase Trio",
+        "collection": "bowls",
+        "unit_price": 114,
+        "in_stock": true,
+        "restock_date": "2026-11-12"
+      }
+    ],
+    "order": [
+      {
+        "id": "ord-1",
+        "receipt_no": "RCPT-811",
+        "product_ref": "prd-1",
+        "order_total": 47,
+        "order_status": "processing",
+        "ordered_on": "2026-10-04"
+      },
+      {
+        "id": "ord-2",
+        "receipt_no": "RCPT-812",
+        "product_ref": "prd-2",
+        "order_total": 61,
+        "order_status": "packed",
+        "ordered_on": "2026-10-08"
+      },
+      {
+        "id": "ord-3",
+        "receipt_no": "RCPT-813",
+        "product_ref": "prd-3",
+        "order_total": 75,
+        "order_status": "shipped",
+        "ordered_on": "2026-10-12"
+      },
+      {
+        "id": "ord-4",
+        "receipt_no": "RCPT-814",
+        "product_ref": "prd-4",
+        "order_total": 89,
+        "order_status": "processing",
+        "ordered_on": "2026-10-16"
+      },
+      {
+        "id": "ord-5",
+        "receipt_no": "RCPT-815",
+        "product_ref": "prd-5",
+        "order_total": 103,
+        "order_status": "packed",
+        "ordered_on": "2026-10-20"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "shopper",
+      "name": "Mei-Ling Zhou",
+      "role_label": "Shopper",
+      "avatar_color": "#BE123C"
+    }
+  ]
+}

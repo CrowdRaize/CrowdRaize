@@ -1,0 +1,466 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "community",
+  "currency": "USD",
+  "branding": {
+    "product_name": "UrbanHarvest Circle",
+    "tagline": "Neighborhood balcony gardeners trading heirloom seedlings and soil tips.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#047857",
+      "secondary": "#065F46",
+      "background": "#F8FAFC",
+      "text": "#064E3B"
+    },
+    "font": "open_sans",
+    "tone": "friendly"
+  },
+  "entities": [
+    {
+      "key": "member",
+      "label": "Community Member",
+      "display_field": "handle",
+      "fields": [
+        {
+          "key": "handle",
+          "label": "Display Name",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "badge",
+          "label": "Role Badge",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "builder",
+            "mentor",
+            "host"
+          ]
+        },
+        {
+          "key": "joined_on",
+          "label": "Joined On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "karma_points",
+          "label": "Contribution Score",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "post",
+      "label": "Discussion Post",
+      "display_field": "headline",
+      "fields": [
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "topic",
+          "label": "Topic",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "seed_swap",
+            "soil_care",
+            "balcony_setups"
+          ]
+        },
+        {
+          "key": "author_ref",
+          "label": "Author",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "member"
+        },
+        {
+          "key": "body",
+          "label": "Post Body",
+          "type": "long_text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "posted_on",
+          "label": "Posted On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "upvotes",
+          "label": "Upvotes",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "UrbanHarvest Circle Hub",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Connect with peers inside UrbanHarvest Circle"
+        },
+        {
+          "type": "text",
+          "text": "Neighborhood balcony gardeners trading heirloom seedlings and soil tips."
+        },
+        {
+          "type": "button",
+          "label": "Explore discussions",
+          "flow": "browse_posts"
+        }
+      ]
+    },
+    {
+      "key": "feed",
+      "title": "Community Feed",
+      "type": "list",
+      "entity": "post",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Read thread",
+          "flow": "open_post"
+        }
+      ]
+    },
+    {
+      "key": "post_detail",
+      "title": "Thread View",
+      "type": "detail",
+      "entity": "post",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Author profile",
+          "flow": "view_profile"
+        }
+      ]
+    },
+    {
+      "key": "compose_post",
+      "title": "Write a Post",
+      "type": "form",
+      "entity": "post",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "headline",
+          "topic",
+          "author_ref",
+          "body",
+          "posted_on",
+          "upvotes"
+        ],
+        "submit_flow": "write_post"
+      }
+    },
+    {
+      "key": "member_profile",
+      "title": "Member Profile",
+      "type": "profile",
+      "entity": "member",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Return to feed",
+          "page": "feed"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_posts",
+      "label": "Browse community feed",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "feed"
+        }
+      ]
+    },
+    {
+      "key": "open_post",
+      "label": "Open discussion thread",
+      "trigger": {
+        "type": "button",
+        "page": "feed"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "post_detail"
+        }
+      ]
+    },
+    {
+      "key": "write_post",
+      "label": "Publish a new discussion post",
+      "trigger": {
+        "type": "form_submit",
+        "page": "compose_post"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "post",
+          "values": {
+            "headline": {
+              "expr": {
+                "var": "inputs.headline"
+              }
+            },
+            "topic": {
+              "expr": {
+                "var": "inputs.topic"
+              }
+            },
+            "author_ref": {
+              "expr": {
+                "var": "inputs.author_ref"
+              }
+            },
+            "body": {
+              "expr": {
+                "var": "inputs.body"
+              }
+            },
+            "posted_on": {
+              "expr": {
+                "var": "inputs.posted_on"
+              }
+            },
+            "upvotes": {
+              "expr": {
+                "var": "inputs.upvotes"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Post shared in demo feed!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "feed"
+        }
+      ]
+    },
+    {
+      "key": "view_profile",
+      "label": "Open member profile",
+      "trigger": {
+        "type": "button",
+        "page": "post_detail"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "member_profile"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "member": [
+      {
+        "id": "mem-1",
+        "handle": "Camila Ortiz",
+        "badge": "builder",
+        "joined_on": "2026-07-03",
+        "karma_points": 55
+      },
+      {
+        "id": "mem-2",
+        "handle": "Benji Okafor",
+        "badge": "mentor",
+        "joined_on": "2026-07-06",
+        "karma_points": 70
+      },
+      {
+        "id": "mem-3",
+        "handle": "Astrid Holm",
+        "badge": "host",
+        "joined_on": "2026-07-09",
+        "karma_points": 85
+      },
+      {
+        "id": "mem-4",
+        "handle": "Rafiq Hassan",
+        "badge": "builder",
+        "joined_on": "2026-07-12",
+        "karma_points": 100
+      },
+      {
+        "id": "mem-5",
+        "handle": "June Takahashi",
+        "badge": "mentor",
+        "joined_on": "2026-07-15",
+        "karma_points": 115
+      },
+      {
+        "id": "mem-6",
+        "handle": "Pippa Grant",
+        "badge": "host",
+        "joined_on": "2026-07-18",
+        "karma_points": 130
+      }
+    ],
+    "post": [
+      {
+        "id": "pst-1",
+        "headline": "Container Sungold Tomato Pruning",
+        "topic": "seed_swap",
+        "author_ref": "mem-1",
+        "body": "Discussion thread covering container sungold tomato pruning with practical peer takeaways.",
+        "posted_on": "2026-11-02",
+        "upvotes": 8
+      },
+      {
+        "id": "pst-2",
+        "headline": "Worm Bin Moisture Balance in Summer",
+        "topic": "soil_care",
+        "author_ref": "mem-2",
+        "body": "Discussion thread covering worm bin moisture balance in summer with practical peer takeaways.",
+        "posted_on": "2026-11-03",
+        "upvotes": 11
+      },
+      {
+        "id": "pst-3",
+        "headline": "Overwintering Rosemary on South Balconies",
+        "topic": "balcony_setups",
+        "author_ref": "mem-3",
+        "body": "Discussion thread covering overwintering rosemary on south balconies with practical peer takeaways.",
+        "posted_on": "2026-11-04",
+        "upvotes": 14
+      },
+      {
+        "id": "pst-4",
+        "headline": "Drip Emitter Clog Prevention",
+        "topic": "seed_swap",
+        "author_ref": "mem-4",
+        "body": "Discussion thread covering drip emitter clog prevention with practical peer takeaways.",
+        "posted_on": "2026-11-05",
+        "upvotes": 17
+      },
+      {
+        "id": "pst-5",
+        "headline": "Pollinator Companion Flowers for Peppers",
+        "topic": "soil_care",
+        "author_ref": "mem-5",
+        "body": "Discussion thread covering pollinator companion flowers for peppers with practical peer takeaways.",
+        "posted_on": "2026-11-06",
+        "upvotes": 20
+      },
+      {
+        "id": "pst-6",
+        "headline": "Bokashi Bran Batch Results",
+        "topic": "balcony_setups",
+        "author_ref": "mem-6",
+        "body": "Discussion thread covering bokashi bran batch results with practical peer takeaways.",
+        "posted_on": "2026-11-07",
+        "upvotes": 23
+      },
+      {
+        "id": "pst-7",
+        "headline": "Trellis Netting Wind Anchoring",
+        "topic": "seed_swap",
+        "author_ref": "mem-1",
+        "body": "Discussion thread covering trellis netting wind anchoring with practical peer takeaways.",
+        "posted_on": "2026-11-08",
+        "upvotes": 26
+      },
+      {
+        "id": "pst-8",
+        "headline": "Seedling Heat Mat Timing Chart",
+        "topic": "soil_care",
+        "author_ref": "mem-2",
+        "body": "Discussion thread covering seedling heat mat timing chart with practical peer takeaways.",
+        "posted_on": "2026-11-09",
+        "upvotes": 29
+      },
+      {
+        "id": "pst-9",
+        "headline": "Harvest Swap Basket at Oak Park",
+        "topic": "balcony_setups",
+        "author_ref": "mem-3",
+        "body": "Discussion thread covering harvest swap basket at oak park with practical peer takeaways.",
+        "posted_on": "2026-11-10",
+        "upvotes": 32
+      },
+      {
+        "id": "pst-10",
+        "headline": "Leaf Mold Mulch Collection Saturday",
+        "topic": "seed_swap",
+        "author_ref": "mem-4",
+        "body": "Discussion thread covering leaf mold mulch collection saturday with practical peer takeaways.",
+        "posted_on": "2026-11-11",
+        "upvotes": 35
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "member",
+      "name": "Camila Ortiz",
+      "role_label": "Member",
+      "avatar_color": "#047857"
+    },
+    {
+      "key": "moderator",
+      "name": "Benji Okafor",
+      "role_label": "Moderator",
+      "avatar_color": "#065F46"
+    }
+  ]
+}

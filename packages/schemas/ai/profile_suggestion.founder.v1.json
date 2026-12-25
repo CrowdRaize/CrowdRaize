@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "profile suggestion (founder)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suggested_fields",
+    "interview_complete"
+  ],
+  "properties": {
+    "suggested_fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "full_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "skills": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "education": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "institution"
+            ],
+            "properties": {
+              "institution": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "degree": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "year": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "startup_history": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "role": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "years": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "outcome": {
+                "enum": [
+                  "active",
+                  "acquired",
+                  "closed",
+                  "exited",
+                  "other"
+                ]
+              }
+            }
+          }
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "linkedin": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "website": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "github": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "interview_complete": {
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "suggested_fields": {
+        "full_name": "Ada Founder",
+        "country": "US",
+        "state": "CA",
+        "headline": "Fintech builder",
+        "background": "Ten years in payments.",
+        "skills": [
+          "Python",
+          "sales"
+        ],
+        "education": [
+          {
+            "institution": "State University",
+            "degree": "BSc",
+            "year": 2012
+          }
+        ],
+        "startup_history": [
+          {
+            "name": "PayLoop",
+            "role": "Co-founder",
+            "years": 2.5,
+            "outcome": "acquired"
+          }
+        ],
+        "links": {
+          "linkedin": "https://www.linkedin.com/in/ada"
+        }
+      },
+      "interview_complete": false
+    }
+  ]
+}

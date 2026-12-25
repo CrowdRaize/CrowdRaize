@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pitch step market",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "description",
+    "competitors",
+    "founder_estimates"
+  ],
+  "properties": {
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "competitors": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "note"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "price_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      }
+    },
+    "founder_estimates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tam_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sam_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "som_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      }
+    }
+  },
+  "examples": [
+    {
+      "description": "US home repair demand is large and fragmented across local providers.",
+      "competitors": [
+        {
+          "name": "Angi",
+          "note": "Lead-fee marketplace"
+        }
+      ],
+      "founder_estimates": {
+        "tam_minor": 50000000000,
+        "basis": "Founder estimate"
+      },
+      "gaps": []
+    }
+  ]
+}

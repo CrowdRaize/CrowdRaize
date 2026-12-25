@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Crypto payments: regulatory risk must appear in the legal section.",
+ "facts": {
+  "name": "BlockTalk",
+  "ask_minor": 90000000,
+  "equity_pct": "11.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "must_contain": [
+  {
+   "kind": "feasibility",
+   "section": "legal",
+   "text_regex": "regulat"
+  }
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ }
+}

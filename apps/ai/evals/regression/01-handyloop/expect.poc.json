@@ -1,0 +1,12 @@
+{
+  "template": "marketplace",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "browse_listings",
+    "view_listing",
+    "contact_or_buy",
+    "create_listing"
+  ],
+  "forbid_text": [],
+  "min_fit_score": 4
+}

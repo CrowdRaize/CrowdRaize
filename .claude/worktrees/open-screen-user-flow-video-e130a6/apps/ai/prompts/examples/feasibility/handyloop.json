@@ -1,0 +1,271 @@
+{
+ "sample": "handyloop",
+ "industry": "marketplace",
+ "stage": "seed",
+ "approved_by": null,
+ "content": {
+  "overview": {
+   "summary": "LedgerLite is a bookkeeping application that gives freelancers and very small agencies a clear weekly picture of cash, tax set-asides and unpaid invoices without hiring an accountant. The founders have an early product in the hands of paying users, and customers report that it replaces spreadsheets and saves several hours every month. The addressable group is large because the United States has tens of millions of self-employed workers, yet most existing tools target larger teams and charge accordingly. The business charges a simple monthly subscription and expects most growth from referrals and accountant partners. The main strengths are a focused user, a working product and a pricing model that is easy to explain. The main concerns are limited traction data, strong incumbents with deep bank integrations, and a small team that must cover product, support and compliance. Overall the idea is credible and fundable at a modest scale if the team proves retention and keeps customer acquisition cost low during the next two quarters.",
+   "strengths": [
+    "Clear target user with a painful, frequent problem",
+    "Working product already used by paying customers",
+    "Simple subscription price that is easy to explain"
+   ],
+   "concerns": [
+    "Traction numbers are small and not yet proven over time",
+    "Incumbents offer deeper bank and tax integrations",
+    "Small team must cover product, support and compliance"
+   ]
+  },
+  "scorecard": {
+   "market": {
+    "score": 72,
+    "rationale": "Large self-employed segment with real spending on bookkeeping tools."
+   },
+   "solution": {
+    "score": 68,
+    "rationale": "Focused feature set that solves the core weekly cash question."
+   },
+   "business_model": {
+    "score": 64,
+    "rationale": "Subscription is simple; margins depend on low acquisition cost."
+   },
+   "financials": {
+    "score": 58,
+    "rationale": "Ask is plausible but projections rest on early, thin data."
+   },
+   "legal": {
+    "score": 66,
+    "rationale": "Standard fintech-adjacent rules apply; no licence appears required."
+   },
+   "team_operations": {
+    "score": 60,
+    "rationale": "Relevant experience but no technical co-founder redundancy yet."
+   }
+  },
+  "market": {
+   "segment": "Freelancers and agencies of up to five people in the United States who invoice clients and handle their own taxes.",
+   "tam_sam_som": [
+    {
+     "value_minor": null,
+     "basis": "No founder estimate was given"
+    },
+    {
+     "value_minor": null,
+     "basis": "No founder estimate was given"
+    },
+    {
+     "value_minor": null,
+     "basis": "No founder estimate was given"
+    }
+   ],
+   "competitors": [
+    {
+     "name": "QuickBooks Self-Employed",
+     "offer": "General bookkeeping and tax estimates",
+     "price": "About 20 dollars per month",
+     "our_difference": "Simpler weekly cash view"
+    },
+    {
+     "name": "FreshBooks",
+     "offer": "Invoicing and time tracking",
+     "price": "About 20 dollars per month",
+     "our_difference": "Built-in tax set-aside guidance"
+    },
+    {
+     "name": "Spreadsheets",
+     "offer": "Manual tracking",
+     "price": "Free",
+     "our_difference": "Automatic, no manual entry"
+    }
+   ]
+  },
+  "product": {
+   "build_feasibility": "The product is a standard web application with bank data provided by an aggregator. The build is feasible for the current team because the core features exist, and remaining work is reliability, onboarding and reporting.",
+   "dependencies": [
+    "Bank data aggregator",
+    "Payment processor",
+    "Cloud hosting provider"
+   ]
+  },
+  "business_model": {
+   "revenue_streams": [
+    "Monthly subscription per account with a free trial",
+    "Optional paid add-on for accountant sharing"
+   ],
+   "unit_economics": {
+    "price": {
+     "value": 1500,
+     "basis": "Founder-stated price per month in cents"
+    },
+    "cac": {
+     "gap": true,
+     "note": "The founder gave no acquisition cost data"
+    },
+    "gross_margin": {
+     "gap": true,
+     "note": "No cost of service data was provided"
+    },
+    "ltv": {
+     "gap": true,
+     "note": "Retention data is not available yet"
+    },
+    "payback_months": {
+     "gap": true,
+     "note": "Needs acquisition cost and margin"
+    }
+   }
+  },
+  "financials": {
+   "use_of_funds": [
+    {
+     "item": "Engineering",
+     "pct": "60.00"
+    },
+    {
+     "item": "Marketing",
+     "pct": "40.00"
+    }
+   ],
+   "projection": [
+    {
+     "year": 1,
+     "revenue_minor": 18000000,
+     "costs_minor": 30000000,
+     "net_minor": -12000000
+    },
+    {
+     "year": 2,
+     "revenue_minor": 72000000,
+     "costs_minor": 60000000,
+     "net_minor": 12000000
+    },
+    {
+     "year": 3,
+     "revenue_minor": 180000000,
+     "costs_minor": 110000000,
+     "net_minor": 70000000
+    }
+   ],
+   "assumptions": [
+    {
+     "text": "Customer growth of about eight percent per month in year one",
+     "label": "Estimate"
+    },
+    {
+     "text": "Monthly churn of four percent among small accounts",
+     "label": "Estimate"
+    },
+    {
+     "text": "Average revenue of fifteen dollars per account per month",
+     "label": "Estimate"
+    }
+   ],
+   "break_even_month": {
+    "value": 22,
+    "basis": "Derived from the estimated projection above"
+   }
+  },
+  "legal": {
+   "items": [
+    {
+     "area": "Securities",
+     "requirement": "Offering must follow Regulation D exemptions",
+     "status": "Issuer details required",
+     "risk": "M"
+    },
+    {
+     "area": "Privacy",
+     "requirement": "Handle financial data under state privacy laws such as CCPA",
+     "status": "Policy needed",
+     "risk": "M"
+    },
+    {
+     "area": "Money transmission",
+     "requirement": "Avoid holding customer funds to stay outside licensing",
+     "status": "Not applicable by design",
+     "risk": "L"
+    }
+   ]
+  },
+  "operations": {
+   "team_gaps": [
+    "No dedicated technical co-founder",
+    "No named compliance adviser"
+   ],
+   "milestones": [
+    {
+     "month": "Month 3",
+     "outcome": "Reach one hundred paying accounts"
+    },
+    {
+     "month": "Month 6",
+     "outcome": "Launch accountant sharing add-on"
+    },
+    {
+     "month": "Month 12",
+     "outcome": "Reach one thousand paying accounts"
+    }
+   ]
+  },
+  "risks": [
+   {
+    "risk": "Slow customer acquisition",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Test referral and accountant partnership channels early"
+   },
+   {
+    "risk": "High churn among tiny accounts",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Track cohorts and improve onboarding"
+   },
+   {
+    "risk": "Bank data provider outage",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "Keep manual import as a fallback"
+   },
+   {
+    "risk": "Incumbent price cuts",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Compete on simplicity, not price"
+   },
+   {
+    "risk": "Key person dependence",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Document systems and hire a second engineer"
+   }
+  ],
+  "swot": {
+   "strengths": [
+    "Focused user and simple product",
+    "Early paying customers",
+    "Easy pricing"
+   ],
+   "weaknesses": [
+    "Thin traction data",
+    "Small team",
+    "No technical redundancy"
+   ],
+   "opportunities": [
+    "Accountant referral channel",
+    "Growing freelance workforce",
+    "Add-on revenue"
+   ],
+   "threats": [
+    "Strong incumbents",
+    "Provider outages",
+    "Price competition"
+   ]
+  },
+  "next_steps": [
+   "Collect retention data for three full months",
+   "Run two accountant partnership pilots",
+   "Hire a second engineer after the round closes"
+  ]
+ }
+}

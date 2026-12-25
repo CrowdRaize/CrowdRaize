@@ -1,0 +1,123 @@
+{
+  "id": "d062645c-89fa-46cc-8dd8-3b8d93458b65",
+  "version": 4,
+  "status": "ready",
+  "context_version": 1,
+  "format": "pdf",
+  "ai_generated": true,
+  "ai_model": "gpt-6.1-terra",
+  "template_version": "doc_template.summary.v1",
+  "created_at": "2026-12-16T18:14:59.138494Z",
+  "stale": false,
+  "job_id": "fa895dbc-3272-4a44-9ded-e8c98c4009ea",
+  "quality": {
+    "scores": {
+      "clarity": 4,
+      "grounding": 3,
+      "consistency": 3,
+      "specificity": 3,
+      "completeness": 3,
+      "investor_usefulness": 3
+    },
+    "status": "flagged",
+    "attempts": 2,
+    "weighted": "3.10",
+    "code_issues": [],
+    "weak_sections": [
+      "assumptions_and_gaps",
+      "market",
+      "problem",
+      "traction",
+      "solution"
+    ]
+  },
+  "content": {
+    "team": [
+      "CEO: licensed pharmacist with independent pharmacy operating experience",
+      "CTO: backend engineering experience in logistics software"
+    ],
+    "facts": {
+      "team": [
+        "Sara Malik",
+        "Omar Khan"
+      ],
+      "tagline": "Expiry tracking for independent pharmacies",
+      "currency": "USD",
+      "equity_pct": "10.00",
+      "startup_name": "ShelfLife 2250",
+      "funding_ask_minor": 40000000
+    },
+    "market": {
+      "text": "Independent retail pharmacies in the United States, initially targeting owner-operated stores in Texas. Market size and obtainable share remain unvalidated."
+    },
+    "shared": {
+      "team": [
+        {
+          "name": "Sara Malik",
+          "role": "CEO"
+        },
+        {
+          "name": "Omar Khan",
+          "role": "CTO"
+        }
+      ],
+      "score": 56,
+      "state": null,
+      "verdict": "viable",
+      "top_uses": [
+        {
+          "pct": "45.00",
+          "item": "Product and engineering"
+        },
+        {
+          "pct": "25.00",
+          "item": "Sales and onboarding"
+        },
+        {
+          "pct": "15.00",
+          "item": "Wholesaler integrations"
+        }
+      ],
+      "ask_minor": 40000000,
+      "equity_pct": "10.00",
+      "market_figures": [
+        {
+          "basis": "TAM: No broader addressable market calculation was supplied.",
+          "value_minor": null
+        },
+        {
+          "basis": "SAM: The founder calculated annual subscription potential using the national independent pharmacy count and proposed monthly store price. The calculation excludes transfer fees.",
+          "value_minor": null
+        },
+        {
+          "basis": "SOM: The founder supplied a store acquisition target but no validated sales capacity, conversion rate or obtainable market calculation.",
+          "value_minor": null
+        }
+      ]
+    },
+    "problem": {
+      "text": "Independent pharmacies lose revenue from expired and overstocked medicines while relying on paper, spreadsheets and manual shelf checks to track expiry dates."
+    },
+    "solution": {
+      "text": "A web and mobile app scans medicines, tracks expiry dates and alerts staff. It proposes returns or transfers and can work offline; wholesaler return integrations are not yet built."
+    },
+    "traction": [
+      "Signed pilot letters of intent from pharmacies in Austin",
+      "Some pilots are planned to convert to paid subscriptions after a free period",
+      "No revenue yet"
+    ],
+    "render_info": {
+      "pages": 1
+    },
+    "business_model": {
+      "text": "Planned monthly software subscriptions per pharmacy location and a proposed fee on inventory value recovered through legally permitted transfers. Realized pricing and transfer revenue remain unverified."
+    },
+    "assumptions_and_gaps": [
+      {
+        "kind": "data_gap",
+        "path": "identity.state",
+        "text": "The founder's state is not available."
+      }
+    ]
+  }
+}

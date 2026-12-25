@@ -1,0 +1,502 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "edtech_course",
+  "currency": "USD",
+  "branding": {
+    "product_name": "GridAcademy",
+    "tagline": "Short technical cohorts on battery storage and microgrid modeling.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#0F766E",
+      "secondary": "#115E59",
+      "background": "#F0FDFA",
+      "text": "#042F2E"
+    },
+    "font": "inter",
+    "tone": "professional"
+  },
+  "entities": [
+    {
+      "key": "course",
+      "label": "Course",
+      "display_field": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Course Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "track",
+          "label": "Track",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "storage",
+            "grid_tie",
+            "economics"
+          ]
+        },
+        {
+          "key": "tuition",
+          "label": "Course Fee",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "start_date",
+          "label": "Cohort Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "lesson",
+      "label": "Lesson",
+      "display_field": "lesson_title",
+      "fields": [
+        {
+          "key": "lesson_title",
+          "label": "Lesson Title",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "course_ref",
+          "label": "Course",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "course"
+        },
+        {
+          "key": "duration_minutes",
+          "label": "Minutes",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "free_preview",
+          "label": "Preview Unlocked",
+          "type": "boolean",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "key": "enrolment",
+      "label": "Enrolment",
+      "display_field": "learner_label",
+      "fields": [
+        {
+          "key": "learner_label",
+          "label": "Enrolment Seat",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "course_ref",
+          "label": "Course",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "course"
+        },
+        {
+          "key": "progress_pct",
+          "label": "Completion Percent",
+          "type": "number",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "enrolled_on",
+          "label": "Enrolled On",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "GridAcademy Academy",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Build hands-on skills with GridAcademy"
+        },
+        {
+          "type": "text",
+          "text": "Short technical cohorts on battery storage and microgrid modeling."
+        },
+        {
+          "type": "button",
+          "label": "Browse courses",
+          "flow": "browse_courses"
+        }
+      ]
+    },
+    {
+      "key": "courses",
+      "title": "Courses",
+      "type": "list",
+      "entity": "course",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Preview lesson",
+          "flow": "open_lesson"
+        }
+      ]
+    },
+    {
+      "key": "lesson_detail",
+      "title": "Lesson Reader",
+      "type": "detail",
+      "entity": "lesson",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Enrol in course",
+          "page": "enrol_form"
+        }
+      ]
+    },
+    {
+      "key": "enrol_form",
+      "title": "Course Enrolment",
+      "type": "form",
+      "entity": "enrolment",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "learner_label",
+          "course_ref",
+          "progress_pct",
+          "enrolled_on"
+        ],
+        "submit_flow": "enrol_course"
+      }
+    },
+    {
+      "key": "learner_profile",
+      "title": "My Progress",
+      "type": "profile",
+      "entity": "enrolment",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Check progress",
+          "flow": "view_progress"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "browse_courses",
+      "label": "Browse available courses",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "courses"
+        }
+      ]
+    },
+    {
+      "key": "open_lesson",
+      "label": "Open a lesson preview",
+      "trigger": {
+        "type": "button",
+        "page": "courses"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "lesson_detail"
+        }
+      ]
+    },
+    {
+      "key": "enrol_course",
+      "label": "Enrol learner in selected course",
+      "trigger": {
+        "type": "form_submit",
+        "page": "enrol_form"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "enrolment",
+          "values": {
+            "learner_label": {
+              "expr": {
+                "var": "inputs.learner_label"
+              }
+            },
+            "course_ref": {
+              "expr": {
+                "var": "inputs.course_ref"
+              }
+            },
+            "progress_pct": {
+              "expr": {
+                "var": "inputs.progress_pct"
+              }
+            },
+            "enrolled_on": {
+              "expr": {
+                "var": "inputs.enrolled_on"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Enrolled in demo cohort!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "learner_profile"
+        }
+      ]
+    },
+    {
+      "key": "view_progress",
+      "label": "Open learner progress page",
+      "trigger": {
+        "type": "button",
+        "page": "learner_profile"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "learner_profile"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "course": [
+      {
+        "id": "crs-1",
+        "title": "Lithium Iron Phosphate Sizing",
+        "track": "storage",
+        "tuition": 69,
+        "start_date": "2027-01-03"
+      },
+      {
+        "id": "crs-2",
+        "title": "Inverter Islanding Protection",
+        "track": "grid_tie",
+        "tuition": 89,
+        "start_date": "2027-01-06"
+      },
+      {
+        "id": "crs-3",
+        "title": "Solar Irradiance Load Matching",
+        "track": "economics",
+        "tuition": 109,
+        "start_date": "2027-01-09"
+      },
+      {
+        "id": "crs-4",
+        "title": "Commercial Tariff Peak Shaving",
+        "track": "storage",
+        "tuition": 129,
+        "start_date": "2027-01-12"
+      },
+      {
+        "id": "crs-5",
+        "title": "Battery Thermal Runaway Prevention",
+        "track": "grid_tie",
+        "tuition": 149,
+        "start_date": "2027-01-15"
+      },
+      {
+        "id": "crs-6",
+        "title": "Microgrid Dispatch Simulation",
+        "track": "economics",
+        "tuition": 169,
+        "start_date": "2027-01-18"
+      }
+    ],
+    "lesson": [
+      {
+        "id": "lsn-1",
+        "lesson_title": "Module 1: Practical Lab Workshop",
+        "course_ref": "crs-1",
+        "duration_minutes": 30,
+        "free_preview": true
+      },
+      {
+        "id": "lsn-2",
+        "lesson_title": "Module 2: Practical Lab Workshop",
+        "course_ref": "crs-2",
+        "duration_minutes": 40,
+        "free_preview": true
+      },
+      {
+        "id": "lsn-3",
+        "lesson_title": "Module 3: Practical Lab Workshop",
+        "course_ref": "crs-3",
+        "duration_minutes": 50,
+        "free_preview": true
+      },
+      {
+        "id": "lsn-4",
+        "lesson_title": "Module 4: Practical Lab Workshop",
+        "course_ref": "crs-4",
+        "duration_minutes": 60,
+        "free_preview": true
+      },
+      {
+        "id": "lsn-5",
+        "lesson_title": "Module 5: Practical Lab Workshop",
+        "course_ref": "crs-5",
+        "duration_minutes": 20,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-6",
+        "lesson_title": "Module 6: Practical Lab Workshop",
+        "course_ref": "crs-6",
+        "duration_minutes": 30,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-7",
+        "lesson_title": "Module 7: Practical Lab Workshop",
+        "course_ref": "crs-1",
+        "duration_minutes": 40,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-8",
+        "lesson_title": "Module 8: Practical Lab Workshop",
+        "course_ref": "crs-2",
+        "duration_minutes": 50,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-9",
+        "lesson_title": "Module 9: Practical Lab Workshop",
+        "course_ref": "crs-3",
+        "duration_minutes": 60,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-10",
+        "lesson_title": "Module 10: Practical Lab Workshop",
+        "course_ref": "crs-4",
+        "duration_minutes": 20,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-11",
+        "lesson_title": "Module 11: Practical Lab Workshop",
+        "course_ref": "crs-5",
+        "duration_minutes": 30,
+        "free_preview": false
+      },
+      {
+        "id": "lsn-12",
+        "lesson_title": "Module 12: Practical Lab Workshop",
+        "course_ref": "crs-6",
+        "duration_minutes": 40,
+        "free_preview": false
+      }
+    ],
+    "enrolment": [
+      {
+        "id": "enr-1",
+        "learner_label": "Cohort Seat #11",
+        "course_ref": "crs-1",
+        "progress_pct": 18,
+        "enrolled_on": "2026-10-04"
+      },
+      {
+        "id": "enr-2",
+        "learner_label": "Cohort Seat #12",
+        "course_ref": "crs-2",
+        "progress_pct": 36,
+        "enrolled_on": "2026-10-08"
+      },
+      {
+        "id": "enr-3",
+        "learner_label": "Cohort Seat #13",
+        "course_ref": "crs-3",
+        "progress_pct": 54,
+        "enrolled_on": "2026-10-12"
+      },
+      {
+        "id": "enr-4",
+        "learner_label": "Cohort Seat #14",
+        "course_ref": "crs-4",
+        "progress_pct": 72,
+        "enrolled_on": "2026-10-16"
+      },
+      {
+        "id": "enr-5",
+        "learner_label": "Cohort Seat #15",
+        "course_ref": "crs-5",
+        "progress_pct": 90,
+        "enrolled_on": "2026-10-20"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "student",
+      "name": "Maya Lindqvist",
+      "role_label": "Student",
+      "avatar_color": "#0F766E"
+    },
+    {
+      "key": "teacher",
+      "name": "Dr. Arthur Pendelton",
+      "role_label": "Instructor",
+      "avatar_color": "#115E59"
+    }
+  ]
+}

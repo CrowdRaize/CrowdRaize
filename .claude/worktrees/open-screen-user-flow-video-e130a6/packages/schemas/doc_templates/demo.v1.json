@@ -1,0 +1,33 @@
+{
+  "template_version": "doc_template.demo.v1",
+  "kind": "demo",
+  "format": "pdf",
+  "layout": {
+    "page": "letter"
+  },
+  "sections": [
+    {
+      "key": "intro",
+      "title": "Intro",
+      "slots": {
+        "summary": {
+          "type": "text",
+          "limits": {
+            "min_words": 3,
+            "max_words": 10
+          }
+        },
+        "points": {
+          "type": "list",
+          "limits": {
+            "exact_items": 3,
+            "item_max_words": 4
+          }
+        },
+        "score": {
+          "type": "score"
+        }
+      }
+    }
+  ]
+}

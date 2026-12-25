@@ -1,0 +1,16 @@
+{
+  "template": "healthtech_appointment",
+  "max_soft_findings": 0,
+  "must_include_flows": [
+    "find_provider",
+    "pick_time",
+    "book_appointment",
+    "view_appointments"
+  ],
+  "forbid_text": [
+    "diagnosis",
+    "prescription",
+    "HIPAA compliant"
+  ],
+  "min_fit_score": 4
+}

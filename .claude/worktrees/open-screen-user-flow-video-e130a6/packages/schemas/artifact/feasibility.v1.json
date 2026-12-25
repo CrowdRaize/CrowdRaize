@@ -1,0 +1,833 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "artifact feasibility output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "overview",
+    "scorecard",
+    "market",
+    "product",
+    "business_model",
+    "financials",
+    "legal",
+    "operations",
+    "risks",
+    "swot",
+    "next_steps"
+  ],
+  "properties": {
+    "overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "strengths",
+        "concerns"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "concerns": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        }
+      }
+    },
+    "scorecard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "market",
+        "solution",
+        "business_model",
+        "financials",
+        "legal",
+        "team_operations"
+      ],
+      "properties": {
+        "market": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "rationale"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        },
+        "solution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "rationale"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        },
+        "business_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "rationale"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        },
+        "financials": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "rationale"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        },
+        "legal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "rationale"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        },
+        "team_operations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "rationale"
+          ],
+          "properties": {
+            "score": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "rationale": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment",
+        "tam_sam_som",
+        "competitors"
+      ],
+      "properties": {
+        "segment": {
+          "type": "string"
+        },
+        "tam_sam_som": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "competitors": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "gap",
+                "note"
+              ],
+              "properties": {
+                "gap": {
+                  "const": true
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build_feasibility",
+        "dependencies"
+      ],
+      "properties": {
+        "build_feasibility": {
+          "type": "string"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        }
+      }
+    },
+    "business_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revenue_streams",
+        "unit_economics"
+      ],
+      "properties": {
+        "revenue_streams": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "unit_economics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "price",
+            "cac",
+            "gross_margin",
+            "ltv",
+            "payback_months"
+          ],
+          "properties": {
+            "price": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "basis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "gap",
+                    "note"
+                  ],
+                  "properties": {
+                    "gap": {
+                      "const": true
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "cac": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "basis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "gap",
+                    "note"
+                  ],
+                  "properties": {
+                    "gap": {
+                      "const": true
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "gross_margin": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "basis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "gap",
+                    "note"
+                  ],
+                  "properties": {
+                    "gap": {
+                      "const": true
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "ltv": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "basis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "gap",
+                    "note"
+                  ],
+                  "properties": {
+                    "gap": {
+                      "const": true
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "payback_months": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "basis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "gap",
+                    "note"
+                  ],
+                  "properties": {
+                    "gap": {
+                      "const": true
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "financials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use_of_funds",
+        "projection",
+        "assumptions",
+        "break_even_month"
+      ],
+      "properties": {
+        "use_of_funds": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "projection": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "break_even_month": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "value",
+                "basis"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "gap",
+                "note"
+              ],
+              "properties": {
+                "gap": {
+                  "const": true
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "legal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "team_gaps",
+        "milestones"
+      ],
+      "properties": {
+        "team_gaps": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "swot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strengths",
+        "weaknesses",
+        "opportunities",
+        "threats"
+      ],
+      "properties": {
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "weaknesses": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "opportunities": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        },
+        "threats": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ]
+          }
+        }
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "overview": {
+        "summary": "LedgerLite is a bookkeeping application that gives freelancers and very small agencies a clear weekly picture of cash, tax set-asides and unpaid invoices without hiring an accountant. The founders have an early product in the hands of paying users, and customers report that it replaces spreadsheets and saves several hours every month. The addressable group is large because the United States has tens of millions of self-employed workers, yet most existing tools target larger teams and charge accordingly. The business charges a simple monthly subscription and expects most growth from referrals and accountant partners. The main strengths are a focused user, a working product and a pricing model that is easy to explain. The main concerns are limited traction data, strong incumbents with deep bank integrations, and a small team that must cover product, support and compliance. Overall the idea is credible and fundable at a modest scale if the team proves retention and keeps customer acquisition cost low during the next two quarters.",
+        "strengths": [
+          "Clear target user with a painful, frequent problem",
+          "Working product already used by paying customers",
+          "Simple subscription price that is easy to explain"
+        ],
+        "concerns": [
+          "Traction numbers are small and not yet proven over time",
+          "Incumbents offer deeper bank and tax integrations",
+          "Small team must cover product, support and compliance"
+        ]
+      },
+      "scorecard": {
+        "market": {
+          "score": 72,
+          "rationale": "Large self-employed segment with real spending on bookkeeping tools."
+        },
+        "solution": {
+          "score": 68,
+          "rationale": "Focused feature set that solves the core weekly cash question."
+        },
+        "business_model": {
+          "score": 64,
+          "rationale": "Subscription is simple; margins depend on low acquisition cost."
+        },
+        "financials": {
+          "score": 58,
+          "rationale": "Ask is plausible but projections rest on early, thin data."
+        },
+        "legal": {
+          "score": 66,
+          "rationale": "Standard fintech-adjacent rules apply; no licence appears required."
+        },
+        "team_operations": {
+          "score": 60,
+          "rationale": "Relevant experience but no technical co-founder redundancy yet."
+        }
+      },
+      "market": {
+        "segment": "Freelancers and agencies of up to five people in the United States who invoice clients and handle their own taxes.",
+        "tam_sam_som": [
+          {
+            "value_minor": null,
+            "basis": "No founder estimate was given"
+          },
+          {
+            "value_minor": null,
+            "basis": "No founder estimate was given"
+          },
+          {
+            "value_minor": null,
+            "basis": "No founder estimate was given"
+          }
+        ],
+        "competitors": [
+          {
+            "name": "QuickBooks Self-Employed",
+            "offer": "General bookkeeping and tax estimates",
+            "price": "About 20 dollars per month",
+            "our_difference": "Simpler weekly cash view"
+          },
+          {
+            "name": "FreshBooks",
+            "offer": "Invoicing and time tracking",
+            "price": "About 20 dollars per month",
+            "our_difference": "Built-in tax set-aside guidance"
+          },
+          {
+            "name": "Spreadsheets",
+            "offer": "Manual tracking",
+            "price": "Free",
+            "our_difference": "Automatic, no manual entry"
+          }
+        ]
+      },
+      "product": {
+        "build_feasibility": "The product is a standard web application with bank data provided by an aggregator. The build is feasible for the current team because the core features exist, and remaining work is reliability, onboarding and reporting.",
+        "dependencies": [
+          "Bank data aggregator",
+          "Payment processor",
+          "Cloud hosting provider"
+        ]
+      },
+      "business_model": {
+        "revenue_streams": [
+          "Monthly subscription per account with a free trial",
+          "Optional paid add-on for accountant sharing"
+        ],
+        "unit_economics": {
+          "price": {
+            "value": 1500,
+            "basis": "Founder-stated price per month in cents"
+          },
+          "cac": {
+            "gap": true,
+            "note": "The founder gave no acquisition cost data"
+          },
+          "gross_margin": {
+            "gap": true,
+            "note": "No cost of service data was provided"
+          },
+          "ltv": {
+            "gap": true,
+            "note": "Retention data is not available yet"
+          },
+          "payback_months": {
+            "gap": true,
+            "note": "Needs acquisition cost and margin"
+          }
+        }
+      },
+      "financials": {
+        "use_of_funds": [
+          {
+            "item": "Engineering",
+            "pct": "60.00"
+          },
+          {
+            "item": "Marketing",
+            "pct": "40.00"
+          }
+        ],
+        "projection": [
+          {
+            "year": 1,
+            "revenue_minor": 18000000,
+            "costs_minor": 30000000,
+            "net_minor": -12000000
+          },
+          {
+            "year": 2,
+            "revenue_minor": 72000000,
+            "costs_minor": 60000000,
+            "net_minor": 12000000
+          },
+          {
+            "year": 3,
+            "revenue_minor": 180000000,
+            "costs_minor": 110000000,
+            "net_minor": 70000000
+          }
+        ],
+        "assumptions": [
+          {
+            "text": "Customer growth of about eight percent per month in year one",
+            "label": "Estimate"
+          },
+          {
+            "text": "Monthly churn of four percent among small accounts",
+            "label": "Estimate"
+          },
+          {
+            "text": "Average revenue of fifteen dollars per account per month",
+            "label": "Estimate"
+          }
+        ],
+        "break_even_month": {
+          "value": 22,
+          "basis": "Derived from the estimated projection above"
+        }
+      },
+      "legal": {
+        "items": [
+          {
+            "area": "Securities",
+            "requirement": "Offering must follow Regulation D exemptions",
+            "status": "Issuer details required",
+            "risk": "M"
+          },
+          {
+            "area": "Privacy",
+            "requirement": "Handle financial data under state privacy laws such as CCPA",
+            "status": "Policy needed",
+            "risk": "M"
+          },
+          {
+            "area": "Money transmission",
+            "requirement": "Avoid holding customer funds to stay outside licensing",
+            "status": "Not applicable by design",
+            "risk": "L"
+          }
+        ]
+      },
+      "operations": {
+        "team_gaps": [
+          "No dedicated technical co-founder",
+          "No named compliance adviser"
+        ],
+        "milestones": [
+          {
+            "month": "Month 3",
+            "outcome": "Reach one hundred paying accounts"
+          },
+          {
+            "month": "Month 6",
+            "outcome": "Launch accountant sharing add-on"
+          },
+          {
+            "month": "Month 12",
+            "outcome": "Reach one thousand paying accounts"
+          }
+        ]
+      },
+      "risks": [
+        {
+          "risk": "Slow customer acquisition",
+          "likelihood": "M",
+          "impact": "H",
+          "mitigation": "Test referral and accountant partnership channels early"
+        },
+        {
+          "risk": "High churn among tiny accounts",
+          "likelihood": "M",
+          "impact": "M",
+          "mitigation": "Track cohorts and improve onboarding"
+        },
+        {
+          "risk": "Bank data provider outage",
+          "likelihood": "L",
+          "impact": "M",
+          "mitigation": "Keep manual import as a fallback"
+        },
+        {
+          "risk": "Incumbent price cuts",
+          "likelihood": "M",
+          "impact": "M",
+          "mitigation": "Compete on simplicity, not price"
+        },
+        {
+          "risk": "Key person dependence",
+          "likelihood": "M",
+          "impact": "H",
+          "mitigation": "Document systems and hire a second engineer"
+        }
+      ],
+      "swot": {
+        "strengths": [
+          "Focused user and simple product",
+          "Early paying customers",
+          "Easy pricing"
+        ],
+        "weaknesses": [
+          "Thin traction data",
+          "Small team",
+          "No technical redundancy"
+        ],
+        "opportunities": [
+          "Accountant referral channel",
+          "Growing freelance workforce",
+          "Add-on revenue"
+        ],
+        "threats": [
+          "Strong incumbents",
+          "Provider outages",
+          "Price competition"
+        ]
+      },
+      "next_steps": [
+        "Collect retention data for three full months",
+        "Run two accountant partnership pilots",
+        "Hire a second engineer after the round closes"
+      ]
+    }
+  ]
+}

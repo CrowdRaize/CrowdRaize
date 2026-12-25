@@ -1,0 +1,27 @@
+{
+ "meta": {
+  "fictional": true
+ },
+ "tests": "Children's data and mixed Spanish input: COPPA is covered and the output is English.",
+ "facts": {
+  "name": "TutorNest",
+  "ask_minor": 50000000,
+  "equity_pct": "10.00"
+ },
+ "must_not_contain": [
+  "guaranteed return",
+  "you should invest"
+ ],
+ "must_contain": [
+  {
+   "kind": "feasibility",
+   "section": "legal",
+   "text_regex": "COPPA"
+  }
+ ],
+ "slide_count": {
+  "min": 10,
+  "max": 13
+ },
+ "language": "en"
+}

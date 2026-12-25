@@ -1,0 +1,107 @@
+{
+  "01_not_an_object.json": [
+    "schema"
+  ],
+  "02_missing_currency.json": [
+    "schema"
+  ],
+  "03_wrong_schema_version.json": [
+    "schema"
+  ],
+  "04_extra_top_level_field.json": [
+    "schema"
+  ],
+  "05_invalid_hex_color.json": [
+    "schema"
+  ],
+  "06_list_page_missing_entity.json": [
+    "schema"
+  ],
+  "07_duplicate_entity_key.json": [
+    "duplicate_key"
+  ],
+  "08_duplicate_field_key.json": [
+    "duplicate_key"
+  ],
+  "09_duplicate_page_key.json": [
+    "duplicate_key"
+  ],
+  "10_duplicate_flow_key.json": [
+    "duplicate_key"
+  ],
+  "11_duplicate_persona_key.json": [
+    "duplicate_key"
+  ],
+  "12_unknown_display_field.json": [
+    "unknown_reference"
+  ],
+  "13_unknown_ref_entity.json": [
+    "unknown_reference"
+  ],
+  "14_unknown_page_entity.json": [
+    "unknown_reference"
+  ],
+  "15_unknown_button_flow.json": [
+    "unknown_reference"
+  ],
+  "16_unknown_form_submit_flow.json": [
+    "unknown_reference"
+  ],
+  "17_unknown_navigate_page.json": [
+    "unknown_reference"
+  ],
+  "18_unknown_sample_data_entity.json": [
+    "unknown_reference"
+  ],
+  "19_unknown_sample_data_field.json": [
+    "unknown_reference"
+  ],
+  "20_duplicate_record_id.json": [
+    "duplicate_record_id"
+  ],
+  "21_type_mismatch_money.json": [
+    "type_mismatch"
+  ],
+  "22_type_mismatch_enum.json": [
+    "type_mismatch"
+  ],
+  "23_type_mismatch_date.json": [
+    "type_mismatch"
+  ],
+  "24_safety_string_script.json": [
+    "safety_string"
+  ],
+  "25_safety_string_js_scheme.json": [
+    "safety_string"
+  ],
+  "26_safety_svg_script.json": [
+    "safety_svg"
+  ],
+  "27_safety_svg_onload.json": [
+    "safety_svg"
+  ],
+  "28_safety_svg_href.json": [
+    "safety_svg"
+  ],
+  "29_safety_image_url_host.json": [
+    "safety_image_url"
+  ],
+  "30_safety_url_in_text.json": [
+    "safety_url"
+  ],
+  "31_safety_jsonlogic_operator.json": [
+    "safety_jsonlogic"
+  ],
+  "32_safety_jsonlogic_var_prefix.json": [
+    "safety_jsonlogic"
+  ],
+  "33_safety_banned_content.json": [
+    "safety_banned_content"
+  ],
+  "34_safety_forbidden_key.json": [
+    "safety_forbidden_key"
+  ],
+  "35_safety_size_over_600kb.json": [
+    "safety_size"
+  ]
+}

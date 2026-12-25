@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "profile suggestion (investor)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suggested_fields",
+    "interview_complete"
+  ],
+  "properties": {
+    "suggested_fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "full_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "investor_type": {
+          "enum": [
+            "angel",
+            "vc",
+            "corporate",
+            "other"
+          ]
+        },
+        "industries": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "enum": [
+              "fintech",
+              "healthtech",
+              "edtech",
+              "agritech",
+              "ecommerce",
+              "logistics",
+              "saas",
+              "ai_ml",
+              "cleantech",
+              "media",
+              "gaming",
+              "proptech",
+              "other"
+            ]
+          }
+        },
+        "stages": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "enum": [
+              "idea",
+              "mvp",
+              "early_revenue",
+              "growth"
+            ]
+          }
+        },
+        "ticket_min_minor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ticket_max_minor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "risk_appetite": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "portfolio_history": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "company"
+            ],
+            "properties": {
+              "company": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "year": {
+                "type": "integer"
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "interview_complete": {
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "suggested_fields": {
+        "full_name": "Ivy Investor",
+        "country": "US",
+        "state": "NY",
+        "background": "Former operator turned angel.",
+        "investor_type": "angel",
+        "industries": [
+          "fintech",
+          "saas"
+        ],
+        "stages": [
+          "mvp"
+        ],
+        "ticket_min_minor": 2500000,
+        "ticket_max_minor": 25000000,
+        "currency": "USD",
+        "risk_appetite": "medium",
+        "portfolio_history": [
+          {
+            "company": "Example Payments",
+            "year": 2020
+          }
+        ]
+      },
+      "interview_complete": false
+    }
+  ]
+}

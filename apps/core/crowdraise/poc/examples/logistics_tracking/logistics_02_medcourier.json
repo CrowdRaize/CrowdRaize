@@ -1,0 +1,541 @@
+{
+  "schema_version": "poc_spec.v1",
+  "template": "logistics_tracking",
+  "currency": "USD",
+  "branding": {
+    "product_name": "LabShuttle Courier",
+    "tagline": "Same-city lab specimen lockbox pickup and chain-of-custody scans.",
+    "logo": {
+      "kind": "none"
+    },
+    "colors": {
+      "primary": "#0F766E",
+      "secondary": "#115E59",
+      "background": "#F0FDFA",
+      "text": "#042F2E"
+    },
+    "font": "roboto",
+    "tone": "professional"
+  },
+  "entities": [
+    {
+      "key": "shipment",
+      "label": "Shipment",
+      "display_field": "waybill",
+      "fields": [
+        {
+          "key": "waybill",
+          "label": "Waybill Number",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "route_corridor",
+          "label": "Route Corridor",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "freight_charge",
+          "label": "Freight Charge",
+          "type": "money",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "eta_date",
+          "label": "Estimated Arrival",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "current_state",
+          "label": "Status",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "dispatched",
+            "in_transit",
+            "arrived"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "event",
+      "label": "Tracking Event",
+      "display_field": "checkpoint_note",
+      "fields": [
+        {
+          "key": "checkpoint_note",
+          "label": "Checkpoint Note",
+          "type": "text",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "shipment_ref",
+          "label": "Shipment",
+          "type": "reference",
+          "required": true,
+          "hidden": false,
+          "ref_entity": "shipment"
+        },
+        {
+          "key": "logged_date",
+          "label": "Scan Date",
+          "type": "date",
+          "required": true,
+          "hidden": false
+        },
+        {
+          "key": "milestone",
+          "label": "Milestone",
+          "type": "enum",
+          "required": true,
+          "hidden": false,
+          "options": [
+            "pickup",
+            "hub_scan",
+            "out_for_delivery"
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "key": "home",
+      "title": "LabShuttle Courier Dispatch",
+      "type": "landing",
+      "nav": {
+        "show": true,
+        "order": 1
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Real-time corridor visibility with LabShuttle Courier"
+        },
+        {
+          "type": "text",
+          "text": "Same-city lab specimen lockbox pickup and chain-of-custody scans."
+        },
+        {
+          "type": "button",
+          "label": "Track shipments",
+          "flow": "track_shipment"
+        }
+      ]
+    },
+    {
+      "key": "shipments",
+      "title": "Active Shipments",
+      "type": "list",
+      "entity": "shipment",
+      "nav": {
+        "show": true,
+        "order": 2
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Open status history",
+          "flow": "view_status_history"
+        }
+      ]
+    },
+    {
+      "key": "shipment_detail",
+      "title": "Shipment Detail",
+      "type": "detail",
+      "entity": "shipment",
+      "nav": {
+        "show": false,
+        "order": 3
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Open fleet board",
+          "page": "fleet_dashboard"
+        }
+      ]
+    },
+    {
+      "key": "new_shipment",
+      "title": "Create Shipment",
+      "type": "form",
+      "entity": "shipment",
+      "nav": {
+        "show": true,
+        "order": 4
+      },
+      "form": {
+        "fields": [
+          "waybill",
+          "route_corridor",
+          "freight_charge",
+          "eta_date",
+          "current_state"
+        ],
+        "submit_flow": "create_shipment"
+      }
+    },
+    {
+      "key": "fleet_dashboard",
+      "title": "Control Tower",
+      "type": "dashboard",
+      "entity": "shipment",
+      "nav": {
+        "show": true,
+        "order": 5
+      },
+      "widgets": [
+        {
+          "type": "stat",
+          "title": "Active Loads",
+          "entity": "shipment",
+          "aggregate": "count"
+        },
+        {
+          "type": "stat",
+          "title": "Checkpoint Scans",
+          "entity": "event",
+          "aggregate": "count"
+        },
+        {
+          "type": "pie_chart",
+          "title": "Loads by Status",
+          "entity": "shipment",
+          "group_by": "current_state",
+          "value": "count"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "key": "create_shipment",
+      "label": "Dispatch a new shipment",
+      "trigger": {
+        "type": "form_submit",
+        "page": "new_shipment"
+      },
+      "steps": [
+        {
+          "type": "create_record",
+          "entity": "shipment",
+          "values": {
+            "waybill": {
+              "expr": {
+                "var": "inputs.waybill"
+              }
+            },
+            "route_corridor": {
+              "expr": {
+                "var": "inputs.route_corridor"
+              }
+            },
+            "freight_charge": {
+              "expr": {
+                "var": "inputs.freight_charge"
+              }
+            },
+            "eta_date": {
+              "expr": {
+                "var": "inputs.eta_date"
+              }
+            },
+            "current_state": {
+              "expr": {
+                "var": "inputs.current_state"
+              }
+            }
+          }
+        },
+        {
+          "type": "show_toast",
+          "message": "Waybill created in demo!",
+          "level": "success"
+        },
+        {
+          "type": "navigate",
+          "page": "shipments"
+        }
+      ]
+    },
+    {
+      "key": "track_shipment",
+      "label": "Open shipment tracking list",
+      "trigger": {
+        "type": "button",
+        "page": "home"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "shipments"
+        }
+      ]
+    },
+    {
+      "key": "view_status_history",
+      "label": "Inspect shipment checkpoint history",
+      "trigger": {
+        "type": "button",
+        "page": "shipments"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "page": "shipment_detail"
+        }
+      ]
+    }
+  ],
+  "sample_data": {
+    "shipment": [
+      {
+        "id": "shp-1",
+        "waybill": "WB-2026-701",
+        "route_corridor": "Midtown Annex to Central Lab",
+        "freight_charge": 225,
+        "eta_date": "2026-12-05",
+        "current_state": "dispatched"
+      },
+      {
+        "id": "shp-2",
+        "waybill": "WB-2026-702",
+        "route_corridor": "Westside Campus to BioPark",
+        "freight_charge": 270,
+        "eta_date": "2026-12-07",
+        "current_state": "in_transit"
+      },
+      {
+        "id": "shp-3",
+        "waybill": "WB-2026-703",
+        "route_corridor": "Harbor Point to North Assay",
+        "freight_charge": 315,
+        "eta_date": "2026-12-09",
+        "current_state": "arrived"
+      },
+      {
+        "id": "shp-4",
+        "waybill": "WB-2026-704",
+        "route_corridor": "Oakridge Office to Metro Core",
+        "freight_charge": 360,
+        "eta_date": "2026-12-11",
+        "current_state": "dispatched"
+      },
+      {
+        "id": "shp-5",
+        "waybill": "WB-2026-705",
+        "route_corridor": "Riverdale Suite to Testing Hub",
+        "freight_charge": 405,
+        "eta_date": "2026-12-13",
+        "current_state": "in_transit"
+      },
+      {
+        "id": "shp-6",
+        "waybill": "WB-2026-706",
+        "route_corridor": "Southgate Wing to Central Lab",
+        "freight_charge": 450,
+        "eta_date": "2026-12-15",
+        "current_state": "arrived"
+      },
+      {
+        "id": "shp-7",
+        "waybill": "WB-2026-707",
+        "route_corridor": "Eastview Plaza to BioPark",
+        "freight_charge": 495,
+        "eta_date": "2026-12-17",
+        "current_state": "dispatched"
+      },
+      {
+        "id": "shp-8",
+        "waybill": "WB-2026-708",
+        "route_corridor": "Hillcrest Building to North Assay",
+        "freight_charge": 540,
+        "eta_date": "2026-12-19",
+        "current_state": "in_transit"
+      },
+      {
+        "id": "shp-9",
+        "waybill": "WB-2026-709",
+        "route_corridor": "Lakeside Pavilion to Metro Core",
+        "freight_charge": 585,
+        "eta_date": "2026-12-21",
+        "current_state": "arrived"
+      },
+      {
+        "id": "shp-10",
+        "waybill": "WB-2026-710",
+        "route_corridor": "Bayside Center to Testing Hub",
+        "freight_charge": 630,
+        "eta_date": "2026-12-23",
+        "current_state": "dispatched"
+      }
+    ],
+    "event": [
+      {
+        "id": "evt-1",
+        "checkpoint_note": "Scan #01 cleared at Austin Hub",
+        "shipment_ref": "shp-1",
+        "logged_date": "2026-11-01",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-2",
+        "checkpoint_note": "Scan #02 cleared at Denver Yard",
+        "shipment_ref": "shp-2",
+        "logged_date": "2026-11-02",
+        "milestone": "hub_scan"
+      },
+      {
+        "id": "evt-3",
+        "checkpoint_note": "Scan #03 cleared at Chicago Terminal",
+        "shipment_ref": "shp-3",
+        "logged_date": "2026-11-03",
+        "milestone": "out_for_delivery"
+      },
+      {
+        "id": "evt-4",
+        "checkpoint_note": "Scan #04 cleared at Atlanta Depot",
+        "shipment_ref": "shp-4",
+        "logged_date": "2026-11-04",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-5",
+        "checkpoint_note": "Scan #05 cleared at Phoenix Gate",
+        "shipment_ref": "shp-5",
+        "logged_date": "2026-11-05",
+        "milestone": "hub_scan"
+      },
+      {
+        "id": "evt-6",
+        "checkpoint_note": "Scan #06 cleared at Austin Hub",
+        "shipment_ref": "shp-6",
+        "logged_date": "2026-11-06",
+        "milestone": "out_for_delivery"
+      },
+      {
+        "id": "evt-7",
+        "checkpoint_note": "Scan #07 cleared at Denver Yard",
+        "shipment_ref": "shp-7",
+        "logged_date": "2026-11-07",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-8",
+        "checkpoint_note": "Scan #08 cleared at Chicago Terminal",
+        "shipment_ref": "shp-8",
+        "logged_date": "2026-11-08",
+        "milestone": "hub_scan"
+      },
+      {
+        "id": "evt-9",
+        "checkpoint_note": "Scan #09 cleared at Atlanta Depot",
+        "shipment_ref": "shp-9",
+        "logged_date": "2026-11-09",
+        "milestone": "out_for_delivery"
+      },
+      {
+        "id": "evt-10",
+        "checkpoint_note": "Scan #10 cleared at Phoenix Gate",
+        "shipment_ref": "shp-10",
+        "logged_date": "2026-11-10",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-11",
+        "checkpoint_note": "Scan #11 cleared at Austin Hub",
+        "shipment_ref": "shp-1",
+        "logged_date": "2026-11-11",
+        "milestone": "hub_scan"
+      },
+      {
+        "id": "evt-12",
+        "checkpoint_note": "Scan #12 cleared at Denver Yard",
+        "shipment_ref": "shp-2",
+        "logged_date": "2026-11-12",
+        "milestone": "out_for_delivery"
+      },
+      {
+        "id": "evt-13",
+        "checkpoint_note": "Scan #13 cleared at Chicago Terminal",
+        "shipment_ref": "shp-3",
+        "logged_date": "2026-11-13",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-14",
+        "checkpoint_note": "Scan #14 cleared at Atlanta Depot",
+        "shipment_ref": "shp-4",
+        "logged_date": "2026-11-14",
+        "milestone": "hub_scan"
+      },
+      {
+        "id": "evt-15",
+        "checkpoint_note": "Scan #15 cleared at Phoenix Gate",
+        "shipment_ref": "shp-5",
+        "logged_date": "2026-11-15",
+        "milestone": "out_for_delivery"
+      },
+      {
+        "id": "evt-16",
+        "checkpoint_note": "Scan #16 cleared at Austin Hub",
+        "shipment_ref": "shp-6",
+        "logged_date": "2026-11-16",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-17",
+        "checkpoint_note": "Scan #17 cleared at Denver Yard",
+        "shipment_ref": "shp-7",
+        "logged_date": "2026-11-17",
+        "milestone": "hub_scan"
+      },
+      {
+        "id": "evt-18",
+        "checkpoint_note": "Scan #18 cleared at Chicago Terminal",
+        "shipment_ref": "shp-8",
+        "logged_date": "2026-11-18",
+        "milestone": "out_for_delivery"
+      },
+      {
+        "id": "evt-19",
+        "checkpoint_note": "Scan #19 cleared at Atlanta Depot",
+        "shipment_ref": "shp-9",
+        "logged_date": "2026-11-19",
+        "milestone": "pickup"
+      },
+      {
+        "id": "evt-20",
+        "checkpoint_note": "Scan #20 cleared at Phoenix Gate",
+        "shipment_ref": "shp-10",
+        "logged_date": "2026-11-20",
+        "milestone": "hub_scan"
+      }
+    ]
+  },
+  "personas": [
+    {
+      "key": "shipper",
+      "name": "Grace Osei",
+      "role_label": "Shipper",
+      "avatar_color": "#0F766E"
+    },
+    {
+      "key": "driver",
+      "name": "Hector Salinas",
+      "role_label": "Fleet Driver",
+      "avatar_color": "#115E59"
+    }
+  ]
+}

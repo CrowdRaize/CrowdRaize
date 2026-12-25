@@ -1,0 +1,227 @@
+[
+  {
+    "id": "marketplace_01_craftbench",
+    "template": "marketplace",
+    "startup": "CraftBench",
+    "file": "marketplace/marketplace_01_craftbench.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "marketplace_02_agroequip",
+    "template": "marketplace",
+    "startup": "AgroEquip Exchange",
+    "file": "marketplace/marketplace_02_agroequip.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "marketplace_03_stagesound",
+    "template": "marketplace",
+    "startup": "StageSound Gear",
+    "file": "marketplace/marketplace_03_stagesound.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "saas_01_clausepulse",
+    "template": "saas_dashboard",
+    "startup": "ClausePulse",
+    "file": "saas_dashboard/saas_01_clausepulse.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "saas_02_kilowattops",
+    "template": "saas_dashboard",
+    "startup": "KilowattOps",
+    "file": "saas_dashboard/saas_02_kilowattops.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "saas_03_onboardlane",
+    "template": "saas_dashboard",
+    "startup": "OnboardLane",
+    "file": "saas_dashboard/saas_03_onboardlane.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "ecommerce_01_roastcraft",
+    "template": "ecommerce",
+    "startup": "RoastCraft Pantry",
+    "file": "ecommerce/ecommerce_01_roastcraft.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "ecommerce_02_trailweave",
+    "template": "ecommerce",
+    "startup": "TrailWeave Packs",
+    "file": "ecommerce/ecommerce_02_trailweave.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "ecommerce_03_kilnfolk",
+    "template": "ecommerce",
+    "startup": "KilnFolk Tableware",
+    "file": "ecommerce/ecommerce_03_kilnfolk.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "booking_01_padelgrid",
+    "template": "booking",
+    "startup": "PadelGrid",
+    "file": "booking/booking_01_padelgrid.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "booking_02_pawgroom",
+    "template": "booking",
+    "startup": "PawGroom Studio",
+    "file": "booking/booking_02_pawgroom.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "booking_03_podbooth",
+    "template": "booking",
+    "startup": "PodBooth Studios",
+    "file": "booking/booking_03_podbooth.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "fintech_01_splitdorm",
+    "template": "fintech_wallet",
+    "startup": "SplitDorm",
+    "file": "fintech_wallet/fintech_01_splitdorm.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "fintech_02_perkdocket",
+    "template": "fintech_wallet",
+    "startup": "PerkDocket",
+    "file": "fintech_wallet/fintech_02_perkdocket.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "fintech_03_tripkitty",
+    "template": "fintech_wallet",
+    "startup": "TripKitty",
+    "file": "fintech_wallet/fintech_03_tripkitty.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "community_01_makersguild",
+    "template": "community",
+    "startup": "MakersGuild Forum",
+    "file": "community/community_01_makersguild.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "community_02_urbanharvest",
+    "template": "community",
+    "startup": "UrbanHarvest Circle",
+    "file": "community/community_02_urbanharvest.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "edtech_01_gridacademy",
+    "template": "edtech_course",
+    "startup": "GridAcademy",
+    "file": "edtech_course/edtech_01_gridacademy.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "edtech_02_CADsprint",
+    "template": "edtech_course",
+    "startup": "CADSprint",
+    "file": "edtech_course/edtech_02_CADsprint.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "healthtech_01_stridept",
+    "template": "healthtech_appointment",
+    "startup": "StridePT Booking",
+    "file": "healthtech_appointment/healthtech_01_stridept.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "healthtech_02_mindrest",
+    "template": "healthtech_appointment",
+    "startup": "MindRest Sessions",
+    "file": "healthtech_appointment/healthtech_02_mindrest.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "logistics_01_coldchainx",
+    "template": "logistics_tracking",
+    "startup": "ColdChainX",
+    "file": "logistics_tracking/logistics_01_coldchainx.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "logistics_02_medcourier",
+    "template": "logistics_tracking",
+    "startup": "LabShuttle Courier",
+    "file": "logistics_tracking/logistics_02_medcourier.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "generic_01_apiarylog",
+    "template": "generic",
+    "startup": "ApiaryLog",
+    "file": "generic/generic_01_apiarylog.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  },
+  {
+    "id": "generic_02_trailcrew",
+    "template": "generic",
+    "startup": "TrailCrew Worklist",
+    "file": "generic/generic_02_trailcrew.json",
+    "status": "candidate",
+    "reviewed_by": null,
+    "reviewed_at": null
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deal review findings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "message",
+          "term_keys"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "low",
+              "medium"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "term_keys": {
+            "type": "array",
+            "maxItems": 21,
+            "items": {
+              "enum": [
+                "instrument",
+                "investment_amount",
+                "currency",
+                "pre_money_valuation",
+                "equity_pct",
+                "valuation_cap",
+                "discount_pct",
+                "profit_share_pct",
+                "funding_mode",
+                "funding_phases",
+                "milestones",
+                "distribution_frequency",
+                "distribution_ratio_pct",
+                "board_seat",
+                "information_rights",
+                "pro_rata_rights",
+                "liquidation_preference",
+                "vesting",
+                "cooling_off_days",
+                "governing_law",
+                "other_terms"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

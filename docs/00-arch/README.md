@@ -35,12 +35,12 @@ Package built 2026-12-02 06:28 UTC. Product: CrowdRaise (slug `crowdraise`).
 | 11 | LEGAL | Legal Context Agent & E-Signature | 10 (+1 FE) | ⬜ not generated | `modules/11-legal/module.md` (spec only) |
 | 12 | FUND | Ledger, Held Payments & Contract Funding | 9 (+1 FE) | ⬜ not generated | `modules/12-fund/module.md` (spec only) |
 | 13 | MILE | Milestones, Releases & Founder Payouts | 10 (+1 FE) | ✅ prompts generated | `13-mile/` (architecture, features, tests) |
-| 14 | DIST | P&L Reporting & Investor Distributions | 7 (+1 FE) | ⬜ not generated | `modules/14-dist/module.md` (spec only) |
+| 14 | DIST | P&L Reporting & Investor Distributions | 7 (+1 FE) | ✅ prompts generated | `14-dist/` (architecture, features, tests) |
 | 15 | DASH | Founder & Investor Dashboards and Workspace Sync | 6 (+3 FE) | ⬜ not generated | `modules/15-dash/module.md` (spec only) |
-| 16 | ASST | Investor Assistance Panel | 4 (+1 FE) | ⬜ not generated | `modules/16-asst/module.md` (spec only) |
-| 17 | MKT | Agentic Marketplace | 11 (+2 FE) | ⬜ not generated | `modules/17-mkt/module.md` (spec only) |
-| 18 | ADMN | Admin Panel & Dispute Resolution | 15 (+5 FE) | ⬜ not generated | `modules/18-admn/module.md` (spec only) |
-| 19 | MOB | Mobile App (Flutter) | 7 (+0 FE) | ⬜ not generated | `modules/19-mob/module.md` (spec only) |
+| 16 | ASST | Investor Assistance Panel | 4 (+1 FE) | ✅ prompts generated | `16-asst/` (architecture, features, tests) |
+| 17 | MKT | Agentic Marketplace | 11 (+2 FE) | ✅ prompts generated | `17-mkt/` (architecture, features, tests) |
+| 18 | ADMN | Admin Panel & Dispute Resolution | 15 (+5 FE) | ✅ prompts generated | `18-admn/` (architecture, features, tests) |
+| 19 | MOB | Mobile App (Flutter) | 7 (+0 FE) | ✅ prompts generated | `19-mob/` (architecture, features, tests) |
 
 Features marked (FE) are built by the frontend engineer from the frontend spec and have no Implementer prompt file.
 Status ⬜ means only the module specification (`module.md`) exists. Its feature prompt files are written with `Generate module: <code>`.

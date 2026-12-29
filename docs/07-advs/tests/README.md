@@ -235,10 +235,32 @@ Expected: step 1 lists five `indexed` records; step 2 streams the three events w
 - [ ] No test is skipped, xfailed or weakened; every fix to feature code is listed in Section 11.
 - [ ] `progress.md` shows the ADVS test README row ✅ with the test count per feature.
 
-## 11. Test report (left blank; the Implementer fills this in)
+## 11. Test report (2026-12-29)
 
-- Test files created, with the number of tests per feature and the IDs covered
-- Commands run and real results (`make test` summary line, `make rag-eval` table, smoke run output)
-- Defects found by the tests and the smallest fix applied, per feature
-- Deviations from the feature files or the architecture file
-- Known limitations and follow-ups
+**Files.** AI service, `apps/ai/tests/`: `advs.py` (shared setup), `test_embeddings.py`, `test_vectorstore.py`, `test_embed_endpoint.py`, `test_chunking.py`, `test_rag_index.py`, `test_scoring.py`, `test_retrieval.py`, `test_web_search.py`, `test_rag_answer.py`, `test_li11_guard.py`, `test_founder_mode.py`, `test_classify.py`, `test_rag_eval_meta.py`. Core, `crowdraise/advisory/tests/`: `helpers.py`, `conftest.py`, `test_embeddings_provider.py`, `test_indexing.py`, `test_sources.py`, `test_reindex_command.py`, `test_rag_answer_core.py`, `test_access.py`, `test_sessions_api.py`, `test_messages_sse.py`, `test_feasibility_api.py`, `test_privacy_sweep.py`; and `crowdraise/platform/tests/test_ai_call.py`.
+
+**Test functions per feature:** F01 18, F02 32, F03 46, F04 28, F05 17, F06 13, F07 10. Every ID is covered except **T133**, which needs a `.github/workflows/ci.yml` this repository does not have. T74 is `platform/tests/test_ai_gateway.py`, unedited.
+
+**Results:** AI service 340 passed. Core 1,594 passed, 5 failed; none of the five is an ADVS test and all five also fail on `main`: `test_pipeline_p06` (speed limit), `test_onbd_t51_document_viewing` (connection refused in the test container), `test_auth_t51` (speed limit), `test_poc_t51` (429 and 500 instead of 201 and 429, not investigated) and `test_pitch_t88` (no `ci.yml`).
+
+One AI suite run hung for about ten minutes and was stopped. Six later runs of the same code passed in under 50 seconds each, so the cause is unknown.
+
+**Defects found and fixed**
+
+| Test | Defect | Fix |
+|---|---|---|
+| T63 (F03) | An investor asking about "Acme Pay" was refused when another startup was called "Acme", or had the same name | `graphs/advisory.py`: a mention inside the startup's own name does not count |
+| T44 (F03) | Floating point rounded exact halves down (0.0025 gave 0.002), against the half-up rule | `rag/scoring.py` calculates in `Decimal` |
+| T96 (F04) | When a client left before reading anything, the AI stream stayed open until garbage collection | `MessageStream.close` closes it |
+| T100 (F04) | Token counts in `advisory.answered` were always `[REDACTED]`, because the log redaction hides keys containing "token" | Logged as `usage_in` and `usage_out` |
+| T102, T126 (F04, F06) | The documented error codes were missing from the OpenAPI schema, and the feasibility report had no example | `advisory/views.py` uses the ONBD `schema` helper; example added |
+
+**Deviations**
+- T33: a failing source makes 4 attempts (the first and 3 retries), as F02 specifies, not 3.
+- T38: tested in two halves, the dimension change in the AI service and the order of drop and index in Core.
+- T43: uses 3,000 seeded random lists, because `hypothesis` is not a dependency of the AI service.
+- T67 and T110: an answer model that fails before its first token gives a JSON error, and an open breaker also stops the answer model, so there only the fixed "not enough information" text can be delivered.
+- T97: checks that the lock is taken with a 120-second expiry and that a second message is refused while the first is open. It does not use two real threads or wait for Redis to expire the key.
+- T136: runs in the AI service, where the prompt can be inspected.
+
+**Not done:** the smoke run in Section 9, a real model, a real embedding provider and Tavily.

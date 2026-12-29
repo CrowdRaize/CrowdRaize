@@ -6,6 +6,7 @@ import type { ActionItem, MentorMessage } from "@/features/mentor/types";
 import type { FeeBreakdown, HeldPayment, Phase, Refund } from "@/features/funding/types";
 import type { Integration, StartupProgress } from "@/features/integrations/types";
 import type { CvExtraction, DocumentInfo, Eligibility, ProfileView, VerificationCase, WizardState } from "@/features/onboarding/types";
+import type { Milestone } from "@/features/milestones/types";
 import type { Notification, PreferenceRow } from "@/features/platform/types";
 import type { Member, PocSite, VersionDetail } from "@/features/poc/types";
 import type { ArtifactsView, PitchSession, Startup } from "@/features/startups/types";
@@ -68,6 +69,7 @@ export interface MockContractState {
   phases: Phase[];
   fees: FeeBreakdown;
   refunds: Refund[];
+  milestones: Milestone[];
 }
 
 export interface MockStartupState {
@@ -345,8 +347,9 @@ const makeContractState = (
     amount_minor: 95000000,
     startup: { id: startupId, name: startupName },
     counterpart: { id: "u2", full_name: "Marcus Vance", role: "investor" },
-    founder: { id: "u1", full_name: "Elena Rostova" },
-    investor: { id: "u2", full_name: "Marcus Vance" },
+    // The same ids as `meFor`, so the demo user is a party to the contract.
+    founder: { id: "mock-founder", full_name: "Elena Rostova" },
+    investor: { id: "mock-investor", full_name: "Marcus Vance" },
     summary_version: 2,
     version: 1,
     terms_snapshot: {
@@ -507,8 +510,35 @@ const makeContractState = (
       ],
     },
     refunds: [],
+    milestones: [
+      mockMilestone(id, 1, "SOC 2 audit", day(-1), ["ACTIVE", "DISPUTED"].includes(status)),
+      mockMilestone(id, 2, "First 20 paying customers", day(60), false),
+    ],
   };
 };
+
+/** Two equal releases of 47.5M cents with the contract's 2% founder fee. */
+const mockMilestone = (contractId: string, seq: number, title: string, due: string, sent: boolean): Milestone => ({
+  id: `ms-${contractId}-${seq}`,
+  seq,
+  title,
+  description: seq === 1 ? "An independent auditor issues the SOC 2 Type II report." : "Twenty customers have paid at least one invoice.",
+  status: sent ? "submitted" : "pending",
+  currency: "USD",
+  release_amount_minor: 47500000,
+  released_amount_minor: 0,
+  founder_fee_minor: 950000,
+  net_to_founder_minor: 46550000,
+  due_at: due,
+  submitted_at: sent ? day(-2) : null,
+  review_deadline_at: sent ? day(5) : null,
+  decided_at: null,
+  decision_reason: "",
+  evidence: sent ? { text: "The audit is complete. The auditor's report is attached.", documents: [{ id: `doc-${contractId}`, filename: "soc2-report.pdf", size_bytes: 248133, content_type: "application/pdf" }] } : null,
+  is_overdue: false,
+  release: null,
+  payout_hold_until: null,
+});
 
 const makeDealState = (
   id: string,
@@ -676,6 +706,9 @@ const makeMentor = (): MockState["mentor"][string] => ({
 });
 
 export function createMockState(role: MockRole): MockState {
+  const active = makeContractState(CID2, "d2", "s2", "Helios Robotics", "ACTIVE", { title: "Helios Robotics investment agreement" });
+  // The administrator sees the same milestone after the investor missed the review deadline.
+  if (role === "admin") Object.assign(active.milestones[0]!, { status: "escalated", review_deadline_at: day(-1) });
   const s1 = makeStartupState("s1", "LedgerMesh AI", "ledgermesh-ai", "Ledger automation", "fintech", "series_a", 800000000, "10.00", true);
   const s2 = makeStartupState("s2", "Helios Robotics", "helios-robotics", "Vision-guided picking cells for cold-chain logistics", "cleantech", "growth", 350000000, "8.00", true);
   const s3 = makeStartupState("s3", "Veridian BioCompute", "veridian-biocompute", "Deterministic protein-folding pipelines for biotech R&D", "healthtech", "idea", 150000000, "12.00", false);
@@ -856,7 +889,7 @@ export function createMockState(role: MockRole): MockState {
     },
     contracts: {
       [CID]: makeContractState(CID, "d1", "s1", "LedgerMesh AI", "AWAITING_FUNDING", { on_hold: true, hold_source: "admin" }),
-      [CID2]: makeContractState(CID2, "d2", "s2", "Helios Robotics", "ACTIVE", { title: "Helios Robotics investment agreement" }),
+      [CID2]: active,
       [CID3]: makeContractState(CID3, "d3", "s3", "Veridian BioCompute", "DISPUTED", { title: "Veridian BioCompute investment agreement" }),
     },
   };

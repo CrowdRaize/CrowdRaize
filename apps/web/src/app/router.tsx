@@ -26,6 +26,9 @@ import { CrashPage, ForbiddenPage, NotFoundPage } from "@/features/platform/page
 import { BriefingPage } from "@/features/legal/pages/BriefingPage";
 import { DraftPage } from "@/features/legal/pages/DraftPage";
 import { SigningCompletePage } from "@/features/legal/pages/SigningCompletePage";
+import { EscalatedMilestonesPage } from "@/features/milestones/pages/EscalatedMilestonesPage";
+import { MilestonesPage } from "@/features/milestones/pages/MilestonesPage";
+import { PayoutsPage } from "@/features/milestones/pages/PayoutsPage";
 import { MentorHomePage } from "@/features/mentor/pages/MentorHomePage";
 import { MentorPage } from "@/features/mentor/pages/MentorPage";
 import { NotificationsPage } from "@/features/platform/pages/NotificationsPage";
@@ -114,6 +117,7 @@ export const routes = [
                     children: [
                       { path: "/startups", element: <StartupsPage /> },
                       { path: "/startups/new", element: <NewStartupPage /> },
+                      { path: "/settings/payouts", element: <PayoutsPage /> },
                       { path: "/mentor", element: <MentorHomePage /> },
                       { path: "/mentor/:startupId", element: <MentorPage /> },
                       {
@@ -148,6 +152,7 @@ export const routes = [
                       { path: "/contracts/:id/briefing", element: <BriefingPage /> },
                       { path: "/contracts/:id/signing-complete", element: <SigningCompletePage /> },
                       { path: "/contracts/:id/funding", element: <FundingHubPage /> },
+                      { path: "/milestones", element: <MilestonesPage /> },
                       { path: "/funding", element: <FundingPage /> },
                       { path: "/startups/:id/progress", element: <StartupProgressPage /> },
                       { element: <RequireRole roles={["investor"]} />, children: [{ path: "/discover", element: <DiscoverPage /> }] },
@@ -157,6 +162,8 @@ export const routes = [
                     element: <RequireRole roles={["admin"]} />,
                     children: [
                       { path: "/admin/kb", element: <KnowledgeBasePage /> },
+                      { path: "/admin/milestones", element: <EscalatedMilestonesPage /> },
+                      { path: "/admin/milestones/escalated", element: <EscalatedMilestonesPage /> },
                       { path: "/admin/verifications", element: <VerificationQueuePage /> },
                       { path: "/admin/verifications/:caseId", element: <VerificationDetailPage /> },
                     ],

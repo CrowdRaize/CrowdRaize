@@ -59,6 +59,9 @@ const workspace = (role: Role, over: Record<string, unknown> = {}, extra: Record
     "GET /contracts/c1/history": { body: { results: [transition], next_cursor: null } },
     "GET /contracts/c1/disputes": { body: { results: [], next_cursor: null } },
     "GET /contracts/c1/record": err(404, "not_found", "Not found."),
+    "GET /contracts/c1/milestones": { body: { results: [], next_cursor: null } },
+    "GET /contracts/c1/statement": { body: { generated_at: "2027-01-01T00:00:00Z", funded_minor: 0, held_balance_minor: 0, released_gross_minor: 0, fees: { investor_minor: null, founder_minor: 0, investor_refunded_minor: null }, paid_out_minor: 0, refunded_minor: 0, distributions_minor: 0, entries: { results: [], next_cursor: null }, final: false } },
+    "GET /payouts/account": err(404, "not_found", "Not found."),
     "GET /deals/d1/legal/risk": err(404, "no_risk_report", "None yet."),
     ...extra,
   });
@@ -84,15 +87,13 @@ describe("contracts hub", () => {
 });
 
 describe("contract workspace", () => {
-  it("shows the stage, the agreed terms in dollars, payments, milestones and history", async () => {
+  it("shows the stage, the agreed terms in dollars, payments and history", async () => {
     workspace("founder");
     renderApp("/contracts/c1");
     expect(await screen.findByRole("heading", { name: "LedgerMesh AI: SAFE agreement" })).toBeInTheDocument();
     expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("5. Active");
     expect(screen.getByText("$18,000,000.00")).toBeInTheDocument();
     expect(screen.getByText(/payment 2 · due/i)).toBeInTheDocument();
-    expect(screen.getByText(/1\. SOC 2 audit/)).toBeInTheDocument();
-    expect(screen.getByText(/founder fee 2.00% on release/)).toBeInTheDocument();
     expect(await screen.findByText("Created")).toBeInTheDocument();
     expect(FakeSocket.all[0]!.url).toContain("/ws/contract:c1");
   });

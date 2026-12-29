@@ -118,4 +118,31 @@ describe("mock API handler", () => {
     expect((await call(admin, "GET", "/admin/kb/documents?topic=gtm")).data.results).toHaveLength(1);
     expect((await call(admin, "DELETE", `/admin/kb/documents/${added.data.id}`, { reason: "Old text" })).status).toBe(204);
   });
+
+  it("supports milestones, payouts and the statement", async () => {
+    const founder = createMockHandler("founder");
+    const mine = (await call(founder, "GET", `/contracts/${CID2}/milestones`)).data.results;
+    expect(mine.map((m: { status: string }) => m.status)).toEqual(["submitted", "pending"]);
+    expect((await call(founder, "POST", `/milestones/${mine[1].id}/submit`, { text: "The second milestone is done.", document_ids: ["d1"] })).data).toMatchObject({ status: "submitted", evidence: { documents: [{ id: "d1" }] } });
+    expect((await call(founder, "GET", "/payouts/account")).data.status).toBe("active");
+    expect((await call(founder, "POST", "/payouts/onboarding")).data.onboarding_url).toBe("/settings/payouts?result=return");
+    expect((await call(founder, "GET", "/payouts")).status).toBe(200);
+    expect((await call(founder, "GET", "/files/d1/download")).data.url).toContain("/mock-files/");
+
+    const investor = createMockHandler("investor");
+    expect((await call(investor, "GET", `/contracts/${CID2}`)).data.investor.id).toBe("mock-investor");
+    const before = (await call(investor, "GET", `/contracts/${CID2}/statement`)).data;
+    expect((await call(investor, "POST", `/milestones/${mine[1].id}/approve`, {})).status).toBe(409);
+    expect((await call(investor, "POST", `/milestones/${mine[0].id}/approve`, {})).data).toMatchObject({ status: "released", release: { status: "paid_out" } });
+    const after = (await call(investor, "GET", `/contracts/${CID2}/statement`)).data;
+    expect(after.released_gross_minor).toBe(47500000);
+    expect(after.held_balance_minor).toBe(before.held_balance_minor - 47500000);
+    expect(after.paid_out_minor + after.fees.founder_minor).toBe(47500000);
+
+    const admin = createMockHandler("admin");
+    const [late] = (await call(admin, "GET", "/admin/milestones/escalated")).data.results;
+    expect(late).toMatchObject({ status: "escalated", contract_id: CID2 });
+    expect((await call(admin, "POST", `/admin/milestones/${late.id}/decision`, { decision: "reject", reason: "Evidence is missing." })).data.status).toBe("rejected");
+    expect((await call(admin, "GET", "/admin/milestones/escalated")).data.results).toHaveLength(0);
+  });
 });

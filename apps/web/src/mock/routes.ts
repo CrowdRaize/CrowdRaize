@@ -16,6 +16,7 @@ import {
   day,
   meFor,
   page,
+  type MockContractState,
   type MockRole,
   type MockState,
 } from "./fixtures";
@@ -74,6 +75,31 @@ const audit = (seq: number, action: string, target: string | null, tid: string |
   target_id: tid,
   data: {},
 });
+
+function mockStatement(c: MockContractState, party: Party) {
+  const paid = c.phases.filter((p) => p.status === "paid");
+  const releases = c.milestones.flatMap((x) => (x.release ? [{ ...x.release, seq: x.seq, at: x.decided_at ?? day(0) }] : []));
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const investor = party === "investor";
+  return {
+    contract_id: c.detail.id,
+    currency: "USD",
+    status: c.detail.status,
+    generated_at: new Date().toISOString(),
+    funded_minor: sum(paid.map((p) => p.amount_minor)),
+    held_balance_minor: c.held.balance_minor,
+    released_gross_minor: sum(releases.map((r) => r.gross_minor)),
+    fees: { investor_minor: investor ? sum(paid.map((p) => p.investor_fee_minor)) : null, founder_minor: sum(releases.map((r) => r.fee_minor)), investor_refunded_minor: investor ? 0 : null },
+    paid_out_minor: sum(releases.map((r) => r.net_minor)),
+    refunded_minor: 0,
+    distributions_minor: 0,
+    entries: page([
+      ...releases.map((r) => ({ entry_id: r.id, kind: "release", created_at: r.at, amount_minor: -r.gross_minor, ref_type: "release", ref_id: r.id, label: `Milestone ${r.seq} release` })).reverse(),
+      ...paid.map((p) => ({ entry_id: `pay-${p.seq}`, kind: "payment", created_at: p.paid_at ?? day(0), amount_minor: p.amount_minor, ref_type: "payment", ref_id: null, label: `Payment ${p.seq} received` })).reverse(),
+    ]),
+    final: false,
+  };
+}
 
 export function handleMockRequest(
   state: MockState,
@@ -1690,6 +1716,8 @@ export function handleMockRequest(
     if (m === "GET" && seg[2] === "phases") return ok(page(c.phases));
     if (m === "GET" && seg[2] === "fees") return ok(c.fees);
     if (m === "GET" && seg[2] === "refunds") return ok(page(c.refunds));
+    if (m === "GET" && seg[2] === "milestones") return ok(page(["DRAFT", "PENDING_SIGNATURES"].includes(c.detail.status) ? [] : c.milestones));
+    if (m === "GET" && seg[2] === "statement") return ok(mockStatement(c, party));
     if (m === "POST" && seg[2] === "phases" && seg[4] === "funding-instructions") {
       const seq = Number(seg[3]);
       const phase = c.phases.find((p) => p.seq === seq) ?? c.phases[0];
@@ -1711,6 +1739,38 @@ export function handleMockRequest(
       });
     }
   }
+
+  // Milestones and payouts
+  if (m === "GET" && path === "/admin/milestones/escalated") {
+    const all = Object.values(state.contracts).flatMap((c) => c.milestones.filter((x) => x.status === "escalated").map((x) => ({ ...x, contract_id: c.detail.id, startup_name: c.detail.startup.name, escalated_at: day(-1) })));
+    return ok(page(all));
+  }
+  const milestoneId = seg[0] === "admin" ? seg[2] : seg[1];
+  if (m === "POST" && (seg[0] === "milestones" || path.startsWith("/admin/milestones/"))) {
+    const c = Object.values(state.contracts).find((x) => x.milestones.some((y) => y.id === milestoneId));
+    const ms = c?.milestones.find((x) => x.id === milestoneId);
+    if (!c || !ms) return err(404, "not_found", "Milestone not found.");
+    const action = seg[0] === "admin" ? String(body.decision) : seg[2];
+    if (!(action === "submit" ? ["pending", "rejected"] : ["submitted", "escalated"]).includes(ms.status)) return err(409, "invalid_status_transition", "This milestone cannot change that way.");
+    const now = new Date().toISOString();
+    if (action === "submit") {
+      const ids = (body.document_ids as string[] | undefined) ?? [];
+      const documents = ids.map((id) => ({ id, filename: state.documents[id]?.filename ?? "evidence.pdf", size_bytes: state.documents[id]?.size ?? 1024, content_type: state.documents[id]?.mime ?? "application/pdf" }));
+      Object.assign(ms, { status: "submitted", submitted_at: now, review_deadline_at: day(7), evidence: { text: String(body.text ?? ""), documents } });
+    } else {
+      Object.assign(ms, { status: action === "approve" ? "released" : "rejected", decided_at: now, decision_reason: String(body.reason ?? "") });
+    }
+    if (action === "approve") {
+      ms.release = { id: `rel-${ms.id}`, gross_minor: ms.release_amount_minor, fee_minor: ms.founder_fee_minor, net_minor: ms.net_to_founder_minor, status: "paid_out", waiting_reason: "", payout_status: "paid" };
+      Object.assign(ms, { released_amount_minor: ms.release_amount_minor, founder_fee_minor: 0, net_to_founder_minor: 0 });
+      c.held.balance_minor -= ms.release_amount_minor;
+    }
+    return ok(ms);
+  }
+  if (m === "GET" && path === "/payouts/account") return ok({ status: "active", bank_last4: "6789", onboarded_at: day(-20), hold_until: null });
+  if (m === "POST" && path === "/payouts/onboarding") return ok({ onboarding_url: "/settings/payouts?result=return", status: "active" });
+  if (m === "GET" && path === "/payouts") return ok(page([]));
+  if (m === "GET" && seg[0] === "files" && seg[2] === "download") return ok({ url: `/api/v1/mock-files/${seg[1]}`, expires_at: day(1) });
 
   return err(404, "not_mocked", `Mock mode has no data for ${m} ${path}.`);
 }

@@ -10,12 +10,14 @@ The Implementer updates this table after every feature (🟡 while working, ✅ 
 | 4 | ADVS-F04 | Advisory sessions and streaming messages | 🟡 | — |
 | 5 | ADVS-F05 | Founder advisor real-world evaluation | 🟡 | — |
 | 6 | ADVS-F06 | Feasibility review endpoint | 🟡 | — |
-| 7 | ADVS-F07 | RAG evaluation harness | ⬜ | — |
+| 7 | ADVS-F07 | RAG evaluation harness | 🟡 | `make rag-eval`: 60/60 |
 | — | ADVS-F08 | Web advisory chat and feasibility tab | FE | — |
 | — | Tests | ADVS test README | ⬜ | — |
 | — | Module | `advs.module.prompt.md` pipeline checks | ⬜ | — |
 
-F01-F06 are built (2026-12-24). They stay 🟡 because the full Core suite has 4 failures that also occur on `main` (onboarding verification t45-t47, issuer t91), the module tests (ADVS-T01...) are not written yet, and retrieval quality cannot be judged until an embedding provider is chosen (Q-1).
+F01-F06 are built (2026-12-24). They stay 🟡 because the module tests (ADVS-T01...) are not written yet, and retrieval quality cannot be judged until an embedding provider is chosen (Q-1). The 4 Core failures noted on 2026-12-24 (onboarding verification t45-t47, issuer t91) are fixed.
+
+F07 is built (2026-12-29) and stays 🟡 for one reason: the CI step of its Section 3 item 7 is missing, because this repository has no `.github/workflows/`. `make rag-eval` is ready to be added to the AI job.
 
 Checks (temporary scripts, removed afterwards; real Chroma, Postgres, Redis and MinIO; fake model, embeddings and web search):
 - F01-F03: embedding, collection names, mismatch, readiness, indexing and replacement, every route, isolation and refusals.

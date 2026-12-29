@@ -263,4 +263,25 @@ One AI suite run hung for about ten minutes and was stopped. Six later runs of t
 - T97: checks that the lock is taken with a 120-second expiry and that a second message is refused while the first is open. It does not use two real threads or wait for Redis to expire the key.
 - T136: runs in the AI service, where the prompt can be inspected.
 
-**Not done:** the smoke run in Section 9, a real model, a real embedding provider and Tavily.
+**Not done:** a real model, a real embedding provider and Tavily.
+
+### Smoke run (2026-12-29)
+
+Section 9 was run twice in Docker. `make seed` does not create the published startup that Section 9 assumes, so one was made through the API with `PITCH_DEMO_FAKE_COMPLETE=true` (nine pitch steps, four documents, publish).
+
+- **Run A, as written** (`PROVIDER_LLM=fake`): Core uses its own `FakeAIClient` and never calls the AI service.
+- **Run B:** Core and the worker with `PROVIDER_LLM=real`, so they call the AI service and Chroma over HTTP; the AI service keeps its fake model, embeddings and web search.
+
+| Step | Run A | Run B |
+|---|---|---|
+| 1 Index | Five `indexed`, but nothing reached Chroma | Three of five got a 503 first, then `indexed` on the retry (see below) |
+| 2 Question | Three events, route `kb`, fixed text "FAKE answer" | Three events, route `none`, confidence 0.633. A question in the documents' own words gave `kb`, 0.944, with citations |
+| 3 Advice request | **Fails:** "FAKE answer", no refusal | Starts with the LI-11 refusal |
+| 4 History | As expected | As expected |
+| 5 Founder in investor chat | 403 (the owner's advisor chat: 201) | Same |
+| 6 Feasibility | As expected; the PDF downloads | Same |
+| 7 `make rag-eval` | 60/60 | Does not depend on the stack |
+
+**Open defect: indexing race.** When several sources of a startup are indexed at once and its collection does not exist yet, the requests race to create it. Chroma answers the losers with `UniqueConstraintError`, which `apps/ai/app/vectorstore.py` reports as 503. The Celery retry succeeds 30 seconds later, so no data is lost, but answers given in between miss those documents. Not fixed yet.
+
+**Section 9 needs two corrections:** the seed must create the startup it assumes, and Core must run with `PROVIDER_LLM=real`. The `kb` route in step 2 also needs a real embedding provider, because the fake one only matches shared words.

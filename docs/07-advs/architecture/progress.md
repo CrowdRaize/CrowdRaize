@@ -15,7 +15,7 @@ The Implementer updates this table after every feature (🟡 while working, ✅ 
 | — | Tests | ADVS test README | 🟡 | T01–T136 except T133 (no CI file); see its Section 11 |
 | — | Module | `advs.module.prompt.md` pipeline checks | ⬜ | — |
 
-F01-F06 are built (2026-12-24). The module tests are written (2026-12-29). They stay 🟡 until retrieval quality can be judged with a real embedding provider (Q-1) and the smoke run of `tests/README.md` Section 9 is done. The 4 Core failures noted on 2026-12-24 (onboarding verification t45-t47, issuer t91) are fixed.
+F01-F06 are built (2026-12-24). The module tests are written (2026-12-29). They stay 🟡 until retrieval quality can be judged with a real embedding provider (Q-1), and the indexing race found by the smoke run (`tests/README.md` Section 11) is fixed. The 4 Core failures noted on 2026-12-24 (onboarding verification t45-t47, issuer t91) are fixed.
 
 F07 is built (2026-12-29) and stays 🟡 for one reason: the CI step of its Section 3 item 7 is missing, because this repository has no `.github/workflows/`. `make rag-eval` is ready to be added to the AI job.
 

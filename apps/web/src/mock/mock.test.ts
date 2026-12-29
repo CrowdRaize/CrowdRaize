@@ -95,4 +95,20 @@ describe("mock API handler", () => {
     expect((await call(h, "GET", "/admin/verifications/k1/documents/id_front")).data.url).toContain("data:image/svg+xml");
     expect((await call(h, "POST", "/admin/verifications/k1/decision", { decision: "approve", reason: "Verified" })).data.status).toBe("approved");
   });
+
+  it("supports the mentor and the knowledge base", async () => {
+    const founder = createMockHandler("founder");
+    const first = await call(founder, "POST", "/mentor/s2/messages", { content: "What next?" });
+    expect(first.status).toBe(201);
+    const itemId = first.data.message.steps[0].item_id;
+    expect((await call(founder, "POST", "/mentor/s2/messages", { content: "What next?" })).data.message.steps[0]).toMatchObject({ item_id: itemId, linked_existing: true });
+    expect((await call(founder, "PATCH", `/mentor/s2/action-items/${itemId}`, { status: "done" })).data.status).toBe("done");
+    expect((await call(founder, "PATCH", `/mentor/s2/action-items/${itemId}`, { status: "dismissed" })).status).toBe(409);
+
+    const admin = createMockHandler("admin");
+    const added = await call(admin, "POST", "/admin/kb/documents", { document_id: "d", title: "New", source: "Me", topic: "gtm", reason: "Useful" });
+    expect(added.status).toBe(201);
+    expect((await call(admin, "GET", "/admin/kb/documents?topic=gtm")).data.results).toHaveLength(1);
+    expect((await call(admin, "DELETE", `/admin/kb/documents/${added.data.id}`, { reason: "Old text" })).status).toBe(204);
+  });
 });

@@ -1,6 +1,8 @@
 import type { ContractClause, ContractDraftVersion, DisputeOutcome } from "@/features/contracts/types";
 import type { Party } from "@/features/deals/types";
 import type { IntegrationResource, Provider } from "@/features/integrations/types";
+import type { KnowledgeDoc } from "@/features/admin/kb/types";
+import type { ItemStatus, MentorMessage } from "@/features/mentor/types";
 import type { DocKind, IdType, ProfileValues, StepKey as OnboardingStepKey } from "@/features/onboarding/types";
 import type { PatchOp, VersionDetail } from "@/features/poc/types";
 import type { ArtifactKind, StepKey as PitchStepKey } from "@/features/startups/types";
@@ -309,6 +311,53 @@ export function handleMockRequest(
     });
   }
 
+  // Mentor. Answers come as plain JSON here; the real API streams them.
+  if (seg[0] === "mentor" && seg[1]) {
+    if (!state.startups[seg[1]]) return err(404, "not_found", "Not found.");
+    const mentor = (state.mentor[seg[1]] ??= { messages: [], items: [] });
+    if (m === "GET" && seg[2] === "history") return ok(page(mentor.messages));
+    if (m === "GET" && seg[2] === "action-items") return ok(page([...mentor.items]));
+    if (m === "PATCH" && seg[2] === "action-items") {
+      const index = mentor.items.findIndex((i) => i.id === seg[3]);
+      const item = mentor.items[index];
+      if (!item) return err(404, "not_found", "Not found.");
+      const status = body.status as ItemStatus;
+      if (item.status !== "open" && status !== "open" && status !== item.status) return err(409, "illegal_transition", "Reopen the item first.");
+      const now = new Date().toISOString();
+      const updated = { ...item, status, status_changed_at: now, completed_at: status === "done" ? now : null, age_days: status === "open" ? 0 : null };
+      mentor.items[index] = updated;
+      return ok(updated);
+    }
+    if (m === "POST" && seg[2] === "messages") {
+      const n = mentor.messages.length + 1;
+      const now = new Date().toISOString();
+      const text = "Write down one number that shows whether you are moving";
+      const outcome = "1 metric with a weekly target";
+      const known = mentor.items.find((i) => i.status === "open" && i.text === text);
+      const itemId = known?.id ?? `mi-${n}`;
+      const base: MentorMessage = { id: `mu-${n}`, role: "user", content: String(body.content), steps: [], route: null, confidence: null, citations: [], ai_generated: false, ai_model: "", ai_prompt_version: "", advisory_scope: null, created_at: now };
+      const message: MentorMessage = { ...base, id: `ma-${n}`, role: "assistant", content: "Pick one goal for the month and say no to the rest. A single number you check every week keeps the team honest.", steps: [{ text, measurable_outcome: outcome, item_id: itemId, linked_existing: !!known }], route: "none", confidence: 0, ai_generated: true, ai_model: "mock", ai_prompt_version: "mentor_answer@v3", advisory_scope: "information_only" };
+      if (!known) mentor.items = [{ id: itemId, text, measurable_outcome: outcome, status: "open", source_message: message.id, completed_at: null, created_at: now, status_changed_at: null, age_days: 0 }, ...mentor.items];
+      mentor.messages = [message, base, ...mentor.messages];
+      return ok({ user_message: base, message }, 201);
+    }
+  }
+
+  // Knowledge base (admin)
+  if (seg[0] === "admin" && seg[1] === "kb") {
+    if (m === "GET") return ok(page(state.knowledge.filter((d) => (!searchParams.get("status") || d.status === searchParams.get("status")) && (!searchParams.get("topic") || d.topic === searchParams.get("topic")))));
+    if (m === "POST") {
+      const now = new Date().toISOString();
+      const row: KnowledgeDoc = { id: `kb-${Date.now()}`, title: String(body.title), source: String(body.source), topic: body.topic as KnowledgeDoc["topic"], status: "indexed", failure_code: null, chunk_count: 3, curated: false, created_by: { id: "mock-admin", full_name: NAMES.admin }, created_at: now, indexed_at: now };
+      state.knowledge = [row, ...state.knowledge];
+      return ok(row, 201);
+    }
+    if (m === "DELETE") {
+      state.knowledge = state.knowledge.filter((d) => d.id !== seg[3]);
+      return noContent();
+    }
+  }
+
   // Matching / Discovery
   if (m === "GET" && path === "/matching/feed") {
     const excludeEngaged = searchParams.get("exclude_engaged") === "true";
@@ -405,6 +454,8 @@ export function handleMockRequest(
     state.documents[seg[2]] = doc;
     return ok(doc);
   }
+  if (m === "POST" && path === "/files/presign") return handleMockRequest(state, "POST", "/onboarding/documents", searchParams, rawBody);
+  if (m === "POST" && seg[0] === "files" && seg[2] === "complete") return handleMockRequest(state, "POST", `/onboarding/documents/${seg[1]}/complete`, searchParams);
   if (m === "GET" && seg[0] === "files" && seg.length === 2) {
     const doc = state.documents[seg[1]] ?? {
       id: seg[1],

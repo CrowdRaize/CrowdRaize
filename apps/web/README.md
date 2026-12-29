@@ -141,6 +141,23 @@ The AI steps need the backend AI provider configured (`PROVIDER_AI`); without it
 | `/startups/<id>/view` | Open | Pitch page with a "Preview" banner; tabs: Overview, Pitch deck, Round terms, Documents |
 | `/pitch/<id>` | Open a published startup as an investor | Same page without the banner; an unpublished one gives "Not found" |
 
+### MENT (founder; `/admin/kb` for an admin with the `monitoring` permission)
+
+Answers need the AI service. The knowledge base also needs the worker, and `make seed-kb` loads its starter documents.
+
+| Route | What to do | Expect |
+|---|---|---|
+| `/mentor` | Open with several startups / one startup / none | A list to choose from / that startup's mentor / a link to create a startup |
+| `/mentor/<id>` | Ask a question (Enter sends, Shift+Enter adds a line) | The answer appears with the AI label, one to five steps with a checkbox each, and its sources |
+| | Tick a step, then untick it | The item moves between Open and Done in the side panel |
+| | Dismiss an item in the panel, then reopen it | It moves to Dismissed (its step cannot be ticked meanwhile) and back |
+| | Ask the same question again | Its steps say "Already on your list"; no duplicate items |
+| | Reload, or sign in on another device | The same conversation and items |
+| | Stop the AI service and ask | "The AI assistant is unavailable"; your question stays in the box |
+| | Someone else's startup id | "Not found"; an investor gets the 403 page |
+| `/admin/kb` | Add a PDF, .docx, .md or .txt file | Uploaded, scanned, then "Indexing" and "In use" (the list refreshes itself) |
+| | Remove a document | Asks for a reason, which is kept in the audit log |
+
 ### ONBD (new accounts)
 
 Sign up, verify the email, choose a role, and you land here. The screen shown always follows the backend's `next_step` from `/auth/me`. Identity images need file storage (S3 or MinIO, with CORS allowing the web origin: `make s3-cors`) and the virus scanner running; CV reading needs the AI provider and the worker.

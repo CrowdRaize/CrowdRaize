@@ -28,7 +28,7 @@ Legend: ✅ Complete · 🟡 Partial / In Progress · ⬜ Not Started · — N/A
 | 05 | **POC** | PoC Runtime & Studio | ✅ 12/12 | ⬜ 0/3 | 98/98 test IDs + 12 pipeline checks (P01–P12) + `make qa-poc` (12 fixtures) passing; `apps/poc-runtime` & `packages/poc-spec` built |
 | 06 | **MATCH** | Matchmaking & Discovery | ⬜ 0/6 | ⬜ 0/2 | Specs & prompts ready; `matching` engagement registry seam added for NEGO |
 | 07 | **ADVS** | Advisory Panel / Hybrid RAG | ⬜ 0/7 | ⬜ 0/1 | Specs & prompts ready; `advisory` DD access seam added for NEGO |
-| 08 | **MENT** | Startup Mentorship | ⬜ 0/4 | ⬜ 0/1 | Specs & prompts ready |
+| 08 | **MENT** | Startup Mentorship | ✅ 4/4 | ✅ 1/1 | 90/90 test IDs (162 Core + 38 AI tests), 28 web tests & browser smoke run passing with a fake model |
 | 09 | **NEGO** | Assisted Chat & Negotiation | ✅ 13/13 | ✅ 3/3 | Compact suite passing (83 Core + 78 AI tests incl. privacy/no-leak & deadlock); full README pending |
 | 10 | **CNTR** | Contract Core & State Machine | ✅ 8/8 | ✅ 1/1 | 33 contract tests + HTTP/WS smoke passing (1,061+ Core tests); full T01–T120 inventory pending |
 | 11 | **LEGAL** | Legal Context Agent & E-Signature | ⬜ 0/10 | ⬜ 0/1 | Specs, feature prompts & test README ready |

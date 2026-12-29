@@ -74,12 +74,12 @@ flowchart TB
     AUTHC[AUTH HasRole, HasAdminPermission]
   end
   subgraph MENT["crowdraise.mentor + AI service mentor graph"]
-    F01[F01 KnowledgeDoc, admin API, seeder ⬜ planned]
-    F02[F02 Thread, messages, mentor graph, SSE ⬜ planned]
-    F03[F03 Steps, MentorActionItem, items API ⬜ planned]
-    F04[F04 Items in prompt, dedupe, follow-up, memory ⬜ planned]
+    F01[F01 KnowledgeDoc, admin API, seeder ✅ built]
+    F02[F02 Thread, messages, mentor graph, SSE ✅ built]
+    F03[F03 Steps, MentorActionItem, items API ✅ built]
+    F04[F04 Items in prompt, dedupe, follow-up, memory ✅ built]
   end
-  WEB[F05 /mentor and /admin/kb - frontend engineer]
+  WEB[F05 /mentor and /admin/kb ✅ built]
   F01 --> ADVS
   F01 --> PLATC
   F01 --> AUTHC
@@ -94,7 +94,7 @@ flowchart TB
   WEB -.REST.-> F01
 ```
 
-## Data model (planned)
+## Data model
 
 ```mermaid
 erDiagram
@@ -147,7 +147,7 @@ erDiagram
   }
 ```
 
-## Main flow (planned)
+## Main flow
 
 ```mermaid
 sequenceDiagram
@@ -166,7 +166,7 @@ sequenceDiagram
   C->>D: event mentor.answered then update summary
 ```
 
-## Public interface summary (update as built)
+## Public interface summary
 
 | Feature | Exposes |
 |---|---|
@@ -174,3 +174,4 @@ sequenceDiagram
 | F02 | `MentorThread`, `MentorMessage`; `POST /api/v1/mentor/{startup_id}/messages`, `GET /api/v1/mentor/{startup_id}/history`; `mentor.services.ask`; AI `POST /v1/mentor/answer`; tasks `mentor_answer`, schema `ai/mentor_reply.v1`; event `mentor.answered` |
 | F03 | `MentorActionItem`; `GET /api/v1/mentor/{startup_id}/action-items`, `PATCH .../{id}`; `mentor.items.persist_steps`; schema `ai/mentor_answer.v1`; event `mentor.item_status_changed` |
 | F04 | `mentor.memory.*`, task `mentor.update_memory`, `mentor.items.similar/normalize`, task `mentor_memory`, schemas `ai/mentor_answer.v2`, `ai/mentor_answer_followup.v2`, `ai/mentor_memory.v1` |
+| F05 | Web routes `/mentor`, `/mentor/:startupId` (founder) and `/admin/kb` (admin with `monitoring`); `features/mentor`, `features/admin/kb`; `apiStream()` in `lib/api.ts` |

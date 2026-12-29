@@ -166,5 +166,19 @@
     "advisory_scope": null,
     "max_output_tokens": 200,
     "streaming": false
+  },
+  "mentor_answer": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 2048,
+    "streaming": false
+  },
+  "mentor_memory": {
+    "tier": "classify",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 1500,
+    "streaming": false
   }
 }

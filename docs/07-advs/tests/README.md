@@ -241,7 +241,7 @@ Expected: step 1 lists five `indexed` records; step 2 streams the three events w
 
 **Test functions per feature:** F01 18, F02 32, F03 46, F04 28, F05 17, F06 13, F07 10. Every ID is covered except **T133**, which needs a `.github/workflows/ci.yml` this repository does not have. T74 is `platform/tests/test_ai_gateway.py`, unedited.
 
-**Results:** AI service 340 passed. Core 1,594 passed, 5 failed; none of the five is an ADVS test and all five also fail on `main`: `test_pipeline_p06` (speed limit), `test_onbd_t51_document_viewing` (connection refused in the test container), `test_auth_t51` (speed limit), `test_poc_t51` (429 and 500 instead of 201 and 429, not investigated) and `test_pitch_t88` (no `ci.yml`).
+**Results:** AI service 344 passed (four tests were added with the indexing race fix). Core 1,594 passed, 5 failed; none of the five is an ADVS test and all five also fail on `main`: `test_pipeline_p06` (speed limit), `test_onbd_t51_document_viewing` (connection refused in the test container), `test_auth_t51` (speed limit), `test_poc_t51` (429 and 500 instead of 201 and 429, not investigated) and `test_pitch_t88` (no `ci.yml`).
 
 One AI suite run hung for about ten minutes and was stopped. Six later runs of the same code passed in under 50 seconds each, so the cause is unknown.
 
@@ -274,7 +274,7 @@ Section 9 was run twice in Docker. `make seed` does not create the published sta
 
 | Step | Run A | Run B |
 |---|---|---|
-| 1 Index | Five `indexed`, but nothing reached Chroma | Three of five got a 503 first, then `indexed` on the retry (see below) |
+| 1 Index | Five `indexed`, but nothing reached Chroma | Three of five got a 503 first, then `indexed` on the retry (fixed since, see below) |
 | 2 Question | Three events, route `kb`, fixed text "FAKE answer" | Three events, route `none`, confidence 0.633. A question in the documents' own words gave `kb`, 0.944, with citations |
 | 3 Advice request | **Fails:** "FAKE answer", no refusal | Starts with the LI-11 refusal |
 | 4 History | As expected | As expected |
@@ -282,6 +282,16 @@ Section 9 was run twice in Docker. `make seed` does not create the published sta
 | 6 Feasibility | As expected; the PDF downloads | Same |
 | 7 `make rag-eval` | 60/60 | Does not depend on the stack |
 
-**Open defect: indexing race.** When several sources of a startup are indexed at once and its collection does not exist yet, the requests race to create it. Chroma answers the losers with `UniqueConstraintError`, which `apps/ai/app/vectorstore.py` reports as 503. The Celery retry succeeds 30 seconds later, so no data is lost, but answers given in between miss those documents. Not fixed yet.
+**Indexing race (fixed after the smoke run).** The sources of a new startup are indexed in parallel, and Chroma 0.6.3 does not handle parallel first writes to a collection: `get_or_create` is not atomic, so some writers got a 503. Under load Chroma could also stop answering until it was restarted. `app/vectorstore.py` now sends one write at a time (reads stay parallel), and a create refused because another process won uses that process's collection.
+
+Checked with five parallel writers per new collection against a real Chroma server, restarted before each group of runs:
+
+| Code | Result |
+|---|---|
+| Before | About one write in five refused; Chroma stopped answering in several runs |
+| Only handling the refused create | No refused writes, but Chroma still stopped answering in several runs |
+| One write at a time | 3,600 writes to 720 new collections: no errors, nothing missing, Chroma kept answering |
+
+In the app, reindexing the demo startup from an empty collection gave five 200s with no retries. The cost is speed: a write takes about 0.1 s and writes now queue. The lock covers one AI service process; with several processes or replicas the freeze is possible again, so run one until Chroma is upgraded and tested again.
 
 **Section 9 needs two corrections:** the seed must create the startup it assumes, and Core must run with `PROVIDER_LLM=real`. The `kb` route in step 2 also needs a real embedding provider, because the fake one only matches shared words.

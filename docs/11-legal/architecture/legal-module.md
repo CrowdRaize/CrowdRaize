@@ -1,6 +1,6 @@
 # LEGAL module architecture (living document)
 
-The Implementer updates this file after every feature: change the feature's node from `⬜ planned` to `✅ built`, add components, edges and data that really exist, and correct anything that differs from the plan. LEGAL-F11 (web legal panel, draft and signing) is built by the frontend engineer (A-31) and is shown for context only.
+The Implementer updates this file after every feature: change the feature's node from `⬜ planned` to `✅ built`, add components, edges and data that really exist, and correct anything that differs from the plan. LEGAL-F11 (web legal panel, draft and signing) is built in `apps/web/src/features/legal`.
 
 ## Test pattern for this module
 
@@ -81,6 +81,9 @@ CNTR and NEGO prompts were written in parallel with LEGAL, so LEGAL relies on th
 | `template_diff` | 422 | F05, F08 (`details.differences[]`) |
 | `review_not_passed` | 422 | F05, F08 (full mode) |
 | `not_approved` | 409 | F08 |
+| `review_pending` | 409 | F08: the AI review of this version has not finished |
+| `already_reviewed` | 409 | F03 `POST /contracts/{id}/draft/review` |
+| `draft_version_conflict` | 409 | F05 a newer version exists |
 | `contract_on_hold` | 409 | F05, F08 |
 | `accreditation_required` | 403 | F08 (from ONBD) |
 | `not_awaiting_signature` | 409 | F08 signing-url |
@@ -99,16 +102,16 @@ flowchart TB
     PLAT[PLAT ai, jobs, storage, notify,<br/>providers, idempotency, audit]
   end
   subgraph LEGAL["crowdraise.legal"]
-    F01[F01 risk report + Q&A ⬜ planned]
-    F02[F02 ContractTemplate library ⬜ planned]
-    F03[F03 draft job + ContractVersion ⬜ planned]
-    F04[F04 numeric + template diff checks ⬜ planned]
-    F05[F05 PDF, approve, request changes ⬜ planned]
-    F06[F06 AI review hold + return_to_parties ⬜ planned]
-    F07[F07 per-party briefings ⬜ planned]
-    F08[F08 ESignProvider, send, signing-url ⬜ planned]
-    F09[F09 webhooks, completion, expiry ⬜ planned]
-    F10[F10 DealRecord ⬜ planned]
+    F01[F01 risk report + Q&A ✅ built]
+    F02[F02 ContractTemplate library ✅ built]
+    F03[F03 draft job + ContractVersion ✅ built]
+    F04[F04 numeric + template diff checks ✅ built]
+    F05[F05 PDF, approve, request changes ✅ built]
+    F06[F06 AI review hold + return_to_parties ✅ built]
+    F07[F07 per-party briefings ✅ built]
+    F08[F08 ESignProvider, send, signing-url ✅ built]
+    F09[F09 webhooks, completion, expiry ✅ built]
+    F10[F10 DealRecord ✅ built]
   end
   WEB[F11 web legal screens<br/>frontend engineer]
   NEGO --> F01
@@ -126,7 +129,7 @@ flowchart TB
   WEB -.REST.-> F08
 ```
 
-## Data model (planned)
+## Data model (as built)
 
 ```mermaid
 erDiagram
@@ -142,7 +145,9 @@ erDiagram
   CONTRACT_TEMPLATE ||--o{ CONTRACT_VERSION : "pinned by key+version"
 ```
 
-## Public interface summary (update as built)
+## Public interface summary
+
+The table is the plan. Where the code differs, section 9 of the feature file says so. The main differences: drafting is synchronous and only the review is a job (`legal.review_version`), approval stays under `/contracts/{id}/draft/`, and drafting works without an approved template.
 
 | Feature | Exposes |
 |---|---|

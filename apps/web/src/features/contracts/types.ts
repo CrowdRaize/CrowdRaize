@@ -68,7 +68,18 @@ export type ContractDraftVersion = {
   scan_status: string;
   approvals: ("founder" | "investor")[];
   approval_details: DraftApprovalDetail[];
+  /** False while the AI review of this version is still to finish. Sending for signature waits for it. */
+  checks_complete?: boolean;
+  /** `mismatches` block approval. `unmatched` are figures a clause states that are not in the deal. */
+  numeric_check?: { passed: boolean; checked_count: number; mismatches: { term_key: string; reason: string }[]; unmatched: { clause_id: string; value: string }[] } | null;
+  /** The legal disclaimer of the draft. */
+  disclaimer?: string;
+  /** Counts only: the server never sends the text of an issue to a party. */
+  review_report?: { passed: boolean; rounds: { round: number; issue_count: number; high_count: number }[] } | null;
 };
+
+export type DraftResponse = { status: "none" } | ({ status: "ready" } & ContractDraftVersion);
+export type Signature = { party: "founder" | "investor"; status: string; signed_at: string | null };
 
 export type ContractDetail = ContractSummary & {
   founder: { id: string; full_name: string };

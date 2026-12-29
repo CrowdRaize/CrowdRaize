@@ -1,3 +1,4 @@
+import type { Briefing, LegalAnswer, RiskReport } from "@/features/legal/types";
 import type { ContractClause, ContractDraftVersion, DisputeOutcome } from "@/features/contracts/types";
 import type { Party } from "@/features/deals/types";
 import type { IntegrationResource, Provider } from "@/features/integrations/types";
@@ -20,6 +21,33 @@ import {
 } from "./fixtures";
 
 export type MockResponse = { status: number; body: unknown };
+const MOCK_LEGAL_LABELS = {
+  ai_generated: true,
+  disclaimer: "This is an AI-generated informational draft, not legal advice. Consult a qualified lawyer before signing.",
+};
+const mockLegalReport = (qa: LegalAnswer[] = []): RiskReport => ({
+  id: "legal-1",
+  source: "current_terms",
+  jurisdiction_label: "US federal + Delaware",
+  summary: "One term needs attention before you agree.",
+  risks: [{ id: "lr-1", term_key: "liquidation_preference", clause_ref: null, severity: "high", explanation: "This decides who is paid first if the company is sold.", guidance: "Ask what each of you would receive if the company sold for less than it raised." }],
+  created_at: new Date().toISOString(),
+  ...MOCK_LEGAL_LABELS,
+  qa,
+});
+const mockLegalReports = new Map<string, RiskReport>();
+const MOCK_BRIEFING: Briefing = {
+  contract_version: 1,
+  protections: ["Money is held until a milestone is approved."],
+  obligations: ["Send the agreed updates on time."],
+  risks: ["A milestone can take longer than planned."],
+  deadlines: [],
+  scenarios: [{ if: "A milestone is late", then: "The next payment waits." }],
+  plain_text: `${MOCK_LEGAL_LABELS.disclaimer}\n\nMoney moves in steps. Each step needs a finished milestone.`,
+  created_at: day(-1),
+  disclaimer: MOCK_LEGAL_LABELS.disclaimer,
+};
+
 const ok = (body: unknown, status = 200): MockResponse => ({ status, body });
 const noContent = (): MockResponse => ({ status: 204, body: null });
 const err = (status: number, code: string, message: string): MockResponse => ({
@@ -1132,12 +1160,28 @@ export function handleMockRequest(
     return ok(state.deals[id].detail, 201);
   }
 
+  if (m === "GET" && seg[0] === "jobs") return ok({ id: seg[1], status: "succeeded", error: null });
+
   if (seg[0] === "deals" && seg.length >= 2) {
     const did = seg[1];
     const deal = state.deals[did];
     if (!deal) return err(404, "not_found", "Deal not found.");
 
     if (m === "GET" && seg.length === 2) return ok(deal.detail);
+    if (seg[2] === "legal") {
+      const own = `${did}:${state.role}`;
+      if (m === "GET") {
+        const report = mockLegalReports.get(own);
+        return report ? ok(report) : err(404, "no_risk_report", "You have not run a legal risk analysis for this deal yet.");
+      }
+      if (seg[4] === "questions") {
+        const row = { id: `lq-${Date.now()}`, question: String(body.question ?? ""), answer: "In demo mode every question gets this sample answer. Ask a lawyer about your own case.", created_at: new Date().toISOString() };
+        mockLegalReports.get(own)?.qa.unshift(row);
+        return ok({ ...row, ...MOCK_LEGAL_LABELS });
+      }
+      mockLegalReports.set(own, mockLegalReport(mockLegalReports.get(own)?.qa));
+      return ok({ job_id: `job-legal-${did}`, status: "queued" }, 202);
+    }
     if (m === "POST" && seg[2] === "abandon") {
       deal.detail.status = "abandoned";
       deal.detail.abandoned_by = party;
@@ -1616,6 +1660,11 @@ export function handleMockRequest(
     }
     if (m === "GET" && seg[2] === "versions") return ok(page(c.drafts));
     if (m === "GET" && seg[2] === "signatures") return ok(page(c.signatures));
+    if (m === "GET" && seg[2] === "briefing") return ok({ ...MOCK_BRIEFING, contract_version: c.drafts[0]?.version ?? 1 });
+    if (m === "GET" && seg[2] === "record") {
+      if (["DRAFT", "PENDING_SIGNATURES"].includes(c.detail.status)) return err(404, "not_found", "Not found.");
+      return ok({ contract_version: c.drafts[0]?.version ?? 1, signed_pdf_sha256: "0".repeat(64), signatures: c.signatures, created_at: day(-15) });
+    }
     if (m === "POST" && seg[2] === "send") {
       c.detail.status = "PENDING_SIGNATURES";
       c.detail.status_version += 1;

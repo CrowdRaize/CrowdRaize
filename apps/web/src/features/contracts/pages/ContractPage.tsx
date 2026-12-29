@@ -2,6 +2,8 @@ import { Link, useParams } from "react-router";
 import { Alert } from "@/components/ui/Alert";
 import { useMessages } from "@/features/deals/hooks";
 import { cn } from "@/lib/cn";
+import { LegalPanel } from "@/features/legal/components/LegalPanel";
+import { RecordPanel } from "@/features/legal/components/RecordPanel";
 import { formatDate, formatWhen } from "@/features/platform/format";
 import { LoadError, Loading } from "@/features/startups/components/LoadState";
 import { useAuthStore } from "@/stores/auth";
@@ -74,6 +76,8 @@ export function ContractPage() {
   if (q.isPending) return <Loading label="Opening the contract..." />;
   if (q.isError) return <LoadError error={q.error} onRetry={() => q.refetch()} what="This contract" />;
   const c = q.data;
+  const isParty = me?.id === c.founder.id || me?.id === c.investor.id;
+  const signed = !["DRAFT", "PENDING_SIGNATURES", "TERMINATED"].includes(c.status);
   const coolingEnds = c.countdowns.cooling_off_ends_at;
 
   return (
@@ -120,8 +124,16 @@ export function ContractPage() {
             Between {c.founder.full_name} (founder) and {c.investor.full_name} (investor)
             · Based on deal summary v{c.summary_version} · Contract draft v{c.version || 1}
           </p>
-          {(me?.id === c.founder.id || me?.id === c.investor.id) && (
-            <SigningPanel contract={c} party={role} />
+          {isParty && (
+            <>
+              <div className="flex flex-wrap gap-gutter-md font-label text-label-md text-primary">
+                <Link to={`/contracts/${c.id}/draft`} className="hover:underline">Open the draft on its own page →</Link>
+                <Link to={`/contracts/${c.id}/briefing`} className="hover:underline">My private briefing →</Link>
+              </div>
+              <SigningPanel contract={c} party={role} />
+              {signed && <RecordPanel contractId={c.id} />}
+              {c.deal_id && <LegalPanel dealId={c.deal_id} otherParty={(role === "founder" ? c.investor : c.founder).full_name} />}
+            </>
           )}
           <TermsSection c={c} />
           {c.deal_id && <DealTranscriptSection dealId={c.deal_id} />}

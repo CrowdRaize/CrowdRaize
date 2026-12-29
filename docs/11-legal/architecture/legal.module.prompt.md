@@ -99,10 +99,8 @@ Write these as `apps/core/crowdraise/legal/tests/test_legal_pipeline.py` (real P
 - [ ] Assumptions LEGAL-A1 … A16 reviewed; LEGAL-A3 (snapshot shape) and LEGAL-A9 (contract creation without a template) resolved or reported
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 7. Module Report (left blank; the Implementer fills this in)
-- Final architecture and ER diagrams as built
-- Commands run and real results (`make test`, `make lint`, pipeline file)
-- Defects found by the pipeline checks and how they were fixed
-- Deviations from the module spec and the assumptions in the architecture file
-- Notes for ADMN (hold, return, templates), FUND (signed state) and the frontend engineer (response fields, error codes)
-- Known limitations and follow-ups
+## 7. Module Report
+
+Pipeline checks: P01, P04, P06 and P09 are in `test_legal_pipeline.py`. P03, P05, P07, P08 and P10 are covered by the feature tests. P02 (the SAFE fixture) was not written. The figures, deviations and limits are in `tests/README.md` section 10 and in section 9 of each feature file.
+
+**For ADMN:** `legal.get_review_report` and `legal.return_to_parties` check no permission; require the `contracts` area. **For FUND:** nothing changed, a signed contract is `AWAITING_FUNDING`. **Web (LEGAL-F11):** `apps/web/src/features/legal`. The private panel is in the deal room and on the contract page; `/contracts/:id/draft`, `/contracts/:id/briefing` and `/contracts/:id/signing-complete` are new pages; the deal record is on the contract page. The return page only reads what the server recorded.

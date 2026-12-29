@@ -88,6 +88,13 @@ describe("mock API handler", () => {
     expect((await call(h, "GET", `/contracts/${CID}/history`)).status).toBe(200);
     expect((await call(h, "GET", `/contracts/${CID}/disputes`)).status).toBe(200);
     expect((await call(h, "GET", `/contracts/${CID}/draft`)).data.status).toBe("ready");
+    expect((await call(h, "GET", "/deals/d2/legal/risk")).status).toBe(404);
+    const job = (await call(h, "POST", "/deals/d2/legal/risk")).data.job_id;
+    expect((await call(h, "GET", `/jobs/${job}`)).data.status).toBe("succeeded");
+    expect((await call(h, "POST", "/deals/d2/legal/risk/questions", { question: "What is a SAFE?" })).data.question).toBe("What is a SAFE?");
+    expect((await call(h, "GET", "/deals/d2/legal/risk")).data.qa).toHaveLength(1);
+    expect((await call(h, "GET", `/contracts/${CID}/briefing`)).data.protections.length).toBeGreaterThan(0);
+    expect((await call(h, "GET", `/contracts/${CID}/record`)).data.signatures).toHaveLength(2);
     expect((await call(h, "POST", `/contracts/${CID}/signing-url`, { return_url: "/contracts" })).data.url).toBe("/contracts");
     expect((await call(h, "POST", `/contracts/${CID}/phases/2/funding-instructions`)).data.status).toBe("instructions_sent");
 

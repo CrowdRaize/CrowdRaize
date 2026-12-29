@@ -65,6 +65,7 @@ const room = (extra: Record<string, import("@/test/utils").Handler> = {}) =>
     "GET /deals/d1/agent/outputs": { body: { results: [], next_cursor: null } },
     "GET /deals/d1/termsheet": { body: { deal_id: "d1", generated_at: "x", currency: "USD", sections: [], completeness_pct: 10, open_required_keys: ["instrument"] } },
     "GET /deals/d1/summary": err(404, "not_found", "Not found."),
+    "GET /deals/d1/legal/risk": err(404, "no_risk_report", "None yet."),
     ...extra,
   });
 

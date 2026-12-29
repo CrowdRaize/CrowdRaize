@@ -23,6 +23,9 @@ import { VerificationDetailPage } from "@/features/admin/verifications/pages/Ver
 import { VerificationQueuePage } from "@/features/admin/verifications/pages/VerificationQueuePage";
 import { ComingSoonPage } from "@/features/platform/pages/ComingSoonPage";
 import { CrashPage, ForbiddenPage, NotFoundPage } from "@/features/platform/pages/ErrorPages";
+import { BriefingPage } from "@/features/legal/pages/BriefingPage";
+import { DraftPage } from "@/features/legal/pages/DraftPage";
+import { SigningCompletePage } from "@/features/legal/pages/SigningCompletePage";
 import { MentorHomePage } from "@/features/mentor/pages/MentorHomePage";
 import { MentorPage } from "@/features/mentor/pages/MentorPage";
 import { NotificationsPage } from "@/features/platform/pages/NotificationsPage";
@@ -141,6 +144,9 @@ export const routes = [
                     children: [
                       { path: "/deals", element: <DealsPage /> },
                       { path: "/deals/:id", element: <DealRoomPage /> },
+                      { path: "/contracts/:id/draft", element: <DraftPage /> },
+                      { path: "/contracts/:id/briefing", element: <BriefingPage /> },
+                      { path: "/contracts/:id/signing-complete", element: <SigningCompletePage /> },
                       { path: "/contracts/:id/funding", element: <FundingHubPage /> },
                       { path: "/funding", element: <FundingPage /> },
                       { path: "/startups/:id/progress", element: <StartupProgressPage /> },

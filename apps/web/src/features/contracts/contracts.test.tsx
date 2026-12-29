@@ -58,6 +58,8 @@ const workspace = (role: Role, over: Record<string, unknown> = {}, extra: Record
     "GET /contracts/c1": { body: detail(over) },
     "GET /contracts/c1/history": { body: { results: [transition], next_cursor: null } },
     "GET /contracts/c1/disputes": { body: { results: [], next_cursor: null } },
+    "GET /contracts/c1/record": err(404, "not_found", "Not found."),
+    "GET /deals/d1/legal/risk": err(404, "no_risk_report", "None yet."),
     ...extra,
   });
 
@@ -232,5 +234,32 @@ describe("contract workspace", () => {
     await userEvent.type(bodies[bodies.length - 1]!, "Quarterly financial statements shall be provided.");
     await userEvent.click(screen.getByRole("button", { name: /save draft v2/i }));
     await waitFor(() => expect(api.find("PUT", "/contracts/c1/draft/clauses")).toHaveLength(1));
+  });
+
+  it("waits for the AI review before sending, lets a party restart it, and never shows issue text", async () => {
+    const draft = {
+      status: "ready", version: 1, content: "Agreement text", clauses: [], draft_source: "structured_draft", ai_generated: true,
+      legal_review_status: "mutually_approved", is_legally_reviewed: false, is_mutually_approved: true, change_summary: "", created_by: null,
+      created_at: "2026-12-16T10:00:00Z", superseded_at: null, finalized_at: null, transcript_message_count: 0, pdf_sha256: "a".repeat(64),
+      scan_status: "clean", approvals: ["founder", "investor"], approval_details: [], checks_complete: false, review_report: null,
+    };
+    const show = (body: object) =>
+      workspace("founder", { status: "DRAFT" }, {
+        "GET /contracts/c1/draft": { body },
+        "GET /contracts/c1/versions": { body: { results: [] } },
+        "GET /contracts/c1/pdf": { body: { url: "https://files.test/v1.pdf" } },
+        "POST /contracts/c1/draft/review": { status: 202, body: { job_id: "j1", status: "queued" } },
+      });
+    const api = show(draft);
+    const page = renderApp("/contracts/c1");
+    expect(await screen.findByRole("button", { name: /send for e-signature/i })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: /start the review again/i }));
+    await waitFor(() => expect(api.find("POST", "/contracts/c1/draft/review")).toHaveLength(1));
+    page.unmount();
+
+    show({ ...draft, checks_complete: true, review_report: { passed: false, rounds: [{ round: 1, issue_count: 2, high_count: 1 }] } });
+    renderApp("/contracts/c1");
+    expect(await screen.findByText(/2 issue\(s\) found, 1 high-risk/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /send for e-signature/i })).toBeEnabled();
   });
 });

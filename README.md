@@ -13,7 +13,7 @@ CrowdRaise is decomposed into **19 modules (216 features total: 180 backend + 36
 - **8 of 19 modules** have **100% of their backend features implemented** (**89 backend features** complete across `PLAT`, `AUTH`, `ONBD`, `PITCH`, `POC`, `NEGO`, `CNTR`, and `DASH`).
 - **7 modules** have working **Web UI** in `apps/web` (`PLAT`, `AUTH`, `ONBD`, `PITCH`, `NEGO`, `CNTR`, and `DASH` + Admin overview).
 - **2 modules** (`MATCH`, `ADVS`) have backend registry seams in place to support `NEGO`.
-- **2 modules** (`LEGAL`, `FUND`) have full architecture specs, feature prompts, and test plans ready for implementation.
+- **1 module** (`FUND`) has full architecture specs, feature prompts, and test plans ready for implementation.
 
 ### Module Status Matrix
 
@@ -31,7 +31,7 @@ Legend: ✅ Complete · 🟡 Partial / In Progress · ⬜ Not Started · — N/A
 | 08 | **MENT** | Startup Mentorship | ✅ 4/4 | ✅ 1/1 | 90/90 test IDs (162 Core + 38 AI tests), 28 web tests & browser smoke run passing with a fake model |
 | 09 | **NEGO** | Assisted Chat & Negotiation | ✅ 13/13 | ✅ 3/3 | Compact suite passing (83 Core + 78 AI tests incl. privacy/no-leak & deadlock); full README pending |
 | 10 | **CNTR** | Contract Core & State Machine | ✅ 8/8 | ✅ 1/1 | 33 contract tests + HTTP/WS smoke passing (1,061+ Core tests); full T01–T120 inventory pending |
-| 11 | **LEGAL** | Legal Context Agent & E-Signature | ⬜ 0/10 | ⬜ 0/1 | Specs, feature prompts & test README ready |
+| 11 | **LEGAL** | Legal Context Agent & E-Signature | 🟡 10/10 (deviations noted) | ✅ 1/1 | Backend, web panel and a full browser signing run pass with a fake model and local signing page; real BoldSign not exercised here |
 | 12 | **FUND** | Ledger, Held Payments & Funding | ⬜ 0/9 | ⬜ 0/1 | Specs, feature prompts & test README ready |
 | 13 | **MILE** | Milestones, Releases & Payouts | ⬜ 0/10 | ⬜ 0/1 | Module spec ready |
 | 14 | **DIST** | P&L Reporting & Distributions | ⬜ 0/7 | ⬜ 0/1 | Module spec ready |

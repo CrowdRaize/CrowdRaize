@@ -73,7 +73,8 @@ def _template_keys(instrument: str | None) -> tuple[set[str], str]:
     try:  # LEGAL-F02 exposes `legal.template_terms(instrument)` once it exists
         legal = importlib.import_module("crowdraise.legal")
         found = legal.template_terms(instrument)
-        return set(found), "legal"
+        if found is not None:  # None: no approved template for this instrument
+            return set(found), "legal"
     except (ImportError, AttributeError):
         pass
     keys = set(terms.DEFAULT_TEMPLATE_TERMS["common"])

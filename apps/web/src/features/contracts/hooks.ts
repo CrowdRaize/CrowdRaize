@@ -1,7 +1,8 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
+import { api as request } from "@/lib/api";
 import * as api from "./api";
-import type { DisputeOutcome } from "./types";
+import type { ContractDetail, DisputeOutcome, DraftResponse } from "./types";
 
 export const k = {
   list: ["contracts", "list"] as const,
@@ -12,7 +13,10 @@ export const k = {
 
 export const useContracts = () =>
   useInfiniteQuery({ queryKey: k.list, queryFn: ({ pageParam }) => api.listContracts(pageParam), initialPageParam: null as string | null, getNextPageParam: (l) => l.next_cursor });
-export const useContract = (id: string) => useQuery({ queryKey: k.one(id), queryFn: () => api.getContract(id) });
+export const useContract = (id: string, pollMs?: (c: ContractDetail | undefined) => number | false) =>
+  useQuery({ queryKey: k.one(id), queryFn: () => api.getContract(id), refetchInterval: pollMs ? (q) => pollMs(q.state.data) : false });
+export const useDraft = (id: string, pollMs: number | false = false) =>
+  useQuery({ queryKey: [...k.one(id), "draft"], queryFn: () => request<DraftResponse>(`/contracts/${id}/draft`), refetchInterval: pollMs });
 export const useHistory = (id: string) =>
   useInfiniteQuery({ queryKey: k.history(id), queryFn: ({ pageParam }) => api.getHistory(id, pageParam), initialPageParam: null as string | null, getNextPageParam: (l) => l.next_cursor });
 export const useDisputes = (id: string) => useQuery({ queryKey: k.disputes(id), queryFn: () => api.getDisputes(id) });

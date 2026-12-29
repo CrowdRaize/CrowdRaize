@@ -16,6 +16,7 @@ from crowdraise.funding.api.urls import urlpatterns as funding_api
 from crowdraise.integrations.api.urls import internal_urlpatterns as integrations_internal
 from crowdraise.integrations.api.urls import urlpatterns as integrations_api
 from crowdraise.jobs.urls import urlpatterns as jobs_api
+from crowdraise.legal import fake_esign
 from crowdraise.legal.api import urlpatterns as legal_api
 from crowdraise.matching.api.urls import urlpatterns as matching_api
 from crowdraise.mentor.api.urls import urlpatterns as mentor_api
@@ -66,6 +67,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     *health_urlpatterns,
     path("api/v1/", include(api_v1)),
     path("internal/", include([*internal_urlpatterns, *deals_internal, *integrations_internal])),
+    *([path("dev/fake-esign/<str:token>", fake_esign.signing_page)] if fake_esign.enabled() else []),
     # Must stay last: unknown /api/ paths get the JSON 404 envelope.
     re_path(r"^api/", platform_views.api_not_found),
 ]

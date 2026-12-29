@@ -91,7 +91,7 @@ flowchart TB
     POC[POC credit slot]
   end
   subgraph MKT["crowdraise.marketplace"]
-    F01[F01 seller listings ⬜ planned]
+    F01[F01 seller listings ✅ built]
     F02[F02 admin review ⬜ planned]
     F03[F03 browse + detail ⬜ planned]
     F04[F04 purchases ⬜ planned]
@@ -174,6 +174,25 @@ erDiagram
     string status "pending|transferred|failed"
   }
 ```
+
+## MKT-F01 as built
+
+- `schema_subset.validate(schema)` raises `SchemaSubsetError`; its text starts with the path of the problem.
+- `services`: `create_listing`, `update_listing`, `delete_listing`, `submit_listing`, `unpublish_listing`, `get_owned`, `seller_listings`. For later features: `content_of(listing)` is the snapshot F02 stores in `AgentListingVersion.content` (it holds the system prompt, so F03 must not return it whole), and `has_unpublished_changes(listing)`.
+- **What is on sale** is `published_version`, unless the status is `suspended`. Unpublishing clears the pointer, so a listing submitted again after that is not on sale during its review. Number new versions from the `versions` rows, never from the pointer.
+- `AgentListing.version` is the lost-update guard of `VersionedModel` (`PATCH` must send it). The number buyers see is `published_version.version`.
+- A database trigger refuses any update of `AgentListingVersion`.
+- File rule: sample images of a version on sale can be read by any active user. Packages stay private to the seller until F05.
+- Setting: `MKT_MIN_PRICE_MINOR` (default 500).
+
+| Status | Edit | Submit | Unpublish | Delete |
+|---|---|---|---|---|
+| `draft` | yes | yes | no | yes |
+| `pending_review`, `suspended` | 409 `listing_locked` | no | no | no |
+| `published` | yes | only with changes | yes | no |
+| `rejected`, `unpublished` | yes | yes | no | no |
+
+A refused submit or unpublish is 409 `invalid_status_transition`; a refused delete is 409 `listing_not_draft`.
 
 ## Ledger entries
 

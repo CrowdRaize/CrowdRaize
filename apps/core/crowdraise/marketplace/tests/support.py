@@ -4,16 +4,16 @@ import copy
 import uuid
 from typing import Any
 
-from django.db import transaction
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from crowdraise.accounts.models import Role, User, UserStatus
+from crowdraise.auth.tests.factories import AdminFactory, force_mfa
 from crowdraise.files.models import Document
-from crowdraise.marketplace import services
-from crowdraise.marketplace.models import AgentListing, AgentListingVersion, ListingStatus
+from crowdraise.marketplace import review, services
+from crowdraise.marketplace.models import AgentListing
 
 URL = "/api/v1/marketplace/seller/listings"
+ADMIN_URL = "/api/v1/admin/marketplace/listings"
 PROMPT = "You write short, factual launch posts for startups."
 INPUTS = {"type": "object", "properties": {"topic": {"type": "string", "maxLength": 200}}, "required": ["topic"]}
 OUTPUTS = {"type": "object", "properties": {"post": {"type": "string"}}, "required": ["post"]}
@@ -81,21 +81,28 @@ def set_status(listing: AgentListing, status: str) -> None:
     AgentListing.objects.filter(pk=listing.pk).update(status=status)
 
 
-@transaction.atomic
-def publish(listing_id: Any) -> AgentListing:
-    """What the approval of MKT-F02 will do. Replace this with the real decision when F02 exists."""
-    listing = AgentListing.objects.get(pk=listing_id)
-    package = services.package_of(listing)
-    version = AgentListingVersion.objects.create(
-        listing=listing,
-        version=listing.versions.count() + 1,
-        content=services.content_of(listing),
-        package_document=package.document if package else None,
-        sha256=package.sha256 if package else "",
-        price_minor=listing.price_minor,
-        per_run_fee_minor=listing.per_run_fee_minor,
-        published_at=timezone.now(),
+def reviewer(*areas: str) -> User:
+    user: User = AdminFactory(permissions=list(areas or ("marketplace",)))
+    return user
+
+
+def reviewer_client(user: User | None = None) -> Any:
+    client = APIClient()
+    force_mfa(client, user or reviewer())
+    return client
+
+
+def decide(client: Any, listing_id: Any, decision: str, reason: str = "", key: str = "", **extra: Any) -> Any:
+    return client.post(
+        f"{ADMIN_URL}/{listing_id}/decision",
+        {"decision": decision, "reason": reason, **extra},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key or uuid.uuid4().hex,
     )
-    listing.status, listing.published_version = ListingStatus.PUBLISHED, version
-    listing.save(update_fields=["status", "published_version"])
-    return listing
+
+
+def publish(listing_id: Any) -> AgentListing:
+    """Submit and approve, through the real services."""
+    listing = AgentListing.objects.select_related("seller").get(pk=listing_id)
+    services.submit_listing(listing.seller, listing_id)
+    return review.decide(listing, review.APPROVE, actor=reviewer())

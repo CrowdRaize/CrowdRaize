@@ -1,7 +1,7 @@
 from typing import Any, cast
 
 from django.db.models import QuerySet
-from drf_spectacular.utils import OpenApiExample
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
@@ -9,12 +9,19 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from crowdraise.accounts.models import Role, User
-from crowdraise.auth.permissions import FORBIDDEN_ROLE_MESSAGE, HasRole, IsActiveUser
+from crowdraise.auth.permissions import (
+    ADMIN_BASE_PERMISSIONS,
+    FORBIDDEN_ROLE_MESSAGE,
+    HasAdminPermission,
+    HasRole,
+    IsActiveUser,
+)
 from crowdraise.auth.serializers import error_example
-from crowdraise.marketplace import services
+from crowdraise.marketplace import review, services
 from crowdraise.marketplace.api import serializers as s
-from crowdraise.marketplace.models import AgentListing
+from crowdraise.marketplace.models import AgentListing, ListingStatus
 from crowdraise.onboarding.api.docs import schema
+from crowdraise.platform.errors import DomainError
 from crowdraise.platform.idempotency import idempotent
 from crowdraise.platform.pagination import CursorPagination
 
@@ -175,3 +182,107 @@ class SellerListingUnpublishView(_SellerView):
     )
     def post(self, request: Request, listing_id: str) -> Response:
         return _detail(services.unpublish_listing(cast("User", request.user), listing_id))
+
+
+# --- MKT-F02: Admin review ----------------------------------------------------------------------------------------
+
+REVIEWER = (*ADMIN_BASE_PERMISSIONS, HasAdminPermission(review.AREA))
+NO_PERMISSION = error_example("forbidden_role", "You don't have the marketplace permission.", {}, "403")
+BAD_STATUS = error_example("validation_error", "Invalid input.", {"fields": {"status": ["Unknown status."]}}, "400")
+BAD_REASON = error_example(
+    "validation_error", "Invalid input.", {"fields": {"reason": ["Enter 10 to 2000 characters."]}}, "400"
+)
+KEY_REQUIRED = error_example("idempotency_key_required", "The Idempotency-Key header is required.", {}, "400")
+CANNOT_DECIDE = error_example(
+    "invalid_status_transition",
+    "This listing is published, so you can't approve it.",
+    {"from": "published", "to": "published"},
+    "409",
+)
+SELLER_NOT_ACTIVE = error_example("seller_not_active", "The seller's account is not active.", {}, "409")
+FILE_NOT_AVAILABLE = error_example(
+    "file_not_available", "A file of this listing is missing or not clean. Reject the listing.", {}, "409"
+)
+
+
+class QueuePagination(CursorPagination):
+    ordering = ("submitted_at", "id")
+
+
+class AdminListingsView(ListAPIView[AgentListing]):
+    permission_classes = REVIEWER
+    serializer_class = s.AdminListingCardSerializer
+    pagination_class = QueuePagination
+
+    def get_queryset(self) -> QuerySet[AgentListing]:
+        status = self.request.query_params.get("status") or ListingStatus.PENDING_REVIEW
+        if status not in review.REVIEWABLE:
+            raise DomainError("validation_error", "Invalid input.", 400, {"fields": {"status": ["Unknown status."]}})
+        return review.queue(status)
+
+    @schema(
+        operation_id="admin_marketplace_listings",
+        parameters=[
+            OpenApiParameter("status", str, enum=list(review.REVIEWABLE), description="Default `pending_review`.")
+        ],
+        responses={200: s.AdminListingCardSerializer(many=True)},
+        examples=[BAD_STATUS, NO_PERMISSION],
+        description="The review queue, oldest submission first. Drafts that were never submitted are not listed.",
+    )
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().get(request, *args, **kwargs)
+
+
+class AdminListingView(APIView):
+    permission_classes = REVIEWER
+
+    @schema(
+        operation_id="admin_marketplace_listing_detail",
+        responses={200: s.AdminListingSerializer},
+        examples=[NO_PERMISSION, NOT_FOUND],
+        description="The submitted listing, the version on sale (`published_version`) to compare it with, the seller "
+        "and the scan result of the package.",
+    )
+    def get(self, request: Request, listing_id: str) -> Response:
+        return Response(s.AdminListingSerializer(review.get(listing_id)).data)
+
+
+class AdminListingDecisionView(APIView):
+    permission_classes = REVIEWER
+
+    @schema(
+        operation_id="admin_marketplace_listing_decision",
+        request=s.DecisionSerializer,
+        responses={200: s.AdminListingCardSerializer},
+        examples=[
+            OpenApiExample(
+                "reject",
+                value={"decision": "reject", "reason": "The samples don't match the description.", "version": 3},
+                request_only=True,
+            ),
+            BAD_REASON,
+            KEY_REQUIRED,
+            NO_PERMISSION,
+            NOT_FOUND,
+            CANNOT_DECIDE,
+            VERSION_CONFLICT,
+            SELLER_NOT_ACTIVE,
+            FILE_NOT_AVAILABLE,
+        ],
+        description="Approve or reject a listing in `pending_review`, suspend a `published` one, or reinstate a "
+        "`suspended` one. Rejecting an edit leaves the earlier version on sale.",
+    )
+    @idempotent()
+    def post(self, request: Request, listing_id: str) -> Response:
+        listing = review.get(listing_id)
+        body = s.DecisionSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        listing = review.decide(
+            listing,
+            data["decision"],
+            actor=cast("User", request.user),
+            reason=data["reason"],
+            version=data.get("version"),
+        )
+        return Response(s.AdminListingCardSerializer(listing).data)

@@ -17,4 +17,15 @@ urlpatterns = [
         views.SellerListingUnpublishView.as_view(),
         name="marketplace-seller-listing-unpublish",
     ),
+    path("admin/marketplace/listings", views.AdminListingsView.as_view(), name="admin-marketplace-listings"),
+    path(
+        "admin/marketplace/listings/<str:listing_id>",
+        views.AdminListingView.as_view(),
+        name="admin-marketplace-listing",
+    ),
+    path(
+        "admin/marketplace/listings/<str:listing_id>/decision",
+        views.AdminListingDecisionView.as_view(),
+        name="admin-marketplace-listing-decision",
+    ),
 ]

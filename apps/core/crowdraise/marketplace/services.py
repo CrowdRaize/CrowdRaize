@@ -7,6 +7,7 @@ import structlog
 from django.conf import settings
 from django.db import transaction
 from django.db.models import QuerySet
+from django.utils import timezone
 
 from crowdraise.accounts.models import User, UserStatus
 from crowdraise.audit import services as audit
@@ -162,6 +163,14 @@ def _check_money(listing: AgentListing) -> None:
         raise _invalid(errors)
 
 
+def check_files(listing: AgentListing) -> None:
+    """The package and the sample images are still there and clean: a file can be removed or marked infected later."""
+    package = package_of(listing)
+    if package is not None:
+        _own_clean_file(listing.seller, package.document_id, "package_document", c.PACKAGE_KIND)
+    _clean_samples(listing.seller, listing.sample_results)
+
+
 def _check_complete(listing: AgentListing) -> None:
     missing = [name for name in ("description", "inputs_schema", "outputs_schema") if not getattr(listing, name)]
     if listing.delivery == Delivery.HOSTED and hosted_of(listing) is None:
@@ -171,10 +180,7 @@ def _check_complete(listing: AgentListing) -> None:
     if missing:
         raise _invalid({name: ["Add this before you submit the listing."] for name in missing})
     _check_money(listing)
-    package = package_of(listing)
-    if package is not None:  # a file can be removed or marked infected after it was attached
-        _own_clean_file(listing.seller, package.document_id, "package_document", c.PACKAGE_KIND)
-    _clean_samples(listing.seller, listing.sample_results)
+    check_files(listing)
 
 
 # --- Writing ------------------------------------------------------------------------------------------------------
@@ -266,8 +272,8 @@ def submit_listing(seller: User, listing_id: Any) -> AgentListing:
     if before == ListingStatus.PUBLISHED and not has_unpublished_changes(listing):
         raise _illegal(listing, to, "This listing has no changes to review.")
     _check_complete(listing)
-    listing.status, listing.review_reason = to, ""
-    listing.save_with_version(listing.version, update_fields=["status", "review_reason"])
+    listing.status, listing.review_reason, listing.submitted_at = to, "", timezone.now()
+    listing.save_with_version(listing.version, update_fields=["status", "review_reason", "submitted_at"])
     _record(listing, "marketplace.listing_submitted", seller, before)
     return listing
 

@@ -92,7 +92,7 @@ flowchart TB
   end
   subgraph MKT["crowdraise.marketplace"]
     F01[F01 seller listings ✅ built]
-    F02[F02 admin review ⬜ planned]
+    F02[F02 admin review 🟡 built]
     F03[F03 browse + detail ⬜ planned]
     F04[F04 purchases ⬜ planned]
     F05[F05 download ⬜ planned]
@@ -193,6 +193,22 @@ erDiagram
 | `rejected`, `unpublished` | yes | yes | no | no |
 
 A refused submit or unpublish is 409 `invalid_status_transition`; a refused delete is 409 `listing_not_draft`.
+
+## MKT-F02 as built
+
+- `review.py` holds `decide(listing, decision, *, actor, reason="", version=None)` and `counts()`. They are not in `services.py`, because they build on it.
+- Approving creates the next `AgentListingVersion` (highest number of this listing plus one) and points `published_version` at it. The other decisions never touch a version.
+- `AgentListing.submitted_at` is the last submission. The queue is ordered by it, oldest first.
+- Every decision writes the listing, one audit row (`marketplace.listing_<decision>`), the event `marketplace.listing_decision {listing_id, decision, version}` and the seller's notification in one transaction. `version` is the number on sale, or null.
+- Reviewers see the whole listing, system prompt included, and the version on sale beside it. Drafts that were never submitted are 404 for them.
+- File rule: Admins with the `marketplace` area can open the sample images of submitted listings.
+
+| Decision | From | To | Reason |
+|---|---|---|---|
+| `approve` | `pending_review` | `published` | optional |
+| `reject` | `pending_review` | `rejected` | 10 to 2,000 characters |
+| `suspend` | `published` | `suspended` | 10 to 2,000 characters |
+| `reinstate` | `suspended` | `published`, same version | optional |
 
 ## Ledger entries
 

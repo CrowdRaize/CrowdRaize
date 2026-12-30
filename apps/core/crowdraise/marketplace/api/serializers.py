@@ -4,8 +4,9 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from crowdraise.accounts.models import User
 from crowdraise.marketplace import constants as c
-from crowdraise.marketplace import schema_subset, services
+from crowdraise.marketplace import review, schema_subset, services
 from crowdraise.marketplace.models import (
     AgentListing,
     AgentListingVersion,
@@ -106,8 +107,8 @@ class ListingPatchSerializer(ListingInputSerializer):
 class PublishedVersionSerializer(serializers.ModelSerializer[AgentListingVersion]):
     class Meta:
         model = AgentListingVersion
-        fields = ("version", "price_minor", "per_run_fee_minor", "currency", "published_at")
-        read_only_fields = fields
+        fields: tuple[str, ...] = ("version", "price_minor", "per_run_fee_minor", "currency", "published_at")
+        read_only_fields: tuple[str, ...] = fields
 
 
 class SellerListingCardSerializer(serializers.ModelSerializer[AgentListing]):
@@ -183,3 +184,59 @@ class SellerListingSerializer(SellerListingCardSerializer):
 
     def get_has_unpublished_changes(self, listing: AgentListing) -> bool:
         return services.has_unpublished_changes(listing)
+
+
+# --- MKT-F02: Admin review ----------------------------------------------------------------------------------------
+
+
+class SellerSummarySerializer(serializers.ModelSerializer[User]):
+    class Meta:
+        model = User
+        fields = ("id", "full_name", "status")
+        read_only_fields = fields
+
+
+class AdminListingCardSerializer(SellerListingCardSerializer):
+    seller = SellerSummarySerializer(read_only=True)
+
+    class Meta(SellerListingCardSerializer.Meta):
+        fields = (*SellerListingCardSerializer.Meta.fields, "seller", "submitted_at")
+        read_only_fields = fields
+
+
+class PublishedVersionContentSerializer(PublishedVersionSerializer):
+    content = serializers.DictField(
+        read_only=True, help_text="The snapshot buyers have, with the same field names as the listing."
+    )
+    package_document = serializers.UUIDField(source="package_document_id", read_only=True, allow_null=True)
+
+    class Meta(PublishedVersionSerializer.Meta):
+        fields = (*PublishedVersionSerializer.Meta.fields, "content", "package_document", "sha256")
+        read_only_fields = fields
+
+
+class AdminListingSerializer(SellerListingSerializer):
+    """Everything a reviewer compares: the submitted listing beside the version on sale."""
+
+    seller = SellerSummarySerializer(read_only=True)
+    published_version = PublishedVersionContentSerializer(read_only=True, allow_null=True)
+
+    class Meta(SellerListingSerializer.Meta):
+        fields = (*SellerListingSerializer.Meta.fields, "seller", "submitted_at")
+        read_only_fields = fields
+
+
+class DecisionSerializer(StrictSerializer):
+    decision = serializers.ChoiceField(choices=review.DECISIONS)
+    reason = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        default="",
+        max_length=c.REASON_MAX,
+        help_text="10 to 2,000 characters, required to reject or suspend. The seller sees it.",
+    )
+    version = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        help_text="The listing's `version` you reviewed. Send it, so a listing changed since then is not approved.",
+    )

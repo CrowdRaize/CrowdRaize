@@ -47,6 +47,7 @@ class AgentListing(VersionedModel):
     currency = models.CharField(max_length=3, default=c.CURRENCY)
     status = models.CharField(max_length=16, choices=ListingStatus.choices, default=ListingStatus.DRAFT, db_index=True)
     review_reason = models.TextField(blank=True, default="")
+    submitted_at = models.DateTimeField(null=True, blank=True)  # the last submission; orders the review queue
     published_version = models.ForeignKey(
         "marketplace.AgentListingVersion", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )

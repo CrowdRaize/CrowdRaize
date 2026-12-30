@@ -103,7 +103,7 @@ def _anonymise(user: User) -> None:
 def _attempt(user_id: uuid.UUID, claims: Any, password: str | None, confirm: str | None) -> DomainError | None:
     """Return the failure instead of raising, so a wrong password still commits the lockout counter."""
     with transaction.atomic():
-        user = User.objects.select_for_update().get(pk=user_id)
+        user = User.objects.select_for_update(no_key=True).get(pk=user_id)
         if user.role == Role.ADMIN:
             return DomainError("forbidden_role", "Your account type can't do this.", 403)
         now = timezone.now()

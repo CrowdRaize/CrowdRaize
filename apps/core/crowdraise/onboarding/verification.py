@@ -22,7 +22,7 @@ ID_TYPES = tuple(VerificationCase.IdType.values)
 def continue_to_workspace(user: User) -> None:
     """Give founders who submitted under the previous flow the same access as new submissions."""
     case = VerificationCase.objects.select_for_update().filter(user=user).order_by("-attempt").first()
-    current = User.objects.select_for_update().get(pk=user.pk)
+    current = User.objects.select_for_update(no_key=True).get(pk=user.pk)
     ready = (
         VerificationCase.Status.SUBMITTED,
         VerificationCase.Status.AUTO_PASSED,

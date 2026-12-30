@@ -55,7 +55,7 @@ def choose_role(user: User, role: str) -> wizard.WizardState:
     if user.role == Role.ADMIN:
         raise DomainError("forbidden_role", "Your account type can't do this.", 403)
     with transaction.atomic():
-        locked = User.objects.select_for_update().get(pk=user.pk)
+        locked = User.objects.select_for_update(no_key=True).get(pk=user.pk)
         if locked.role != Role.UNASSIGNED:
             raise DomainError("role_already_chosen", "You have already chosen how you will use CrowdRaise.", 409)
         if locked.status != UserStatus.PENDING_ONBOARDING:

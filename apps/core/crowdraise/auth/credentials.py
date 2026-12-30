@@ -115,7 +115,7 @@ class ChangeResult:
 def _attempt_change(user_id: uuid.UUID, family_id: uuid.UUID, current: str, new: str) -> ChangeResult | DomainError:
     """Return the outcome instead of raising, so a wrong current password still commits the lockout counter."""
     with transaction.atomic():
-        user = User.objects.select_for_update().get(pk=user_id)
+        user = User.objects.select_for_update(no_key=True).get(pk=user_id)
         now = timezone.now()
         if user.locked_until is not None and user.locked_until > now:
             return login.account_locked(max(1, int((user.locked_until - now).total_seconds())))

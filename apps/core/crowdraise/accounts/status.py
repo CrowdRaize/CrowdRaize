@@ -101,7 +101,7 @@ def set_status(
     if clean_reason and len(clean_reason) > REASON_MAX:
         raise _reason_error(f"Use at most {REASON_MAX} characters.")
     with transaction.atomic():
-        locked = User.objects.select_for_update().get(pk=user.pk)
+        locked = User.objects.select_for_update(no_key=True).get(pk=user.pk)
         old = str(locked.status)
         if old == new:
             _copy_back(user, locked)

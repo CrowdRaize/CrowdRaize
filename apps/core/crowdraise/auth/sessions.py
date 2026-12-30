@@ -123,7 +123,7 @@ def revoke_all(user: User, reason: str) -> None:
     """Sign the user out everywhere: older access tokens fail on `tv`, every live refresh token is revoked."""
     now = timezone.now()
     with transaction.atomic():
-        locked = User.objects.select_for_update().get(pk=user.pk)
+        locked = User.objects.select_for_update(no_key=True).get(pk=user.pk)
         locked.token_version += 1
         locked.save(update_fields=["token_version", "updated_at"])
         count = _revoke_rows(RefreshToken.objects.filter(user=locked), reason, now)

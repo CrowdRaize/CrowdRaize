@@ -80,7 +80,7 @@ def locked(profile: AdminProfile, now: Any) -> DomainError | None:
 
 def lock_profile(user_id: Any) -> AdminProfile:
     """The admin's profile with a row lock (`select_for_update`); call inside a transaction."""
-    return AdminProfile.objects.select_for_update().select_related("user").get(user_id=user_id)
+    return AdminProfile.objects.select_for_update(no_key=True).select_related("user").get(user_id=user_id)
 
 
 # --- TOTP ------------------------------------------------------------------------------------------------------------

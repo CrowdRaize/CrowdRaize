@@ -101,7 +101,8 @@ def _attempt(email: str, password: str, *, client: str, request: Any) -> LoginRe
     """Run the checks in order inside one transaction and return the outcome instead of raising, so the counter, the
     lock and the audit entries are committed even when the answer is an error."""
     with transaction.atomic():
-        user = User.objects.select_for_update().filter(email=normalize_email_address(email)).first()
+        # no_key: a plain FOR UPDATE blocks foreign-key checks on this user and deadlocks with the audit lock.
+        user = User.objects.select_for_update(no_key=True).filter(email=normalize_email_address(email)).first()
         if user is None:
             _burn_verification(password)
             _audit_failed(None, "unknown_email")

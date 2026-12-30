@@ -63,7 +63,7 @@ def _document_ids(case: VerificationCase) -> list[str]:
 
 def _purge_user(user_id: Any, now: datetime, dry_run: bool, report: PurgeReport) -> None:
     with transaction.atomic():
-        user = User.objects.select_for_update().get(
+        user = User.objects.select_for_update(no_key=True).get(
             pk=user_id
         )  # re-checked here: a reactivated account is never purged
         due_at = purge_time(user)

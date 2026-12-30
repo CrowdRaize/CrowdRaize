@@ -136,9 +136,9 @@ def _resolve(identity: OAuthIdentity, request: Any, client: str) -> login.LoginR
         SocialAccount.objects.select_for_update().filter(provider=identity.provider, subject=identity.subject).first()
     )
     if account is not None:
-        user = User.objects.select_for_update().get(pk=account.user_id)
+        user = User.objects.select_for_update(no_key=True).get(pk=account.user_id)
         return _sign_in(user, account, request, client)
-    by_email = User.objects.select_for_update().filter(email=identity.email).first()
+    by_email = User.objects.select_for_update(no_key=True).filter(email=identity.email).first()
     if by_email is None:
         return None
     _check_status(by_email)  # an admin is refused before anything is linked

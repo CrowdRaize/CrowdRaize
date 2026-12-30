@@ -161,7 +161,9 @@ def issue_instructions(phase_id: UUID, *, actor_user: User | None = None, automa
     """
     gate.assert_enabled()
     with transaction.atomic():
-        phase = FundingPhase.objects.select_for_update().select_related("contract__investor").get(pk=phase_id)
+        phase = (
+            FundingPhase.objects.select_for_update(no_key=True).select_related("contract__investor").get(pk=phase_id)
+        )
         contract = phase.contract
         repay = _repays_return(contract, phase)  # module check P04: pay a returned phase again
         if contract.status not in c.FUNDING_STATES and not repay:

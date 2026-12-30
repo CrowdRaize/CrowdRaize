@@ -20,7 +20,7 @@ from crowdraise.startups.models import PUBLIC_STATUSES, Artifact, ModerationStat
 
 def publish(startup: Startup, user: User, *, reviewed_flagged: bool = False) -> Startup:
     with transaction.atomic():
-        locked = Startup.objects.select_for_update().select_related("owner").get(pk=startup.pk)
+        locked = Startup.objects.select_for_update(no_key=True).select_related("owner").get(pk=startup.pk)
         if locked.status in PUBLIC_STATUSES:
             raise DomainError(
                 "illegal_transition",

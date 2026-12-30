@@ -285,7 +285,9 @@ def submit_offer(
     clean_note = str(note or "").strip()[:1000]
 
     with transaction.atomic():
-        row = Deal.objects.select_for_update().select_related("startup", "founder", "investor").get(pk=deal.pk)
+        row = (
+            Deal.objects.select_for_update(no_key=True).select_related("startup", "founder", "investor").get(pk=deal.pk)
+        )
         if row.status not in (DealStatus.OPEN, DealStatus.SUMMARY_PENDING):
             raise DomainError("deal_locked", "Offers can no longer be submitted on this deal.", 409, {"status": row.status})
 
@@ -440,7 +442,9 @@ def respond_offer(
         raise DomainError("validation_error", "Action must be accept, reject, or counter.", 422)
 
     with transaction.atomic():
-        row = Deal.objects.select_for_update().select_related("startup", "founder", "investor").get(pk=deal.pk)
+        row = (
+            Deal.objects.select_for_update(no_key=True).select_related("startup", "founder", "investor").get(pk=deal.pk)
+        )
         if row.status not in (DealStatus.OPEN, DealStatus.SUMMARY_PENDING):
             raise DomainError("deal_locked", "Offers can no longer be changed on this deal.", 409, {"status": row.status})
         offer = DealOffer.objects.select_for_update().filter(pk=offer_id, deal=row).first()
@@ -548,7 +552,9 @@ def finalize_deal(user: User, deal: Deal) -> dict[str, Any]:
         raise DomainError("not_found", "Not found.", 404)
 
     with transaction.atomic():
-        row = Deal.objects.select_for_update().select_related("startup", "founder", "investor").get(pk=deal.pk)
+        row = (
+            Deal.objects.select_for_update(no_key=True).select_related("startup", "founder", "investor").get(pk=deal.pk)
+        )
         if row.status in (DealStatus.CONTRACTING, DealStatus.CONTRACTED) and row.contract_id is not None:
             latest_sum = summary.latest(row)
             return {

@@ -81,7 +81,7 @@ def decide(
     except ValueError:
         raise DomainError("not_found", "Not found.", 404) from None
     with transaction.atomic():
-        case = VerificationCase.objects.select_for_update().select_related("user").filter(pk=case_id).first()
+        case = VerificationCase.objects.select_for_update(no_key=True).select_related("user").filter(pk=case_id).first()
         if case is None:
             raise DomainError("not_found", "Not found.", 404)
         if case.status not in QUEUE_STATUSES:

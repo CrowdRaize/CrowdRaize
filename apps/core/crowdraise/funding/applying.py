@@ -65,7 +65,7 @@ def transition_event(contract: Contract, phase: FundingPhase) -> str:
 def apply_succeeded(phase: FundingPhase, payment_event: PaymentEvent, charge_id: str) -> HandlerResult:
     """Post `payment_in`, mark the phase paid, move the contract on and tell both parties. A payment for an ended
     contract or a cancelled/refunded phase is recorded as late (module rule 8) and never changes state."""
-    contract = Contract.objects.select_for_update().get(pk=phase.contract_id)
+    contract = Contract.objects.select_for_update(no_key=True).get(pk=phase.contract_id)
     held = HeldPayment.objects.select_for_update().get(contract=contract)
     provider_event_id = payment_event.provider_event_id
     entry = post_payment_in(phase, held, provider_event_id)

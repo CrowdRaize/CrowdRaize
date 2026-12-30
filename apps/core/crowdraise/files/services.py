@@ -150,7 +150,7 @@ def complete_upload(document_id: Any, user: User) -> Document:
         raise _type_not_allowed(pol.mimes)
     digest = s3.sha256_of(document.s3_key)
     with transaction.atomic():
-        locked = Document.objects.select_for_update().get(pk=document.pk)
+        locked = Document.objects.select_for_update(no_key=True).get(pk=document.pk)
         if locked.upload_status == Document.UploadStatus.UPLOADED:
             return locked
         locked.mime = sniffed

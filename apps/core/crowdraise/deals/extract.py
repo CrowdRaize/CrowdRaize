@@ -225,7 +225,7 @@ def _run(deal_id: str) -> None:
     mentions = _mentions(output.get("mentions"), {m.seq for m in new})
     pointer = new[-1].seq
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked.status != DealStatus.OPEN:
             return  # the deal moved on while the model was working: nothing is applied, the pointer stays
         changed: list[str] = []

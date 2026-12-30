@@ -86,7 +86,7 @@ def _latest_context(startup: Startup) -> Any:
 def request_artifact(startup: Startup, kind: str, user: User) -> Artifact:
     _spec_or_404(kind)
     with transaction.atomic():
-        Startup.objects.select_for_update().get(pk=startup.pk)
+        Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         context = _latest_context(startup)
         active = Artifact.objects.filter(startup=startup, kind=kind, status__in=ACTIVE).first()
         if active is not None:
@@ -106,7 +106,7 @@ def generate_all(startup: Startup, user: User) -> list[dict[str, Any]]:
     kinds = [k for k in KIND_ORDER if get_spec(k) is not None]
     _spec_or_404("feasibility")
     with transaction.atomic():
-        Startup.objects.select_for_update().get(pk=startup.pk)
+        Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         context = _latest_context(startup)
         if Artifact.objects.filter(startup=startup, status__in=ACTIVE).exists():
             active = Artifact.objects.filter(startup=startup, status__in=ACTIVE).first()
@@ -189,7 +189,7 @@ def _fail(artifact: Artifact, code: str) -> None:
 
 
 def _maybe_ready(startup: Startup, actor: User) -> None:
-    fresh = Startup.objects.select_for_update().get(pk=startup.pk)
+    fresh = Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
     latest = ctx_mod.get_context(fresh.pk)
     if fresh.status != StartupStatus.PITCHING or latest is None:
         return

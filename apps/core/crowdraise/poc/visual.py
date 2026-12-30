@@ -121,7 +121,7 @@ def apply(
         )
 
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         if locked_poc.status in NON_EDITABLE_STATUSES:
             raise DomainError(
                 "poc_not_editable",

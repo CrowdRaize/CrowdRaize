@@ -73,7 +73,7 @@ def replace_for_party(deal: Deal, party: str, actor: Any, items: list[dict[str, 
     """Replace the party's whole set: omitted keys are deleted, an empty list clears everything."""
     cleaned = _clean(items)
     with transaction.atomic():
-        row = Deal.objects.select_for_update().get(pk=deal.pk)
+        row = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked(row):
             raise DomainError(
                 "deal_locked", "Positions can no longer be changed on this deal.", 409, {"status": row.status}

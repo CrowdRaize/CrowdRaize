@@ -66,7 +66,7 @@ def _validated_terms(terms: dict[str, Any]) -> tuple[int, date | None]:
 def create_from_deal(deal: Deal, *, actor: Any, reason: str | None = None) -> Contract:
     """Create the DRAFT contract for an agreed deal, in one transaction (CNTR-F01 rule 5)."""
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().select_related("startup").get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).select_related("startup").get(pk=deal.pk)
         existing = Contract.objects.exclude(status__in=c.TERMINAL).filter(deal=locked).first()
         if existing is not None:
             raise DomainError(
@@ -154,7 +154,7 @@ def transition(
     if event not in transitions.EVENTS:
         raise DomainError("unknown_event", f"Unknown contract event {event}.", 422)
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().filter(pk=contract_id).first()
+        contract = Contract.objects.select_for_update(no_key=True).filter(pk=contract_id).first()
         if contract is None:
             raise DomainError("not_found", "Not found.", 404)
         if expected_status_version is not None and expected_status_version != contract.status_version:

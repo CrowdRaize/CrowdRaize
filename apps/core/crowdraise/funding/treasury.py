@@ -80,7 +80,7 @@ def _key(prefix: str, phase: FundingPhase, direction: str) -> str:
 def ensure_in_move(phase_id: UUID) -> TreasuryMove | None:
     """The `in` move of the phase's current payment (created when missing). None when the phase is not paid."""
     with transaction.atomic():
-        phase = FundingPhase.objects.select_for_update().filter(pk=phase_id).first()
+        phase = FundingPhase.objects.select_for_update(no_key=True).filter(pk=phase_id).first()
         if phase is None or phase.status != c.PAID:
             return None
         entry = payment_in_entry(phase)
@@ -195,7 +195,7 @@ def execute(move_id: UUID, *, automatic: bool = True) -> bool:
         return False
     ok, provider_ref, code, definite = _call(move)
     with transaction.atomic():
-        locked = TreasuryMove.objects.select_for_update().select_related("phase").get(pk=move.pk)
+        locked = TreasuryMove.objects.select_for_update(no_key=True).select_related("phase").get(pk=move.pk)
         locked.attempts += 1
         fields = ["attempts", "status", "provider_ref", "last_error", "updated_at"]
         if ok:

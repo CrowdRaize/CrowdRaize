@@ -62,7 +62,7 @@ def cancel_abandoned_draft(event: OutboxEvent) -> None:
 
     with transaction.atomic():
         contract = (
-            Contract.objects.select_for_update()
+            Contract.objects.select_for_update(no_key=True)
             .filter(deal_id=event.payload["deal_id"])
             .exclude(status__in=c.TERMINAL)
             .first()

@@ -46,7 +46,7 @@ def mark_read(deal: Deal, party: str, seq: int) -> int:
     """Move the party's read pointer forward (never back); publishes `read` when it moved. Returns the pointer."""
     column = f"{party}_last_read_seq"
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if not 0 <= seq <= locked.last_message_seq:
             raise ValidationError({"seq": [f"Must be between 0 and {locked.last_message_seq}."]})
         current = getattr(locked, column)

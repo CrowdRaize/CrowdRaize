@@ -26,7 +26,7 @@ def transition(deal: Deal, to: str, *, actor_party: str | None = None, reason: s
     Moving to `abandoned` also records who and why. Raises `409 illegal_transition` with `details {from, to}`.
     """
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if to not in ALLOWED[locked.status]:
             raise DomainError(
                 "illegal_transition",

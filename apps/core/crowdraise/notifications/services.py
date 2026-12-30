@@ -165,7 +165,7 @@ def deliver(delivery_id: str, *, retries_so_far: int) -> None:
     cause: Exception | None = None
     with transaction.atomic():
         delivery = (
-            NotificationDelivery.objects.select_for_update()
+            NotificationDelivery.objects.select_for_update(no_key=True)
             .select_related("user")
             .filter(pk=delivery_id, status=NotificationDelivery.Status.PENDING)
             .first()

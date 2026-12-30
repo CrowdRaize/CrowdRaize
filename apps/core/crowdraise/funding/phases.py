@@ -84,7 +84,7 @@ def create_phases(contract_id: UUID) -> int:
     """Create the contract's phases once (idempotent). Returns the number created (0 when they existed or the terms
     were invalid). Invalid terms put the contract on a `funding` hold and alert admins; no rows are written."""
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().get(pk=contract_id)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=contract_id)
         if FundingPhase.objects.filter(contract=contract).exists():
             return 0
         if contract.status not in c.FUNDING_STATES:
@@ -146,7 +146,7 @@ def cancel_unpaid(contract_id: UUID) -> int:
     """A TERMINATED contract cancels its unpaid phases (paid ones are left for refunds). Returns the count."""
     with transaction.atomic():
         ids = list(
-            FundingPhase.objects.select_for_update()
+            FundingPhase.objects.select_for_update(no_key=True)
             .filter(contract_id=contract_id, status__in=c.CANCELLABLE)
             .values_list("pk", flat=True)
         )

@@ -243,7 +243,7 @@ def take_turn(startup: Startup, user: User, message: str, step_key: str | None) 
 
     with transaction.atomic():
         locked = PitchSession.objects.select_for_update().get(pk=session.pk)
-        fresh = Startup.objects.select_for_update().get(pk=startup.pk)
+        fresh = Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         state = _step_state(locked, key)
         locked.transcript = [
             *locked.transcript,
@@ -327,7 +327,7 @@ def edit_step(startup: Startup, user: User, key: str, body: dict[str, Any]) -> d
         structured["gaps"] = sorted(set(structured["gaps"]) | set(ps.missing_required(key, structured)))
     with transaction.atomic():
         locked = PitchSession.objects.select_for_update().get(pk=session.pk)
-        fresh = Startup.objects.select_for_update().get(pk=startup.pk)
+        fresh = Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         old = locked.answers.get(key) or {}
         locked.answers = {
             **locked.answers,
@@ -385,7 +385,7 @@ def force_complete(startup: Startup, user: User, key: str) -> dict[str, Any]:
     draft["gaps"] = ps.missing_required(key, draft)
     with transaction.atomic():
         locked = PitchSession.objects.select_for_update().get(pk=session.pk)
-        fresh = Startup.objects.select_for_update().get(pk=startup.pk)
+        fresh = Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         old = locked.answers.get(key) or {}
         locked.answers = {
             **locked.answers,

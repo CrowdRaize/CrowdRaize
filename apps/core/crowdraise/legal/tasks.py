@@ -26,8 +26,8 @@ def finalize(envelope_id: str) -> None:
     provider = signing.configured(candidate.environment)
     content = provider.download(candidate.document_id) if candidate.signed_document_id is None else None
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().get(pk=candidate.contract_id)
-        envelope = ESignEnvelope.objects.select_for_update().get(pk=envelope_id)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=candidate.contract_id)
+        envelope = ESignEnvelope.objects.select_for_update(no_key=True).get(pk=envelope_id)
         if envelope.status != STATUS.FINALIZING or contract.status != constants.PENDING_SIGNATURES:
             return
         signed_pdf = envelope.signed_document
@@ -80,8 +80,8 @@ def reconcile() -> None:
         if remote_status != "Completed" and reason is None:
             continue
         with transaction.atomic():
-            contract = Contract.objects.select_for_update().get(pk=envelope.contract_id)
-            locked = ESignEnvelope.objects.select_for_update().get(pk=envelope.pk)
+            contract = Contract.objects.select_for_update(no_key=True).get(pk=envelope.contract_id)
+            locked = ESignEnvelope.objects.select_for_update(no_key=True).get(pk=envelope.pk)
             if locked.status == STATUS.SENT and contract.status == constants.PENDING_SIGNATURES:
                 if remote_status == "Completed":
                     signing.begin_finalize(locked, timezone.now())

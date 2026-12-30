@@ -80,7 +80,7 @@ def candidates(now: datetime) -> list[UUID]:
 def process_milestone(milestone_id: UUID, now: datetime, stats: RunStats) -> None:
     with transaction.atomic():
         milestone = (
-            Milestone.objects.select_for_update(skip_locked=True, of=("self",))
+            Milestone.objects.select_for_update(no_key=True, skip_locked=True, of=("self",))
             .select_related("contract")
             .filter(pk=milestone_id)
             .first()

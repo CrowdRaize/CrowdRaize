@@ -236,7 +236,7 @@ def generate(
                     },
                     cache_key=cache_key,
                 )
-                locked_poc = PocSite.objects.select_for_update().get(pk=poc.pk)
+                locked_poc = PocSite.objects.select_for_update(no_key=True).get(pk=poc.pk)
                 locked_poc.template = template.key
                 locked_poc.status = _restored_status(locked_poc)
                 locked_poc.previous_status = ""
@@ -388,7 +388,7 @@ def generate(
             cache_key=cache_key,
             check_report=check_report,
         )
-        locked_poc = PocSite.objects.select_for_update().get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).get(pk=poc.pk)
         locked_poc.template = template.key
         locked_poc.status = _restored_status(locked_poc)
         locked_poc.previous_status = ""
@@ -453,7 +453,7 @@ def start_generation(user: User, startup_id: Any, *, force: bool = False) -> Job
     now = timezone.now()
 
     with transaction.atomic():
-        poc = PocSite.objects.select_for_update().filter(startup=startup).first()
+        poc = PocSite.objects.select_for_update(no_key=True).filter(startup=startup).first()
         if poc is not None:
             if poc.status == PocSiteStatus.TAKEN_DOWN:
                 raise DomainError("poc_taken_down", "This PoC has been taken down and cannot be regenerated.", 409)

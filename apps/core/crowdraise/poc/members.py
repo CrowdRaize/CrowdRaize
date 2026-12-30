@@ -145,7 +145,7 @@ def invite_member(actor: User, startup_id: Any, email: str) -> dict[str, str]:
     normalized_email = email.strip().lower()
 
     with transaction.atomic():
-        locked_startup = Startup.objects.select_for_update().get(pk=startup.pk)
+        locked_startup = Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         ensure_owner(locked_startup)
 
         # Always perform both user lookup and existing-team lookup so timing does not leak existence.

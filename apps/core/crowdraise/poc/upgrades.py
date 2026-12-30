@@ -345,7 +345,9 @@ def request_upgrade(poc: PocSite, user: User, *, base_version: int | None = None
     month_start, month_end = _month_bounds(now)
 
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update(of=("self",)).select_related("startup").get(pk=poc.pk)
+        locked_poc = (
+            PocSite.objects.select_for_update(no_key=True, of=("self",)).select_related("startup").get(pk=poc.pk)
+        )
         if locked_poc.status in NON_UPGRADABLE_POC_STATUSES:
             raise DomainError("poc_not_upgradable", "This PoC cannot be upgraded in its current state.", 409)
 
@@ -470,7 +472,7 @@ def renew_upgrade(poc: PocSite, user: User) -> dict[str, Any]:
 def cancel_upgrade(poc: PocSite, user: User) -> dict[str, str]:
     require_flag()
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update(of=("self",)).get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True, of=("self",)).get(pk=poc.pk)
         upgrade = (
             PocUpgrade.objects.select_for_update()
             .filter(poc=locked_poc, status__in=ACTIVE_UPGRADE_STATUSES)
@@ -525,7 +527,7 @@ def decide_upgrade(upgrade: PocUpgrade, decision: str, actor: User, reason: str)
 
     with transaction.atomic():
         locked = (
-            PocUpgrade.objects.select_for_update()
+            PocUpgrade.objects.select_for_update(no_key=True)
             .select_related("poc", "poc__startup", "requested_by")
             .get(pk=upgrade.pk)
         )

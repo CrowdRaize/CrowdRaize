@@ -190,8 +190,8 @@ def _refund_rest(milestone: Milestone, dispute: Dispute, actor: Any, amounts: di
     """FUND refunds `refund_minor` (default: everything still attached to the milestone) to the investor."""
     key = _refund_key(dispute)
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().get(pk=milestone.contract_id)
-        locked = Milestone.objects.select_for_update().get(pk=milestone.pk)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=milestone.contract_id)
+        locked = Milestone.objects.select_for_update(no_key=True).get(pk=milestone.pk)
         rows = _refunded(key)
         if not rows:
             amount = _amount(amounts, "refund_minor", required=False) or locked.unreleased_minor
@@ -213,7 +213,7 @@ def _refund_rest(milestone: Milestone, dispute: Dispute, actor: Any, amounts: di
 
 def _extend(milestone: Milestone, dispute: Dispute, actor: Any) -> dict[str, Any]:
     with transaction.atomic():
-        locked = Milestone.objects.select_for_update().get(pk=milestone.pk)
+        locked = Milestone.objects.select_for_update(no_key=True).get(pk=milestone.pk)
         row = MilestoneExtension.objects.filter(milestone=locked, dispute_id=dispute.pk).first()
         if row is None:
             if dispute.new_due_at is None or dispute.new_due_at <= timezone.now():
@@ -255,8 +255,8 @@ def _let_payout_go(release: Release) -> None:
 def _refund_release(release: Release, dispute: Dispute, actor: Any, automatic: bool) -> dict[str, Any]:
     """Take back a release whose payout was not sent and refund its gross to the investor (MILE-A12)."""
     with transaction.atomic():
-        Contract.objects.select_for_update().get(pk=release.contract_id)
-        locked = Release.objects.select_for_update().get(pk=release.pk)
+        Contract.objects.select_for_update(no_key=True).get(pk=release.contract_id)
+        locked = Release.objects.select_for_update(no_key=True).get(pk=release.pk)
         payout = Payout.objects.select_for_update().filter(release=locked).first()
         if locked.status == c.RELEASE_PAID_OUT or (
             payout is not None and payout.status in (c.PAYOUT_SENT, c.PAYOUT_PAID)
@@ -301,9 +301,9 @@ def _refund_release(release: Release, dispute: Dispute, actor: Any, automatic: b
             ),
         )
     with transaction.atomic():
-        Contract.objects.select_for_update().get(pk=locked.contract_id)
-        milestone = Milestone.objects.select_for_update().get(pk=locked.milestone_id)
-        row = Release.objects.select_for_update().get(pk=locked.pk)
+        Contract.objects.select_for_update(no_key=True).get(pk=locked.contract_id)
+        milestone = Milestone.objects.select_for_update(no_key=True).get(pk=locked.milestone_id)
+        row = Release.objects.select_for_update(no_key=True).get(pk=locked.pk)
         entry = row.journal_entry
         if entry is not None and not JournalEntry.objects.filter(reverses=entry).exists():
             ledger.reverse(entry, idempotency_key=f"dispute:{dispute.pk}:reverse", reason="dispute_refund")
@@ -335,7 +335,7 @@ def _provider_step(release: Release, dispute: Dispute, step: str, automatic: boo
     if ok:
         return ref
     with transaction.atomic():
-        locked = Release.objects.select_for_update().get(pk=release.pk)
+        locked = Release.objects.select_for_update(no_key=True).get(pk=release.pk)
         locked.attempts += 1
         locked.last_error = f"dispute_{step}:{code}"[:200]
         locked.save(update_fields=["attempts", "last_error", "updated_at"])

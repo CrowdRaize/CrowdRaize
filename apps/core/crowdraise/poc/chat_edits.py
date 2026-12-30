@@ -522,7 +522,7 @@ def accept_preview(poc: PocSite, user: User, preview_id: Any) -> PocSpecVersion:
         raise DomainError("preview_expired", "This edit preview has expired.", 410)
 
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         edit = PocChatEdit.objects.select_for_update().filter(pk=preview_id, poc=locked_poc).first()
         if edit is None:
             raise DomainError("not_found", "Not found.", 404)

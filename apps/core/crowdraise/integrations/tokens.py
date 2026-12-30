@@ -33,7 +33,7 @@ def expired_text(provider: str) -> str:
 def mark_auth_failed(integration: Integration) -> None:
     """Move to `error`, tell the founder once a day and emit `integration.token_expired`."""
     with transaction.atomic():
-        row = Integration.objects.select_for_update().get(pk=integration.pk)
+        row = Integration.objects.select_for_update(no_key=True).get(pk=integration.pk)
         if row.status == c.ERROR:
             return
         row.status = c.ERROR
@@ -70,7 +70,7 @@ def ensure_fresh(integration_id: UUID) -> str:
         return str(integration.enc_access_token)
     provider = providers.get(c.OAUTH_PROVIDER[integration.provider])
     with transaction.atomic():
-        row = Integration.objects.select_for_update().get(pk=integration_id)
+        row = Integration.objects.select_for_update(no_key=True).get(pk=integration_id)
         expires = row.token_expires_at
         if expires is None or expires - timezone.now() > timedelta(seconds=c.REFRESH_MARGIN_SECONDS):
             return str(row.enc_access_token)

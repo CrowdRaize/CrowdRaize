@@ -177,7 +177,7 @@ def _apply_level(period_id: Any) -> None:
     """Recompute the level from the stored numbers; on a change record the audit entry and the event. Runs in its own
     transaction and locks the row, so concurrent meters change the level once."""
     with transaction.atomic():
-        period = AiBudgetPeriod.objects.select_for_update().get(pk=period_id)
+        period = AiBudgetPeriod.objects.select_for_update(no_key=True).get(pk=period_id)
         new = level_for(period.spent_minor, period.budget_minor)
         if new == period.level:
             return

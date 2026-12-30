@@ -226,7 +226,9 @@ def publish(
     now = timezone.now()
     with transaction.atomic():
         locked_poc = (
-            PocSite.objects.select_for_update(of=("self",)).select_related("startup", "live_version").get(pk=poc.pk)
+            PocSite.objects.select_for_update(no_key=True, of=("self",))
+            .select_related("startup", "live_version")
+            .get(pk=poc.pk)
         )
         if locked_poc.status == PocSiteStatus.TAKEN_DOWN:
             raise DomainError("poc_taken_down", "This PoC has been taken down and cannot be published.", 409)
@@ -312,7 +314,7 @@ def unpublish(poc: PocSite, user: User) -> dict[str, str]:
     """Unpublish a live PoC, remove S3 snapshot/assets, and clear startup.live_demo_url."""
     now = timezone.now()
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         if locked_poc.status != PocSiteStatus.LIVE:
             raise DomainError("not_live", "This PoC is not currently live.", 409)
 
@@ -351,7 +353,7 @@ def takedown(poc: PocSite, actor: User | None, reason: str) -> None:
 
     now = timezone.now()
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         locked_poc.status = PocSiteStatus.TAKEN_DOWN
         locked_poc.live_version = None
         locked_poc.snapshot_pending = False
@@ -397,7 +399,7 @@ def clear_takedown(poc: PocSite, actor: User | None, reason: str) -> None:
 
     now = timezone.now()
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         if locked_poc.status != PocSiteStatus.TAKEN_DOWN:
             raise DomainError("not_taken_down", "This PoC is not currently taken down.", 409)
         locked_poc.status = PocSiteStatus.UNPUBLISHED
@@ -421,7 +423,7 @@ def expire_site(poc: PocSite, *, now: datetime | None = None) -> None:
     """Transition an idle PoC to `expired`, remove any live snapshot, and notify the owner."""
     current = now or timezone.now()
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         was_live = locked_poc.status == PocSiteStatus.LIVE
         locked_poc.status = PocSiteStatus.EXPIRED
         locked_poc.live_version = None
@@ -451,7 +453,7 @@ def restore(poc: PocSite, user: User) -> dict[str, Any]:
     """Restore an expired PoC within 30 days to `draft` with a new rollback copy (does not publish)."""
     now = timezone.now()
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         if locked_poc.status == PocSiteStatus.TAKEN_DOWN:
             raise DomainError("poc_taken_down", "This PoC has been taken down and cannot be restored.", 409)
         if locked_poc.purged_at is not None:

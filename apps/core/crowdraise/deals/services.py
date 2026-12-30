@@ -158,7 +158,7 @@ def abandon(user: User, deal: Deal, reason: str) -> Deal:
     if party is None:
         raise DomainError("not_found", "Not found.", 404)
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked.status in (DealStatus.CONTRACTED, DealStatus.ABANDONED):
             raise DomainError(
                 "illegal_transition",

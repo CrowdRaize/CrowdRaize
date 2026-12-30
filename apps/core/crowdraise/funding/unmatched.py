@@ -98,15 +98,15 @@ def apply_to_phase(item: UnmatchedPayment, phase: FundingPhase, *, actor: Any, r
     routine as the webhook. Idempotent: applying it again to the same phase returns the item unchanged."""
     text = _check_reason(reason)
     with transaction.atomic():
-        locked = UnmatchedPayment.objects.select_for_update().select_related("payment_event").get(pk=item.pk)
+        locked = UnmatchedPayment.objects.select_for_update(no_key=True).select_related("payment_event").get(pk=item.pk)
         if locked.status == c.UNMATCHED_APPLIED and locked.phase_id == phase.pk:
             return locked
         if locked.status != c.UNMATCHED_OPEN:
             raise DomainError(
                 "unmatched_not_open", "This payment was already resolved.", 409, {"status": locked.status}
             )
-        contract = Contract.objects.select_for_update().get(pk=phase.contract_id)
-        target = FundingPhase.objects.select_for_update().get(pk=phase.pk)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=phase.contract_id)
+        target = FundingPhase.objects.select_for_update(no_key=True).get(pk=phase.pk)
         held = HeldPayment.objects.filter(contract=contract, status=c.OPEN).exclude(transfer_group="").first()
         if locked.amount_minor != target.amount_due_minor or (locked.currency or "").upper() != target.currency:
             raise _cannot_apply(
@@ -147,7 +147,7 @@ def dismiss(item: UnmatchedPayment, *, actor: Any, reason: str) -> UnmatchedPaym
     """Close a parked event that carried no money (amount 0 or unknown). Idempotent."""
     text = _check_reason(reason)
     with transaction.atomic():
-        locked = UnmatchedPayment.objects.select_for_update().get(pk=item.pk)
+        locked = UnmatchedPayment.objects.select_for_update(no_key=True).get(pk=item.pk)
         if locked.status == c.UNMATCHED_DISMISSED:
             return locked
         if locked.status != c.UNMATCHED_OPEN:

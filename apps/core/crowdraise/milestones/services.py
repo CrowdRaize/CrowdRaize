@@ -99,7 +99,7 @@ def create_for_contract(contract_id: UUID) -> list[Milestone]:
     """Create the contract's milestones once (idempotent): the existing rows when there are some, an empty list when
     the terms are invalid (the contract is then held and admins alerted; nothing is written)."""
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().get(pk=contract_id)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=contract_id)
         existing = list(Milestone.objects.filter(contract=contract).order_by("seq"))
         if existing:
             return existing
@@ -220,10 +220,10 @@ def submit(milestone_id: Any, founder: User, *, text: Any, document_ids: Any) ->
         raise DomainError("not_found", "Not found.", 404) from None
     with transaction.atomic():
         # Contract row first, then the milestone (lock order shared with F03/F05).
-        contract = Contract.objects.select_for_update(of=("self",)).filter(milestones__pk=pk).first()
+        contract = Contract.objects.select_for_update(no_key=True, of=("self",)).filter(milestones__pk=pk).first()
         if contract is None:
             raise DomainError("not_found", "Not found.", 404)
-        milestone = Milestone.objects.select_for_update().get(pk=pk)
+        milestone = Milestone.objects.select_for_update(no_key=True).get(pk=pk)
         milestone.contract = contract
         _check_can_submit(contract, milestone, founder)
         value = _clean_text(text)
@@ -303,10 +303,10 @@ def _lock(milestone_id: Any) -> tuple[Contract, Milestone]:
         pk = UUID(str(milestone_id))
     except ValueError:
         raise DomainError("not_found", "Not found.", 404) from None
-    contract = Contract.objects.select_for_update(of=("self",)).filter(milestones__pk=pk).first()
+    contract = Contract.objects.select_for_update(no_key=True, of=("self",)).filter(milestones__pk=pk).first()
     if contract is None:
         raise DomainError("not_found", "Not found.", 404)
-    milestone = Milestone.objects.select_for_update().get(pk=pk)
+    milestone = Milestone.objects.select_for_update(no_key=True).get(pk=pk)
     milestone.contract = contract
     return contract, milestone
 
@@ -435,7 +435,7 @@ def escalate_due(now: datetime | None = None) -> int:
     for pk in ids:
         with transaction.atomic():
             milestone = (
-                Milestone.objects.select_for_update(skip_locked=True, of=("self",))
+                Milestone.objects.select_for_update(no_key=True, skip_locked=True, of=("self",))
                 .select_related("contract")
                 .filter(pk=pk, status=c.SUBMITTED, review_deadline_at__lte=now, contract__status=cc.ACTIVE)
                 .first()

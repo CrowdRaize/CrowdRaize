@@ -103,7 +103,7 @@ def propose_or_change(
     `orchestrator` (NEGO-F09), which uses this same path without a participant."""
     _check_key(key)
     with transaction.atomic():
-        row = Deal.objects.select_for_update().get(pk=deal.pk)
+        row = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked(row):
             raise DomainError(
                 "deal_locked", "Terms can no longer be changed on this deal.", 409, {"status": row.status}
@@ -154,7 +154,7 @@ def upsert_from_orchestrator(deal: Deal, *, key: str, value: Any) -> str | None:
     when the value or the key is not acceptable (the caller drops the candidate)."""
     _check_key(key)
     with transaction.atomic():
-        row = Deal.objects.select_for_update().get(pk=deal.pk)
+        row = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if row.status != DealStatus.OPEN:
             raise DomainError(
                 "deal_locked", "Terms can no longer be changed on this deal.", 409, {"status": row.status}
@@ -215,7 +215,7 @@ def count_mentions(deal: Deal, mentioned: dict[str, int]) -> list[str]:
 def remove(deal: Deal, *, key: str, base_version: int | None, actor: Any = None) -> None:
     _check_key(key)
     with transaction.atomic():
-        row = Deal.objects.select_for_update().get(pk=deal.pk)
+        row = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked(row):
             raise DomainError(
                 "deal_locked", "Terms can no longer be changed on this deal.", 409, {"status": row.status}
@@ -245,7 +245,7 @@ def agree(deal: Deal, *, party: str, actor: Any, key: str, version: int) -> Term
     if key not in terms.TERM_SPECS:
         raise DomainError("not_found", "Not found.", 404)
     with transaction.atomic():
-        row = Deal.objects.select_for_update().get(pk=deal.pk)
+        row = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked(row):
             raise DomainError(
                 "deal_locked", "Terms can no longer be changed on this deal.", 409, {"status": row.status}

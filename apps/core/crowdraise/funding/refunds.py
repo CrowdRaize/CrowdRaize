@@ -108,7 +108,7 @@ def refund_amount(
         return existing
     unallocated = 0
     with transaction.atomic():
-        locked = Contract.objects.select_for_update().get(pk=contract.pk)
+        locked = Contract.objects.select_for_update(no_key=True).get(pk=contract.pk)
         existing = _existing(idempotency_key)
         if existing:
             return existing
@@ -121,10 +121,10 @@ def refund_amount(
                 {"held_balance_minor": available},
             )
         if phase is not None:
-            candidates = list(FundingPhase.objects.select_for_update().filter(pk=phase.pk, contract=locked))
+            candidates = list(FundingPhase.objects.select_for_update(no_key=True).filter(pk=phase.pk, contract=locked))
         else:
             candidates = list(
-                FundingPhase.objects.select_for_update()
+                FundingPhase.objects.select_for_update(no_key=True)
                 .filter(contract=locked, status__in=c.REFUNDABLE_PHASE_STATUSES)
                 .exclude(provider_ref="")
                 .order_by("-seq")
@@ -332,9 +332,15 @@ def complete(refund_id: UUID, provider_ref: str) -> bool:
         if refund.status == c.REFUND_SUCCEEDED:
             return True
         contract = (
-            Contract.objects.select_for_update().filter(pk=refund.contract_id).first() if refund.contract_id else None
+            Contract.objects.select_for_update(no_key=True).filter(pk=refund.contract_id).first()
+            if refund.contract_id
+            else None
         )
-        phase = FundingPhase.objects.select_for_update().filter(pk=refund.phase_id).first() if refund.phase_id else None
+        phase = (
+            FundingPhase.objects.select_for_update(no_key=True).filter(pk=refund.phase_id).first()
+            if refund.phase_id
+            else None
+        )
         entry = None
         if phase is not None and contract is not None:
             entry = _post(refund, contract)
@@ -497,7 +503,7 @@ def refund_unmatched(item: UnmatchedPayment, *, actor: Any, reason: str) -> Refu
         )
     key = f"unmatched:{item.pk}"
     with transaction.atomic():
-        locked = UnmatchedPayment.objects.select_for_update().select_related("payment_event").get(pk=item.pk)
+        locked = UnmatchedPayment.objects.select_for_update(no_key=True).select_related("payment_event").get(pk=item.pk)
         refund = Refund.objects.filter(idempotency_key=key).first()
         if refund is None:
             if locked.status != c.UNMATCHED_OPEN:

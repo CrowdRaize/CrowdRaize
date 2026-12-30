@@ -47,7 +47,7 @@ def _require_release(contract: Contract, amount_minor: int, dispute_id: UUID | N
         if reasons:
             raise ReleaseNotAuthorized(reasons)
         return
-    dispute = Dispute.objects.select_for_update().filter(pk=dispute_id, contract=contract).first()
+    dispute = Dispute.objects.select_for_update(no_key=True).filter(pk=dispute_id, contract=contract).first()
     if dispute is None:
         raise ReleaseNotAuthorized(["dispute_contract_mismatch"])
     reasons = []
@@ -64,7 +64,7 @@ def _require_release(contract: Contract, amount_minor: int, dispute_id: UUID | N
 
 
 def _lock(contract_id: UUID) -> Contract:
-    contract = Contract.objects.select_for_update().filter(pk=contract_id).first()
+    contract = Contract.objects.select_for_update(no_key=True).filter(pk=contract_id).first()
     if contract is None:
         raise ReleaseNotAuthorized(["invalid_or_used_token"])
     return contract

@@ -70,7 +70,7 @@ def _is_stuck(term: Term, now: dt.datetime) -> bool:
 def evaluate(deal_id: Any, term_keys: Iterable[str] | None = None) -> None:
     """Open an episode for every stuck term of an open deal (one transaction per deal)."""
     with transaction.atomic():
-        deal = Deal.objects.select_related("startup").select_for_update().filter(pk=deal_id).first()
+        deal = Deal.objects.select_related("startup").select_for_update(no_key=True).filter(pk=deal_id).first()
         if deal is None or deal.status != DealStatus.OPEN:
             return
         rows = Term.objects.select_for_update().filter(deal=deal, state=TermState.UNDER_DISCUSSION)

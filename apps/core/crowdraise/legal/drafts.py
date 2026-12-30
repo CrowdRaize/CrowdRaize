@@ -106,7 +106,7 @@ def approve_template(
 
 @transaction.atomic
 def retire_template(user: User, template_id: UUID, reason: str) -> None:
-    row = ContractTemplate.objects.select_for_update().filter(pk=template_id).first()
+    row = ContractTemplate.objects.select_for_update(no_key=True).filter(pk=template_id).first()
     if row is None:
         raise DomainError("not_found", "Not found.", 404)
     if row.retired_at is not None:
@@ -127,7 +127,7 @@ def participant(user: User, contract_id: UUID, *, lock: bool = False) -> Contrac
     if lock:
         return (
             Contract.objects.select_related("founder", "investor", "startup", "deal")
-            .select_for_update(of=("self",))
+            .select_for_update(no_key=True, of=("self",))
             .get(pk=contract.pk)
         )
     return contract

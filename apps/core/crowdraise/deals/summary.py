@@ -258,7 +258,7 @@ def create(user: User, deal: Deal) -> tuple[DealSummary, bool, str]:
             raise DomainError("rate_limited", "Too many summaries today.", 429, {"retry_after": max(seconds, 1)})
         fields, ran = _ai_fill(fresh, confirmed, rows)  # outside the lock: it can take seconds
         with transaction.atomic():
-            locked = Deal.objects.select_for_update().select_related("startup").get(pk=deal.pk)
+            locked = Deal.objects.select_for_update(no_key=True).select_related("startup").get(pk=deal.pk)
             confirmed_now, _ = _confirmed(locked)
             if _source_hash(confirmed_now) != digest or locked.status != fresh.status:
                 continue  # a term moved while the model worked: start over on the new state
@@ -362,7 +362,7 @@ def confirm(user: User, deal: Deal, version: int) -> DealSummary:
     if party is None:
         raise DomainError("not_found", "Not found.", 404)
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().select_related("startup").get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).select_related("startup").get(pk=deal.pk)
         summary = _latest_draft_for_update(locked, version)
         if summary.status == S.Status.CONFIRMED:
             return summary
@@ -421,7 +421,7 @@ def request_changes(user: User, deal: Deal, version: int, message: str) -> DealS
     if party is None:
         raise DomainError("not_found", "Not found.", 404)
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         summary = _latest_draft_for_update(locked, version)
         if summary.status != S.Status.DRAFT:
             raise VersionConflict(summary.version)

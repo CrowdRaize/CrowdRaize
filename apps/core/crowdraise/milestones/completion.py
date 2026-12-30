@@ -43,7 +43,7 @@ def evaluate(contract_id: UUID, *, now: datetime | None = None) -> str:
     """Complete the contract when everything is done; otherwise return why not. Idempotent."""
     now = now or timezone.now()
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().filter(pk=contract_id).first()
+        contract = Contract.objects.select_for_update(no_key=True).filter(pk=contract_id).first()
         if contract is None or contract.status != cc.ACTIVE:
             return c.NOT_ACTIVE
         if contract.on_hold:

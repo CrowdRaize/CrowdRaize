@@ -36,7 +36,7 @@ def closed(end: datetime | None) -> DomainError:
 
 
 def locked(pk: UUID, user: User) -> Contract | None:
-    return Contract.objects.select_for_update().filter(Q(founder=user) | Q(investor=user), pk=pk).first()
+    return Contract.objects.select_for_update(no_key=True).filter(Q(founder=user) | Q(investor=user), pk=pk).first()
 
 
 def resolve_contract(pk: UUID, user: User) -> registry.SubjectContext | None:
@@ -104,7 +104,7 @@ def raise_(
     if ctx.freezes_contract:
         if contract is None:
             raise ValueError("A freezing subject requires a contract")
-        contract = Contract.objects.select_for_update().get(pk=contract.pk)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=contract.pk)
         if contract.status in c.TERMINAL:
             raise DomainError("illegal_transition", "Contract has ended.", 409)
         check_duplicate(contract)

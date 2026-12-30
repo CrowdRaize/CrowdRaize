@@ -138,7 +138,7 @@ def _notify(startup: Startup, key: str, headline: str) -> None:
 def start_clock(startup_id: str) -> None:
     """First sale: due in 15 days; reminder day 1. Idempotent."""
     with transaction.atomic():
-        startup = Startup.objects.select_for_update().filter(pk=startup_id).first()
+        startup = Startup.objects.select_for_update(no_key=True).filter(pk=startup_id).first()
         if startup is None or startup.form_d_due_at is not None:
             return
         startup.form_d_due_at = timezone.now() + timedelta(days=FORM_D_DAYS)

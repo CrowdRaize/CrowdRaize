@@ -30,8 +30,8 @@ def _locked(event: ProviderEvent) -> tuple[Contract | None, FundingPhase | None]
     """Contract first, then phase (the CNTR lock order)."""
     md = event.data.get("metadata") or {}
     contract_id, phase_id = uuid_or_none(md.get("contract_id")), uuid_or_none(md.get("phase_id"))
-    contract = Contract.objects.select_for_update().filter(pk=contract_id).first() if contract_id else None
-    phase = FundingPhase.objects.select_for_update().filter(pk=phase_id).first() if phase_id else None
+    contract = Contract.objects.select_for_update(no_key=True).filter(pk=contract_id).first() if contract_id else None
+    phase = FundingPhase.objects.select_for_update(no_key=True).filter(pk=phase_id).first() if phase_id else None
     return contract, phase
 
 

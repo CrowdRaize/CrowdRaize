@@ -88,7 +88,7 @@ def create(
     poc_spec.validate_or_raise(spec)
 
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().select_related("startup").get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).select_related("startup").get(pk=poc.pk)
         if locked_poc.purged_at is not None:
             raise DomainError("poc_purged", "This PoC's versions have been purged after expiry.", 410)
 
@@ -211,7 +211,7 @@ def list(  # noqa: A001 - public service name specified by POC-F05
 def undo(poc: PocSite, actor: User, *, base_version: int | None = None) -> PocSpecVersion:
     """Create a new version copying the parent of the latest version (`parent_version = latest.version`, POC-D4)."""
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).get(pk=poc.pk)
         if locked_poc.purged_at is not None:
             raise DomainError("poc_purged", "This PoC's versions have been purged after expiry.", 410)
         latest_ver = latest(locked_poc)
@@ -240,7 +240,7 @@ def undo(poc: PocSite, actor: User, *, base_version: int | None = None) -> PocSp
 def rollback_copy(poc: PocSite, target_version: PocSpecVersion | int, actor: User) -> PocSpecVersion:
     """Create a new version copying `target_version` with `edit_source='rollback'` (POC-D3)."""
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).get(pk=poc.pk)
         if locked_poc.purged_at is not None:
             raise DomainError("poc_purged", "This PoC's versions have been purged after expiry.", 410)
         target = target_version if isinstance(target_version, PocSpecVersion) else get(locked_poc, int(target_version))
@@ -256,7 +256,7 @@ def rollback_copy(poc: PocSite, target_version: PocSpecVersion | int, actor: Use
 def purge(poc: PocSite, *, actor: User | None = None) -> None:
     """Purge all stored versions (and chat edits, once present) of an expired PoC."""
     with transaction.atomic():
-        locked_poc = PocSite.objects.select_for_update().get(pk=poc.pk)
+        locked_poc = PocSite.objects.select_for_update(no_key=True).get(pk=poc.pk)
         if hasattr(locked_poc, "chat_edits"):
             locked_poc.chat_edits.all().delete()
         now = timezone.now()

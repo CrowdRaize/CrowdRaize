@@ -109,7 +109,7 @@ def run_handlers(event: OutboxEvent) -> None:
 def dispatch(event_id: str, *, only_due: bool = True) -> bool:
     """Dispatch one pending event under a row lock (skipped if another worker holds it). Returns True if it ran."""
     with transaction.atomic():
-        qs = OutboxEvent.objects.select_for_update(skip_locked=True).filter(
+        qs = OutboxEvent.objects.select_for_update(no_key=True, skip_locked=True).filter(
             pk=event_id, status=OutboxEvent.Status.PENDING
         )
         if only_due:
@@ -127,7 +127,7 @@ def dispatch_pending() -> int:
     count = 0
     with transaction.atomic():
         events = list(
-            OutboxEvent.objects.select_for_update(skip_locked=True)
+            OutboxEvent.objects.select_for_update(no_key=True, skip_locked=True)
             .filter(status=OutboxEvent.Status.PENDING, available_at__lte=now, created_at__lte=now - STALE_AFTER)
             .order_by("created_at")[:PENDING_BATCH]
         )

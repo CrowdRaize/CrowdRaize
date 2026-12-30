@@ -96,7 +96,9 @@ def handle_callback(*, code: str, state: str, error: str) -> str:
     except (ProviderError, KeyError, ValueError):
         return _redirect(startup_id, provider, "error", "exchange_failed")
     with transaction.atomic():
-        integration = Integration.objects.select_for_update().filter(startup=row.startup, provider=provider).first()
+        integration = (
+            Integration.objects.select_for_update(no_key=True).filter(startup=row.startup, provider=provider).first()
+        )
         kept = integration.resources if integration and integration.account_ref == result.account_ref else []
         integration = integration or Integration(startup=row.startup, founder=user, provider=provider)
         integration.founder = user

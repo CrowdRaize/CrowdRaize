@@ -37,7 +37,7 @@ def lock_key(integration_id: UUID | str) -> str:
 
 def _fail(integration: Integration, message: str) -> SyncResult:
     with transaction.atomic():
-        row = Integration.objects.select_for_update().get(pk=integration.pk)
+        row = Integration.objects.select_for_update(no_key=True).get(pk=integration.pk)
         row.consecutive_failures += 1
         row.last_error = message
         row.save(update_fields=["consecutive_failures", "last_error", "updated_at"])

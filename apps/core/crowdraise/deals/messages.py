@@ -65,7 +65,7 @@ def _append(
     meta: dict[str, Any] | None = None,
 ) -> tuple[DealMessage, bool]:
     with transaction.atomic():
-        deal = Deal.objects.select_for_update().select_related("startup").get(pk=deal_id)
+        deal = Deal.objects.select_for_update(no_key=True).select_related("startup").get(pk=deal_id)
         if client_id is not None and sender is not None:
             existing = DealMessage.objects.filter(deal=deal, sender=sender, client_id=client_id).first()
             if existing is not None:

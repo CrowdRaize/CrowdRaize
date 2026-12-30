@@ -55,7 +55,7 @@ def record_change(
     hours = _hold_hours()
     try:
         with transaction.atomic():
-            account = PayoutAccount.objects.select_for_update().get(pk=payout_account_id)
+            account = PayoutAccount.objects.select_for_update(no_key=True).get(pk=payout_account_id)
             founder = User.objects.get(pk=user_id)
             change = PayoutAccountChange.objects.create(
                 user=founder,

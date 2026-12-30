@@ -65,7 +65,7 @@ def request_run(user: User, deal: Deal, party: str, *, focus: str | None, trigge
 
     auto = trigger == AgentRun.Trigger.AUTO
     with transaction.atomic():
-        locked = Deal.objects.select_for_update().get(pk=deal.pk)
+        locked = Deal.objects.select_for_update(no_key=True).get(pk=deal.pk)
         if locked.status not in (DealStatus.OPEN, DealStatus.SUMMARY_PENDING):
             if auto:
                 return None

@@ -167,7 +167,7 @@ def _attempt_rotate(raw: str, request: Any, client: str) -> RotateResult | Domai
     now = timezone.now()
     with transaction.atomic():
         row = (
-            RefreshToken.objects.select_for_update(of=("self",))
+            RefreshToken.objects.select_for_update(no_key=True, of=("self",))
             .select_related("user")
             .filter(token_hash=hash_refresh_token(raw))
             .first()

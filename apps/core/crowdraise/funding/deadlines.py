@@ -213,8 +213,8 @@ def process_phase(phase_id: UUID, now: datetime, switch_on: bool, stats: RunStat
         contract_id = FundingPhase.objects.filter(pk=phase_id).values_list("contract_id", flat=True).first()
         if contract_id is None:
             return
-        contract = Contract.objects.select_for_update().get(pk=contract_id)
-        phase = FundingPhase.objects.select_for_update().get(pk=phase_id)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=contract_id)
+        phase = FundingPhase.objects.select_for_update(no_key=True).get(pk=phase_id)
         if contract.status not in c.FUNDING_STATES or phase.status not in c.DEADLINE_STATUSES:
             return
         if phase.status == c.SCHEDULED and phase.opens_at > now:
@@ -273,7 +273,9 @@ def resume_after_hold(contract_id: UUID, now: datetime | None = None) -> int:
     resume = (now or timezone.now()) + timedelta(hours=settings.FUNDING_TIMER_RESUME_HOURS)
     with transaction.atomic():
         phases = list(
-            FundingPhase.objects.select_for_update().filter(contract_id=contract_id, status__in=c.DEADLINE_STATUSES)
+            FundingPhase.objects.select_for_update(no_key=True).filter(
+                contract_id=contract_id, status__in=c.DEADLINE_STATUSES
+            )
         )
         changed = 0
         for phase in phases:

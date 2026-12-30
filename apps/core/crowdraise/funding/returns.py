@@ -39,14 +39,16 @@ def handle_return(payload: dict[str, Any]) -> str:
     """Apply one `payment.return_received` event. Idempotent: a replay finds the event already handled."""
     record_id = uuid_or_none(payload.get("payment_event_id"))
     with transaction.atomic():
-        record = PaymentEvent.objects.select_for_update().filter(pk=record_id).first() if record_id else None
+        record = PaymentEvent.objects.select_for_update(no_key=True).filter(pk=record_id).first() if record_id else None
         if record is None:
             return IGNORED
         if record.result in (APPLIED, IGNORED):
             return record.result
         contract_id, phase_id = uuid_or_none(payload.get("contract_id")), uuid_or_none(payload.get("phase_id"))
-        contract = Contract.objects.select_for_update().filter(pk=contract_id).first() if contract_id else None
-        phase = FundingPhase.objects.select_for_update().filter(pk=phase_id).first() if phase_id else None
+        contract = (
+            Contract.objects.select_for_update(no_key=True).filter(pk=contract_id).first() if contract_id else None
+        )
+        phase = FundingPhase.objects.select_for_update(no_key=True).filter(pk=phase_id).first() if phase_id else None
         charge_id = str(payload.get("charge_id") or "")
         entry = treasury.payment_in_entry(phase) if phase is not None else None
         if (

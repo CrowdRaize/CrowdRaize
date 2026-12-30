@@ -71,7 +71,7 @@ def progress(job: Job, pct: int) -> None:
 
 def _finish(job_id: UUID | str, *, status: str, result: dict[str, Any] | None, error: dict[str, str] | None) -> Job:
     with transaction.atomic():
-        job = Job.objects.select_for_update().get(pk=job_id)
+        job = Job.objects.select_for_update(no_key=True).get(pk=job_id)
         now = timezone.now()
         job.status = status
         job.result, job.error, job.finished_at = result, error, now
@@ -149,7 +149,7 @@ def sweep_stuck() -> int:
     swept = 0
     for job_id in ids:
         with transaction.atomic():
-            still = Job.objects.select_for_update(skip_locked=True).filter(
+            still = Job.objects.select_for_update(no_key=True, skip_locked=True).filter(
                 pk=job_id, status=Job.Status.RUNNING, started_at__lt=cutoff
             )
             if still.exists():

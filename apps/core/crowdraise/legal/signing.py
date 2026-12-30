@@ -99,8 +99,8 @@ def send(user: User, contract_id: UUID) -> tuple[Contract, ESignEnvelope]:
 @transaction.atomic
 def _attach(envelope_id: UUID, document_id: str, actor: Actor) -> tuple[Contract, ESignEnvelope]:
     row = ESignEnvelope.objects.only("contract_id").get(pk=envelope_id)
-    contract = Contract.objects.select_for_update().get(pk=row.contract_id)
-    envelope = ESignEnvelope.objects.select_for_update().get(pk=envelope_id)
+    contract = Contract.objects.select_for_update(no_key=True).get(pk=row.contract_id)
+    envelope = ESignEnvelope.objects.select_for_update(no_key=True).get(pk=envelope_id)
     if envelope.document_id == document_id:
         return contract, envelope
     if envelope.status != STATUS.SUBMITTING or contract.status != constants.DRAFT:
@@ -231,8 +231,8 @@ def apply_event(event: WebhookEvent) -> str:
         if row is None:
             return "ignored"
         _attach(row.pk, event.document_id, Actor.system())
-    contract = Contract.objects.select_for_update().get(pk=row.contract_id)
-    envelope = ESignEnvelope.objects.select_for_update().get(pk=row.pk)
+    contract = Contract.objects.select_for_update(no_key=True).get(pk=row.contract_id)
+    envelope = ESignEnvelope.objects.select_for_update(no_key=True).get(pk=row.pk)
     _, created = ESignWebhookEvent.objects.get_or_create(
         event_id=event.id, defaults={"envelope": envelope, "kind": event.kind}
     )

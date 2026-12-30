@@ -245,7 +245,7 @@ def run_llm(summary_id: str) -> None:
         outcome = DealSummary.ReviewStatus.LLM_UNAVAILABLE
         logger.warning("deals.review_unavailable", summary_id=summary_id, error_type=type(exc).__name__)
     with transaction.atomic():
-        locked = DealSummary.objects.select_for_update().select_related("deal").get(pk=summary_id)
+        locked = DealSummary.objects.select_for_update(no_key=True).select_related("deal").get(pk=summary_id)
         if locked.review_status != DealSummary.ReviewStatus.PENDING:
             return
         locked.review_findings = sort_findings([*locked.review_findings, *added])

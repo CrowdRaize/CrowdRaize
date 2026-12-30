@@ -22,7 +22,11 @@ PENDING = "pending"
 
 
 def _locked_party(contract_id: UUID, user: User) -> Contract:
-    contract = Contract.objects.select_for_update().filter(Q(founder=user) | Q(investor=user), pk=contract_id).first()
+    contract = (
+        Contract.objects.select_for_update(no_key=True)
+        .filter(Q(founder=user) | Q(investor=user), pk=contract_id)
+        .first()
+    )
     if contract is None:
         raise DomainError("not_found", "Not found.", 404)
     return contract
@@ -115,7 +119,7 @@ def terminate_by_admin(contract_id: UUID, *, admin: User, reason: str) -> Contra
     if "contracts" not in selectors.admin_areas(admin):
         raise DomainError("not_found", "Not found.", 404)
     reason = _reason(reason)
-    contract = Contract.objects.select_for_update().filter(pk=contract_id).first()
+    contract = Contract.objects.select_for_update(no_key=True).filter(pk=contract_id).first()
     if contract is None:
         raise DomainError("not_found", "Not found.", 404)
     refund = "none" if contract.status in (c.DRAFT, c.PENDING_SIGNATURES) else "remaining"

@@ -219,7 +219,7 @@ def ensure_version(
     startup: Startup, *, actor: Any = None, session: PitchSession | None = None
 ) -> tuple[ProjectContext, bool]:
     with transaction.atomic():
-        Startup.objects.select_for_update().get(pk=startup.pk)
+        Startup.objects.select_for_update(no_key=True).get(pk=startup.pk)
         content = build(startup, session)
         digest = canonical_hash(content)
         latest = get_context(startup.pk)

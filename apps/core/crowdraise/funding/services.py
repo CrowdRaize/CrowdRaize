@@ -36,7 +36,7 @@ def ensure_held_payment(contract_id: UUID) -> bool:
     Raises `ProviderError` (retried by the task) and `Contract.DoesNotExist`.
     """
     with transaction.atomic():
-        contract = Contract.objects.select_for_update().get(pk=contract_id)
+        contract = Contract.objects.select_for_update(no_key=True).get(pk=contract_id)
         held, _ = HeldPayment.objects.get_or_create(
             contract=contract,
             defaults={"status": c.CREATING, "currency": contract.currency, "provider": provider_name()},

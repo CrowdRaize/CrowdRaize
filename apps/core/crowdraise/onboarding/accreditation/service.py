@@ -145,7 +145,7 @@ def apply_webhook(event: WebhookEvent) -> str:
         except IntegrityError:
             return "duplicate"
         check = (
-            AccreditationCheck.objects.select_for_update()
+            AccreditationCheck.objects.select_for_update(no_key=True)
             .filter(provider=PROVIDER, provider_ref=event.provider_ref)
             .first()
         )

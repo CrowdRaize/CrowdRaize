@@ -21,7 +21,7 @@ from crowdraise.platform.errors import DomainError
 
 def _lock(contract: Contract | UUID) -> Contract:
     pk = contract.pk if isinstance(contract, Contract) else contract
-    row = Contract.objects.select_for_update().filter(pk=pk).first()
+    row = Contract.objects.select_for_update(no_key=True).filter(pk=pk).first()
     if row is None:
         raise DomainError("not_found", "Not found.", 404)
     return row

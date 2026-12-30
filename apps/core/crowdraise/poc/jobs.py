@@ -16,7 +16,7 @@ from crowdraise.poc.models import PocSite
 
 def _record_generation_failure(poc_pk: str, code: str, message: str) -> None:
     with transaction.atomic():
-        poc = PocSite.objects.select_for_update().filter(pk=poc_pk).first()
+        poc = PocSite.objects.select_for_update(no_key=True).filter(pk=poc_pk).first()
         if poc is None:
             return
         poc.status = generation._restored_status(poc)

@@ -129,11 +129,11 @@ def post_release(release_id: UUID, *, actor: Any = None) -> Release:
     who = _actor(actor)
     with transaction.atomic():
         # Lock order shared by MILE: contract, then milestone, then the release.
-        contract = Contract.objects.select_for_update(of=("self",)).filter(releases__pk=release_id).first()
+        contract = Contract.objects.select_for_update(no_key=True, of=("self",)).filter(releases__pk=release_id).first()
         if contract is None:
             raise DomainError("not_found", "Not found.", 404)
-        release = Release.objects.select_for_update().get(pk=release_id)
-        milestone = Milestone.objects.select_for_update().get(pk=release.milestone_id)
+        release = Release.objects.select_for_update(no_key=True).get(pk=release_id)
+        milestone = Milestone.objects.select_for_update(no_key=True).get(pk=release.milestone_id)
         if release.status != c.RELEASE_PENDING:
             return release
         if release.dispute_id is None and contract.status in cc.TERMINAL:
@@ -309,7 +309,7 @@ def execute(release_id: UUID, *, automatic: bool = True) -> bool:
     account = active_account(release.contract.founder_id)
     if account is None:
         with transaction.atomic():
-            locked = Release.objects.select_for_update().get(pk=release.pk)
+            locked = Release.objects.select_for_update(no_key=True).get(pk=release.pk)
             if locked.status == c.RELEASE_POSTED:
                 _wait(locked, c.WAIT_NO_ACTIVE_PAYOUT_ACCOUNT)
         return False
@@ -349,7 +349,7 @@ def execute(release_id: UUID, *, automatic: bool = True) -> bool:
             return False
         release.refresh_from_db()
     with transaction.atomic():
-        locked = Release.objects.select_for_update().get(pk=release.pk)
+        locked = Release.objects.select_for_update(no_key=True).get(pk=release.pk)
         if locked.status in (c.RELEASE_POSTED, c.RELEASE_FAILED):
             locked.status = c.RELEASE_TRANSFERRED
             locked.attempts = 0
@@ -372,7 +372,7 @@ def _step(release: Release, ref_type: str, automatic: bool, call: Callable[[], A
     ok, ref, code, definite = _call(call)
     field = "transfer_ref" if ref_type == c.REF_RELEASE_TRANSFER else "fee_move_ref"
     with transaction.atomic():
-        locked = Release.objects.select_for_update().get(pk=release.pk)
+        locked = Release.objects.select_for_update(no_key=True).get(pk=release.pk)
         if ok:
             setattr(locked, field, ref)
             locked.attempts = 0

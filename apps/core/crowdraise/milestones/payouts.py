@@ -94,7 +94,7 @@ def sync(account: PayoutAccount, connected: ConnectedAccount | None = None) -> P
     if connected is None:
         connected = provider().get_connected_account(account.provider_account_id)
     with transaction.atomic():
-        row = PayoutAccount.objects.select_for_update().get(pk=account.pk)
+        row = PayoutAccount.objects.select_for_update(no_key=True).get(pk=account.pk)
         now = timezone.now()
         before_status, old_ref = row.status, row.external_account_ref
         new_status = _status_for(connected)

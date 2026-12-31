@@ -4,6 +4,8 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
 from crowdraise.advisory.urls import urlpatterns as advisory_api
+from crowdraise.assistant.api.urls import internal_urlpatterns as assistant_internal
+from crowdraise.assistant.api.urls import urlpatterns as assistant_api
 from crowdraise.audit.urls import urlpatterns as audit_api
 from crowdraise.auth.urls import urlpatterns as auth_api
 from crowdraise.contracts.api.urls import urlpatterns as contracts_api
@@ -43,6 +45,7 @@ api_v1: list[URLPattern | URLResolver] = [
     *startups_api,
     *advisory_api,
     *mentor_api,
+    *assistant_api,
     *poc_api,
     *deals_api,
     *funding_api,
@@ -68,7 +71,7 @@ if settings.DEBUG:
 urlpatterns: list[URLPattern | URLResolver] = [
     *health_urlpatterns,
     path("api/v1/", include(api_v1)),
-    path("internal/", include([*internal_urlpatterns, *deals_internal, *integrations_internal])),
+    path("internal/", include([*internal_urlpatterns, *deals_internal, *integrations_internal, *assistant_internal])),
     *([path("dev/fake-esign/<str:token>", fake_esign.signing_page)] if fake_esign.enabled() else []),
     # Must stay last: unknown /api/ paths get the JSON 404 envelope.
     re_path(r"^api/", platform_views.api_not_found),

@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     "crowdraise.matching",
     "crowdraise.advisory",
     "crowdraise.mentor",
+    "crowdraise.assistant",
 ]
 
 # Test-only models (PLAT-F04 step 6): installed when running under pytest, or when DJANGO_TEST_MODELS=true

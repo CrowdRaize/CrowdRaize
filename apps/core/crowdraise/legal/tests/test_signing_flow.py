@@ -13,7 +13,8 @@ from crowdraise.contracts import services
 from crowdraise.contracts.tests.helpers import agreed_deal
 from crowdraise.files import storage
 from crowdraise.files.models import Document
-from crowdraise.legal import drafts, signing, tasks
+from crowdraise.jobs.models import Job
+from crowdraise.legal import drafts, review, signing, tasks
 from crowdraise.legal.documents import digest
 from crowdraise.legal.models import ContractTemplate, ESignEnvelope
 from crowdraise.onboarding.models import AccreditationCheck
@@ -66,6 +67,7 @@ def test_two_approvals_and_verified_completion_gate_funding(monkeypatch: Any, se
     ContractTemplate.objects.create(
         key="fixture",
         version=1,
+        status="approved",
         title="Fixture only",
         instrument=contract.terms_snapshot["instrument"],
         body=body,
@@ -95,6 +97,7 @@ def test_two_approvals_and_verified_completion_gate_funding(monkeypatch: Any, se
     with pytest.raises(DomainError, match="Both parties"):
         signing.send(founder, contract.pk)
     drafts.decide(investor, contract.pk, version.number, version.pdf_sha256)
+    review.run(Job.objects.get(kind="legal.review_version", target_id=version.pk))
     sent, envelope = signing.send(founder, contract.pk)
     assert sent.status == "PENDING_SIGNATURES"
 

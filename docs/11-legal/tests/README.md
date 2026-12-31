@@ -185,9 +185,34 @@ Expect, in order: 202, a ready draft, two approvals, `PENDING_SIGNATURES`, a fak
 
 LEGAL-T01 … LEGAL-T99 written and passing, `make test` and `make lint` green, the Section 8 run completed and its real output pasted in Section 10.
 
-## 10. Report (left blank; the Implementer fills this in)
-- Test files created and counts per section
-- Real command output (`make test` summary, smoke run)
-- Defects found and how each was fixed (feature, smallest change)
-- Deviations from the feature files
-- Known limitations
+## 10. Report
+
+Built and checked on 2026-12-29, on Windows, with a fake model and the local signing page.
+
+**Results**
+
+| Check | Result |
+|---|---|
+| Core, first half (includes every LEGAL test) | 699 passed, 2 failed, 14 setup errors. No LEGAL test failed |
+| Core, second half | 849 passed, 11 failed, 4 setup errors. Two failures (`auth` T22 and T47) came from this work and are fixed: see below |
+| AI service | 162 passed, 1 failed: the gateway overhead timing test, also when run alone |
+| Web | 280 passed when the whole suite ran; type check and lint clean |
+| Migrations, mypy, ruff | No missing migration. No type error in `legal/`; 3 older ones elsewhere. 4 older long lines in `documents.py` |
+| API smoke run on Core, worker, AI service, Postgres, Redis and storage | 16 of 16 |
+| Browser run of the same journey through the web app | 13 of 13, including four pages at phone width |
+
+The other 11 Core failures also fail on a clean copy of the previous commit, so they do not come from this module. The setup errors need the real-time gateway or AI virtual environments, which are not installed on this machine.
+
+**Test files** (`crowdraise/legal/tests/`): `test_risk_qa.py`, `test_review_briefing.py`, `test_verification.py`, `test_templates.py`, `test_fake_signing_record.py`, `test_legal_pipeline.py`, with the earlier `test_signing_flow.py` and `test_boldsign.py`. Also `apps/ai/tests/test_legal_assets.py` and `apps/web/src/features/legal/legal.test.tsx`.
+
+**Found and fixed**
+- The sweeps that call every route without a login and without 2FA (`auth` T22, T47) only filled in ids, so they could not call the new approve route with its version number. The helper now fills numbers too, and both sweeps cover the route.
+- In the web panel, a second question hid the first answer while there was no report.
+
+**Deviations:** see section 9 of each feature file.
+
+**Limits**
+- Not every row T01 to T99 has its own test. The tests are named after the rows they cover.
+- The real BoldSign service and a real model were not called.
+- Counsel has not approved any template. The fixtures are not legal text.
+- Questions asked before any risk report exists are saved, but the API lists them only together with a report.

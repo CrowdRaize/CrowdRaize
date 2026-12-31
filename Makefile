@@ -7,7 +7,7 @@ PY_APPS      := apps/core apps/ai apps/realtime apps/poc-runtime
 SERVICES     := postgres redis chroma clamav minio mailpit
 APP_SERVICES := core worker beat ai realtime poc-runtime
 
-.PHONY: seed migrate up up-app down logs ps worker beat test test-core test-ai test-rt test-poc-runtime test-ai-live rag-eval rag-eval-live qa-docs qa-poc qa-live lint fmt check-env env-file security s3-cors
+.PHONY: seed seed-kb migrate up up-app down logs ps worker beat test test-core test-ai test-rt test-poc-runtime test-ai-live rag-eval rag-eval-live qa-docs qa-poc qa-live lint fmt check-env env-file security s3-cors
 
 .PHONY: smoke-core-docker
 
@@ -56,6 +56,10 @@ s3-cors: env-file
 ## Seed data (PLAT-F19): demo users for development. Needs SEED_PASSWORD in infra/.env.
 seed: env-file
 	cd apps/core && ALLOW_SEED=true uv run --env-file ../../$(ENV_FILE) python manage.py seed --profile demo
+
+# Curated knowledge base (MENT-F01). Needs the AI service and a worker; safe to run again.
+seed-kb: env-file
+	cd apps/core && uv run --env-file ../../$(ENV_FILE) python manage.py seed_kb
 
 migrate: env-file
 	cd apps/core && uv run --env-file ../../$(ENV_FILE) python manage.py migrate

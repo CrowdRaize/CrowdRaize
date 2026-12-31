@@ -13,16 +13,17 @@ from django.db import IntegrityError, transaction
 from django.db.models import Max
 from django.utils import timezone
 
-from crowdraise import deals
+from crowdraise import deals, events
 from crowdraise.accounts.models import User
 from crowdraise.audit import services as audit
 from crowdraise.contracts import constants, selectors, services
 from crowdraise.contracts.models import Contract
-from crowdraise.contracts.realtime import publish_contract_state
 from crowdraise.contracts.transitions import Actor
-from crowdraise.deals.models import DealMessage, DealOffer, SenderKind
+from crowdraise.deals.models import DealMessage, DealOffer
 from crowdraise.deals.offers import format_pct
 from crowdraise.files import storage
+from crowdraise.legal import free_text, limits, review, templates, verification
+from crowdraise.legal.constants import DRAFTS_PER_DAY
 from crowdraise.legal.documents import (
     DISCLAIMER,
     REVIEWED_DISCLAIMER,
@@ -42,7 +43,7 @@ from crowdraise.legal.models import (
     ESignEnvelope,
 )
 from crowdraise.notifications import notify
-from crowdraise.platform import ai, money, rt
+from crowdraise.platform import ai, money, rt, settings_service
 from crowdraise.platform.errors import DomainError
 
 logger = structlog.get_logger(__name__)
@@ -72,7 +73,7 @@ def approve_template(
     if evidence.kind != "template_approval" or approved_at > timezone.localdate():
         raise DomainError("template_invalid", "A valid counsel approval record is required.", 422)
     version = ContractTemplate.objects.filter(key=key).aggregate(latest=Max("version"))["latest"] or 0
-    if ContractTemplate.objects.filter(instrument=instrument, retired_at__isnull=True).exists():
+    if templates.active_for(instrument) is not None:
         raise DomainError("instrument_template_exists", "Retire the active template before replacing it.", 409)
     try:
         with transaction.atomic():
@@ -82,6 +83,8 @@ def approve_template(
                 instrument=instrument,
                 title=title,
                 body=body,
+                status=ContractTemplate.Status.APPROVED,
+                created_by=user,
                 counsel_name=counsel_name,
                 counsel_firm=counsel_firm,
                 approved_at=approved_at,
@@ -106,20 +109,7 @@ def approve_template(
 
 @transaction.atomic
 def retire_template(user: User, template_id: UUID, reason: str) -> None:
-    row = ContractTemplate.objects.select_for_update().filter(pk=template_id).first()
-    if row is None:
-        raise DomainError("not_found", "Not found.", 404)
-    if row.retired_at is not None:
-        return
-    row.retired_at = timezone.now()
-    row.save(update_fields=["retired_at", "updated_at"])
-    audit.record(
-        actor=user,
-        action="legal.template_retired",
-        target_type="contract_template",
-        target_id=row.pk,
-        reason=reason,
-    )
+    templates.retire(user, templates.get(template_id).key, reason)
 
 
 def participant(user: User, contract_id: UUID, *, lock: bool = False) -> Contract:
@@ -160,12 +150,26 @@ def _disclaimer_for(version: ContractVersion) -> str:
 
 
 def verified_pdf(version: ContractVersion) -> bytes:
+    """Check the version again from the database, not from its stored results, and return its PDF."""
+    numbers = verification.verify_numbers(version.contract.terms_snapshot, version.content, [])
+    if not numbers["passed"]:
+        raise DomainError(
+            "numeric_mismatch",
+            "The contract text does not match the agreed numbers.",
+            422,
+            {"mismatches": numbers["mismatches"]},
+        )
     if version.template is not None and version.draft_source == ContractVersion.DraftSource.TEMPLATE_APPROVED:
-        if digest(version.template.body.encode()) != version.template.text_hash:
+        if not templates.is_intact(version.template):
             raise DomainError("template_diff", "The approved template has changed.", 422)
-        regenerated = render_text(version.contract, version.template.body)
+        regenerated = _render_template(version.contract, version.template, version.free_text)
         if regenerated != version.content:
-            raise DomainError("numeric_mismatch", "The draft no longer matches the approved template and deal.", 422)
+            raise DomainError(
+                "template_diff",
+                "The draft no longer matches the approved template and deal.",
+                422,
+                {"differences": verification.diff_text(regenerated, version.content)["differences"]},
+            )
     else:
         regenerated = version.content
     pdf = storage.read_bytes(version.pdf_document)
@@ -225,6 +229,9 @@ def _try_ai_clauses(
     transcript: list[dict[str, Any]],
     rejected_offers: list[dict[str, Any]],
     exact_equity_pct: str | None,
+    *,
+    previous: ContractVersion | None = None,
+    issues: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]] | None:
     """Ask the AI gateway to draft structured clauses from final agreed terms & transcript. Returns None on fallback."""
     if os.environ.get("PROVIDER_LLM", getattr(settings, "PROVIDER_MODE", "fake")) == "fake":
@@ -254,10 +261,13 @@ def _try_ai_clauses(
             {"source": "negotiation_transcript", "content": json.dumps(transcript[-80:])},
             {"source": "rejected_or_superseded_offers", "content": json.dumps(rejected_offers)},
         ]
+        if previous is not None:
+            blocks.append({"source": "previous_clauses", "content": json.dumps(previous.clauses)})
+            blocks.append({"source": "review_issues", "content": json.dumps(issues)})
         result = ai.structured(
             "contract_draft_generate",
             "contract_draft_generate",
-            "v1",
+            "v1" if previous is None else "v2",
             "ai/contract_draft.v1",
             user=None,
             input={},
@@ -325,8 +335,33 @@ def _validate_clauses(raw_clauses: Any) -> list[dict[str, Any]]:
     return cleaned
 
 
-def _clauses_from_template(contract: Contract, template_body: str) -> list[dict[str, Any]]:
-    rendered = render_text(contract, template_body)
+_KIND_CATEGORY = {
+    "parties": "parties",
+    "investment_terms": "investment",
+    "funding_schedule": "investment",
+    "milestones_schedule": "milestones",
+}
+
+
+def _render_template(contract: Contract, template: ContractTemplate, free_values: dict[str, str]) -> str:
+    return render_text(contract, template.body, free_values if template.clauses else None)
+
+
+def _clauses_from_template(
+    contract: Contract, template: ContractTemplate, free_values: dict[str, str]
+) -> list[dict[str, Any]]:
+    if template.clauses:
+        return [
+            {
+                "id": f"{clause['kind']}-{clause['number']}".replace("_", "-"),
+                "title": f"{clause['number']}. {clause['heading']}",
+                "category": _KIND_CATEGORY.get(clause["kind"], "legal"),
+                "body": render_text(contract, clause["body"], free_values, with_summary=False),
+                "ai_written": bool(clause.get("free_text_keys")),
+            }
+            for clause in template.clauses
+        ]
+    rendered = render_text(contract, template.body)
     paragraphs = [p.strip() for p in rendered.split("\n\n") if p.strip()]
     clauses = []
     for idx, para in enumerate(paragraphs, start=1):
@@ -346,6 +381,32 @@ def _notify_dashboard(contract: Contract, reason: str) -> None:
         rt.publish(f"dashboard:{uid}", "dashboard.invalidate", {"reason": reason})
 
 
+def _checks(
+    contract: Contract,
+    content: str,
+    clauses: list[dict[str, Any]],
+    template: ContractTemplate | None,
+    free_values: dict[str, str],
+) -> dict[str, Any]:
+    """The code checks and the hash stored with a new version (LEGAL-F04)."""
+    exact = _exact_accepted_equity(contract)
+    canonical = json.dumps(
+        {"title": contract.title, "content": content, "clauses": clauses},
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return {
+        "sha256": digest(canonical.encode()),
+        "numeric_check": verification.verify_numbers(
+            contract.terms_snapshot, content, clauses, extra_pct=[exact] if exact is not None else []
+        ),
+        "template_diff": verification.diff_text(_render_template(contract, template, free_values), content)
+        if template
+        else None,
+    }
+
+
 @transaction.atomic
 def create_draft(user: User, contract_id: UUID, *, regenerate: bool = False) -> ContractVersion:
     contract = participant(user, contract_id, lock=True)
@@ -353,19 +414,27 @@ def create_draft(user: User, contract_id: UUID, *, regenerate: bool = False) -> 
     existing = latest(contract)
     if existing and not regenerate:
         return existing
+    generated = (
+        ContractVersion.objects.filter(contract=contract, draft_round=1, created_at__gte=limits.day_start())
+        .exclude(draft_source=ContractVersion.DraftSource.MANUAL_EDIT)
+        .count()
+    )
+    limits.require_below(generated, DRAFTS_PER_DAY, "This contract has reached today's limit of generated drafts.")
 
     transcript = _transcript_for(contract)
     exact_equity = _exact_accepted_equity(contract)
-    template = ContractTemplate.objects.filter(
-        instrument=contract.terms_snapshot["instrument"],
-        retired_at=None,
-    ).first()
+    template = templates.active_for(contract.terms_snapshot["instrument"])
+    free_values: dict[str, str] = {}
+    # In `template_only` mode a new draft comes from the template too: only counsel's text may be used.
+    template_only = settings_service.get("LEGAL_DRAFTING_MODE") == "template_only"
 
-    if template is not None and not regenerate:
-        if digest(template.body.encode()) != template.text_hash:
+    if template is not None and (template_only or not regenerate):
+        if not templates.is_intact(template):
             raise DomainError("template_diff", "The approved template has changed.", 422)
-        content = render_text(contract, template.body)
-        clauses = _clauses_from_template(contract, template.body)
+        templates.check_mapping(template, contract.terms_snapshot)
+        free_values = free_text.write(contract, template, user)
+        content = _render_template(contract, template, free_values)
+        clauses = _clauses_from_template(contract, template, free_values)
         draft_source = ContractVersion.DraftSource.TEMPLATE_APPROVED
         ai_generated = False
         review_status = ContractVersion.ReviewStatus.LEGALLY_REVIEWED_DRAFT
@@ -416,10 +485,13 @@ def create_draft(user: User, contract_id: UUID, *, regenerate: bool = False) -> 
         pdf_document=document,
         pdf_sha256=digest(pdf),
         checks_completed_at=now,
+        free_text=free_values,
+        **_checks(contract, content, clauses, template, free_values),
     )
     Contract.objects.filter(pk=contract.pk).update(
         version=number,
         clauses=clauses,
+        review_report={},
         template_key=template.key if template else "ai_generated",
         template_version=template.version if template else None,
     )
@@ -430,6 +502,7 @@ def create_draft(user: User, contract_id: UUID, *, regenerate: bool = False) -> 
         target_id=contract.pk,
         data={"version": number, "draft_source": draft_source, "ai_generated": ai_generated},
     )
+    review.start(row, user)
     _notify_dashboard(contract, "contract_draft_generated")
     return row
 
@@ -481,8 +554,9 @@ def update_clauses(
         pdf_document=document,
         pdf_sha256=digest(pdf),
         checks_completed_at=now,
+        **_checks(contract, content, cleaned, None, {}),
     )
-    Contract.objects.filter(pk=contract.pk).update(version=number, clauses=cleaned)
+    Contract.objects.filter(pk=contract.pk).update(version=number, clauses=cleaned, review_report={})
     audit.record(
         actor=user,
         action="legal.draft_clauses_updated",
@@ -498,8 +572,93 @@ def update_clauses(
         path=f"/contracts/{contract.pk}",
         dedupe_key=f"legal.clauses:{contract.pk}:v{number}",
     )
+    review.start(row, user)
     _notify_dashboard(contract, "contract_clauses_updated")
     return row
+
+
+def redraft(version: ContractVersion, issues: list[dict[str, Any]]) -> ContractVersion | None:
+    """One automatic second round for an AI draft whose review failed (LEGAL-F03). `None` leaves the draft as it is:
+    the AI gave no usable text, or a party has acted on this version in the meantime."""
+    contract = Contract.objects.select_related("founder", "investor", "startup", "deal").get(pk=version.contract_id)
+    clauses = _try_ai_clauses(
+        contract,
+        _transcript_for(contract),
+        _rejected_offers_for(contract),
+        _exact_accepted_equity(contract),
+        previous=version,
+        issues=issues,
+    )
+    if clauses is None:
+        return None
+    content = render_clauses_text(contract, clauses, ai_generated=True)
+    checks = _checks(contract, content, clauses, None, {})
+    if not checks["numeric_check"]["passed"]:
+        return None
+    pdf = render_pdf(contract.title, content, disclaimer=DISCLAIMER)
+    with transaction.atomic():
+        contract = Contract.objects.select_for_update().get(pk=contract.pk)
+        current = latest(contract)
+        if current is None or current.pk != version.pk or contract.status != constants.DRAFT or contract.on_hold:
+            return None
+        if current.approvals.exists():
+            return None
+        now = timezone.now()
+        current.superseded_at = now
+        current.save(update_fields=["superseded_at", "updated_at"])
+        number = current.number + 1
+        row = ContractVersion.objects.create(
+            contract=contract,
+            number=number,
+            content=content,
+            clauses=clauses,
+            draft_source=ContractVersion.DraftSource.AI_GENERATED,
+            draft_round=2,
+            ai_generated=True,
+            legal_review_status=ContractVersion.ReviewStatus.UNREVIEWED_AI_DRAFT,
+            change_summary=f"Second AI draft. It addresses {len(issues)} issue(s) from the AI review.",
+            created_by=current.created_by,
+            transcript_message_count=current.transcript_message_count,
+            pdf_document=storage.put_bytes(
+                contract.founder, "contract_pdf", f"contract-{contract.pk}-{number}.pdf", pdf, "application/pdf"
+            ),
+            pdf_sha256=digest(pdf),
+            checks_completed_at=now,
+            **checks,
+        )
+        Contract.objects.filter(pk=contract.pk).update(version=number, clauses=clauses, review_report={})
+        audit.record(
+            actor=None,
+            action="legal.draft_generated",
+            target_type="contract",
+            target_id=contract.pk,
+            data={"version": number, "draft_source": row.draft_source, "ai_generated": True, "round": 2},
+        )
+        review.start(row, current.created_by or contract.founder)
+        _notify_dashboard(contract, "contract_draft_generated")
+    return row
+
+
+def return_to_negotiation(
+    contract: Contract, version: ContractVersion | None, *, actor: User, engine_actor: Actor, reason: str
+) -> ContractChangeRequest | None:
+    """Cancel the draft contract and reopen its deal. Call it in a transaction, with the contract row locked."""
+    services.transition(contract.pk, "cancel", actor=engine_actor, payload={"reason": "request_changes"})
+    deals.reopen_for_changes(contract.deal, actor=actor, reason=reason)
+    events.emit(
+        "contract.changes_requested",
+        {
+            "contract_id": str(contract.pk),
+            "deal_id": str(contract.deal_id),
+            "party": selectors.party_of(actor, contract) or "admin",
+        },
+        dedupe_key=f"contract.changes_requested:{contract.pk}",
+    )
+    if version is None:
+        return None
+    version.superseded_at = timezone.now()
+    version.save(update_fields=["superseded_at", "updated_at"])
+    return ContractChangeRequest.objects.create(version=version, requested_by=actor, reason=reason)
 
 
 @transaction.atomic
@@ -519,6 +678,7 @@ def decide(
     party = selectors.party_of(user, contract)
     if not reason:
         verified_pdf(version)
+        review.require_not_failed(version)
         ContractApproval.objects.get_or_create(version=version, party=party, defaults={"approved_by": user})
         approved_parties = set(version.approvals.values_list("party", flat=True))
         if {"founder", "investor"} <= approved_parties:
@@ -540,24 +700,36 @@ def decide(
         else:
             notify(
                 selectors.counterpart(user, contract).pk,
-                "contract.state_changed",
+                "contract.approved",
                 body=f"{str(party).capitalize()} approved Contract v{version.number}. Your approval is needed.",
                 path=f"/contracts/{contract.pk}",
                 dedupe_key=f"legal.approved:{version.pk}:{party}",
             )
+        events.emit(
+            "contract.approved",
+            {"contract_id": str(contract.pk), "version": version.number, "party": party},
+            dedupe_key=f"contract.approved:{version.pk}:{party}",
+        )
+        rt.publish(
+            f"contract:{contract.pk}",
+            "contract.approvals",
+            {
+                "version": version.number,
+                "founder_approved": "founder" in approved_parties,
+                "investor_approved": "investor" in approved_parties,
+            },
+        )
         action = "legal.draft_approved"
     else:
-        services.transition(contract.pk, "cancel", actor=Actor.user(user), payload={"reason": "request_changes"})
-        deals.reopen_for_changes(contract.deal, actor=user, reason=reason)
-        version.superseded_at = timezone.now()
-        version.save(update_fields=["superseded_at", "updated_at"])
-        change = ContractChangeRequest.objects.create(version=version, requested_by=user, reason=reason)
+        return_to_negotiation(
+            contract, version, actor=user, engine_actor=Actor.user(user), reason=reason
+        )
         notify(
             selectors.counterpart(user, contract).pk,
             "contract.changes_requested",
             body=f"{str(party).capitalize()} requested contract changes: {reason[:300]}",
             path=f"/deals/{contract.deal_id}",
-            dedupe_key=f"legal.changes:{change.pk}",
+            dedupe_key=f"legal.changes:{contract.pk}",
         )
         action = "legal.draft_changes_requested"
     audit.record(
@@ -574,6 +746,9 @@ def decide(
 def version_shape(version: ContractVersion) -> dict[str, Any]:
     approvals_qs = list(version.approvals.select_related("approved_by").order_by("party"))
     approval_parties = [a.party for a in approvals_qs]
+    contract = version.contract
+    earlier = ContractApproval.objects.filter(version__contract=contract, version__number__lt=version.number)
+    reset = set(earlier.values_list("party", flat=True)) - set(approval_parties)
     return {
         "version": version.number,
         "content": version.content,
@@ -598,6 +773,15 @@ def version_shape(version: ContractVersion) -> dict[str, Any]:
         "finalized_at": version.finalized_at.isoformat().replace("+00:00", "Z") if version.finalized_at else None,
         "transcript_message_count": version.transcript_message_count,
         "pdf_sha256": version.pdf_sha256,
+        "sha256": version.sha256,
+        "numeric_check": version.numeric_check,
+        "template_diff": version.template_diff,
+        "checks_complete": version.review_report is not None,
+        "review_report": review.counts(version.review_report),
+        "hold": {"active": contract.on_hold, "source": contract.hold_source or None},
+        "approvals_reset_for": sorted(reset),
+        "legal_disclaimer": True,
+        "disclaimer": DISCLAIMER,
         "scan_status": version.pdf_document.scan_status,
         "approvals": approval_parties,
         "approval_details": [
@@ -614,7 +798,7 @@ def version_shape(version: ContractVersion) -> dict[str, Any]:
 def list_versions(user: User, contract_id: UUID) -> list[dict[str, Any]]:
     contract = selectors.for_participant(user, contract_id, allow_admin=True)
     rows = (
-        ContractVersion.objects.select_related("pdf_document", "created_by", "template")
+        ContractVersion.objects.select_related("pdf_document", "created_by", "template", "contract")
         .prefetch_related("approvals__approved_by")
         .filter(contract=contract)
         .order_by("-number")

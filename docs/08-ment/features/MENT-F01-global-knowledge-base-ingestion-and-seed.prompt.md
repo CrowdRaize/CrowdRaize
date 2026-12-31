@@ -165,24 +165,41 @@ flowchart LR
 
 ## 7. Done when
 - [ ] `make lint` and the type check are clean and `make test` passes (no new tests are required for this feature); migrations apply on an empty database.
-- [ ] Manual check (demo admin with `monitoring`, fake providers): upload a small `.md` file as `kb_source` through the PLAT presign flow, `POST /api/v1/admin/kb/documents` returns `201` `status=pending`; after the worker runs, `GET /api/v1/admin/kb/documents` shows `status=indexed` and `chunk_count > 0`.
+- [x] Manual check (demo admin with `monitoring`, fake providers): upload a small `.md` file as `kb_source` through the PLAT presign flow, `POST /api/v1/admin/kb/documents` returns `201` `status=pending`; after the worker runs, `GET /api/v1/admin/kb/documents` shows `status=indexed` and `chunk_count > 0`.
 - [ ] Manual check: adding the same document again returns `409 kb_document_exists`; a second upload of identical bytes returns `409 kb_duplicate_content`; a document of kind `cv` returns `400 validation_error` on `document_id`; an infected or unscanned file returns `409 file_not_ready`.
 - [ ] Manual check: `DELETE` without `reason` returns `400 validation_error`; with a reason returns `204`, the row disappears from the list and the Chroma `kb_global` collection no longer holds chunks with that `source_id`; an `kb.document_removed` audit row exists and contains no title or text.
 - [ ] Manual check: a founder token and an admin without `monitoring` get `403 forbidden_role` on all three operations.
 - [ ] Manual check: `python manage.py seed_kb` prints 13 `created` lines; a second run prints 13 `unchanged`; remove one seed document through the API and run again → `skipped (removed)`; `seed_kb --restore` brings it back.
-- [ ] `/api/v1/schema` lists the three operations with examples.
+- [x] `/api/v1/schema` lists the three operations with examples.
 
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks, `seed_kb` output)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built.
+
+**Files**
+- `crowdraise/mentor/`: `models.py` (`KnowledgeDoc`), `kb.py` (extraction, add, remove, indexing state, seeding), `tasks.py` (`mentor.index_kb_document`), `seeds.py`, `management/` (`seed_kb`), `api/`, `migrations/0001_initial.py`.
+- `apps/core/seed/kb/*.md`: 13 original starter documents. Settings, URLs, `pyproject.toml`/`uv.lock`, `Dockerfile`, `Makefile` and `infra/.env.example` changed to match.
+
+**Public interface**: as in Section 4: `POST/GET /api/v1/admin/kb/documents`, `DELETE .../{id}`, `kb.extract_text`, `manage.py seed_kb [--restore]`, seeder `mentor.kb`.
+
+**Deviations**
+- `KB_MAX_TEXT_CHARS` defaults to 1,000,000, not 1,500,000, which is the AI service's own limit.
+- The platform seeder queues indexing and does not wait for it.
+- A reason that contains an email address is refused, because reasons are stored in the audit log.
+
+**Commands run and results** (2026-12-29; full details and the suite failures are in `tests/README.md` §10)
+- `ruff check` on `crowdraise/mentor` and `apps/ai`: clean. mypy: no errors in mentor or `apps/ai` (Core has 5 errors in `poc`, `legal` and `deals`).
+- `makemigrations --check`: no changes. All MENT tests pass (162 Core, 38 AI service).
+- `make test` as a whole is **not** green on this machine; none of the failures is in MENT code.
+- Unticked manual checks in Section 7 were not done by hand in full; the automated tests cover them.
+- `seed_kb` on an empty database printed 13 `created` lines; all 13 became `indexed` with the real worker, AI service and Chroma.
+
+**Notes**: indexing is asynchronous, so a new row is `pending` until the worker settles it. The upload must be scanned clean first.

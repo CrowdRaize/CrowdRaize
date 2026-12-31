@@ -15,11 +15,26 @@ from rest_framework.views import APIView
 from crowdraise.accounts.models import User
 from crowdraise.auth.permissions import IsActiveUser, IsSuperAdmin, RequiresMfa
 from crowdraise.contracts.constants import INSTRUMENT_LABELS
+from crowdraise.contracts.models import Contract
 from crowdraise.contracts.selectors import admin_areas, for_participant, party_of
 from crowdraise.files import storage
-from crowdraise.legal import drafts, signing
+from crowdraise.legal import briefing, drafts, records, review, signing
 from crowdraise.legal.boldsign import InvalidSignature, parse_webhook
-from crowdraise.legal.models import ContractVersion, ESignEnvelope
+from crowdraise.legal.models import ContractVersion, DealRecord, ESignEnvelope
+from crowdraise.legal.risk_api import (
+    JobStartedSerializer,
+    LabelsSerializer,
+    RiskQuestionView,
+    RiskView,
+    errors,
+)
+from crowdraise.legal.template_api import (
+    AdminTemplateApproveView,
+    AdminTemplatesView,
+    AdminTemplateVersionsView,
+    AdminTemplateView,
+    PublicTemplatesView,
+)
 from crowdraise.onboarding.eligibility import require_financial_eligibility
 from crowdraise.platform.errors import DomainError
 from crowdraise.platform.idempotency import idempotent
@@ -59,12 +74,56 @@ class ClauseInput(serializers.Serializer[Any]):
 
 
 class DraftClausesInput(serializers.Serializer[Any]):
-    clauses = ClauseInput(many=True, min_length=1, max_length=30)
+    clauses = serializers.ListField(child=ClauseInput(), min_length=1, max_length=30)
     change_summary = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
 
 class DraftGenerateInput(serializers.Serializer[Any]):
     regenerate = serializers.BooleanField(required=False, default=False)
+
+
+class DeadlineSerializer(serializers.Serializer[Any]):
+    label = serializers.CharField()  # type: ignore[assignment]  # name fixed by the API
+    date = serializers.CharField()
+
+
+class BriefingSerializer(LabelsSerializer):
+    contract_id = serializers.UUIDField()
+    contract_version = serializers.IntegerField()
+    party = serializers.CharField()
+    protections = serializers.ListField(child=serializers.CharField())
+    obligations = serializers.ListField(child=serializers.CharField())
+    risks = serializers.ListField(child=serializers.CharField())
+    deadlines = DeadlineSerializer(many=True)
+    scenarios = serializers.ListField(child=serializers.DictField(child=serializers.CharField()))
+    plain_text = serializers.CharField()
+    reading_ease = serializers.FloatField()
+    readability_ok = serializers.BooleanField()
+    created_at = serializers.DateTimeField()
+
+
+class RecordSignatureSerializer(serializers.Serializer[Any]):
+    party = serializers.CharField()
+    signed_at = serializers.CharField(allow_null=True)
+
+
+class RecordSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    contract_id = serializers.UUIDField()
+    deal_id = serializers.UUIDField()
+    summary_version = serializers.IntegerField()
+    contract_version = serializers.IntegerField()
+    contract_version_sha256 = serializers.CharField()
+    summary_snapshot = serializers.DictField()
+    template = serializers.DictField(allow_null=True)
+    fees = serializers.DictField()
+    signatures = RecordSignatureSerializer(many=True)
+    signed_pdf_sha256 = serializers.CharField()
+    envelope_id = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    immutable = serializers.BooleanField()
+    legal_disclaimer = serializers.BooleanField()
+    disclaimer = serializers.CharField()
 
 
 class SigningUrlInput(serializers.Serializer[Any]):
@@ -79,6 +138,26 @@ def _draft(version: ContractVersion | None) -> dict[str, Any]:
     if version is None or version.superseded_at is not None:
         return {"status": "none"}
     return {"status": "ready", **drafts.version_shape(version)}
+
+
+class PdfQuery(serializers.Serializer[Any]):
+    version = serializers.IntegerField(min_value=1, required=False)
+    signed = serializers.BooleanField(required=False, default=False)
+
+
+def _readable(user: User, contract_id: UUID) -> Contract:
+    """The contract for its parties and for admins with the `contracts` area. Everyone else gets 404."""
+    contract = for_participant(user, contract_id)
+    if party_of(user, contract) is None and "contracts" not in admin_areas(user):
+        raise DomainError("not_found", "Not found.", 404)
+    return contract
+
+
+def _record(contract: Contract) -> DealRecord:
+    record = DealRecord.objects.select_related("signed_pdf").filter(contract=contract).first()
+    if record is None:
+        raise DomainError("not_found", "This contract has no signed record yet.", 404)
+    return record
 
 
 class TemplateView(APIView):
@@ -155,11 +234,77 @@ class DraftPdfView(APIView):
     @extend_schema(responses={200: dict})
     def get(self, request: Request, contract_id: UUID) -> Response:
         user = _user(request)
-        version = drafts.latest(drafts.participant(user, contract_id))
+        contract = _readable(user, contract_id)
+        query = PdfQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        if query.validated_data["signed"]:
+            record = _record(contract)
+            url, expires = storage.presign_download(record.signed_pdf, user)
+            return Response(
+                {
+                    "version": record.contract_version,
+                    "url": url,
+                    "expires_at": expires,
+                    "sha256": record.signed_pdf_sha256,
+                    "signed": True,
+                }
+            )
+        number = query.validated_data.get("version")
+        version = drafts.latest(contract)
+        if number is not None:
+            version = ContractVersion.objects.filter(contract=contract, number=number).first()
+            if version is None:
+                raise DomainError("not_found", "Not found.", 404)
         if version is None:
             raise DomainError("draft_not_ready", "There is no current draft PDF.", 404)
         url, expires = storage.presign_download(version.pdf_document, user)
-        return Response({"url": url, "expires_at": expires, "pdf_sha256": version.pdf_sha256})
+        return Response(
+            {
+                "version": version.number,
+                "url": url,
+                "expires_at": expires,
+                "pdf_sha256": version.pdf_sha256,
+                "sha256": version.pdf_sha256,
+            }
+        )
+
+
+class DraftReviewView(APIView):
+    permission_classes = [IsActiveUser]
+
+    @extend_schema(
+        operation_id="legal_review_restart",
+        summary="Start the AI review of the current draft again after it failed",
+        request=None,
+        responses={202: JobStartedSerializer, **errors("not_found", "not_draft", "already_reviewed")},
+    )
+    def post(self, request: Request, contract_id: UUID) -> Response:
+        job = review.restart(_user(request), contract_id)
+        return Response({"job_id": job.pk, "status": job.status}, status=202)
+
+
+class BriefingView(APIView):
+    permission_classes = [IsActiveUser]
+
+    @extend_schema(
+        operation_id="legal_briefing_get",
+        summary="Your own private briefing on the contract",
+        responses={200: BriefingSerializer, **errors("not_found")},
+    )
+    def get(self, request: Request, contract_id: UUID) -> Response:
+        return Response(BriefingSerializer(briefing.get(_user(request), contract_id)).data)
+
+
+class RecordView(APIView):
+    permission_classes = [IsActiveUser]
+
+    @extend_schema(
+        operation_id="legal_record_get",
+        summary="The permanent record of the signed deal",
+        responses={200: RecordSerializer, **errors("not_found")},
+    )
+    def get(self, request: Request, contract_id: UUID) -> Response:
+        return Response(RecordSerializer(records.shape(_record(_readable(_user(request), contract_id)))).data)
 
 
 class DraftDecisionView(APIView):
@@ -296,6 +441,24 @@ class WebhookView(APIView):
 
 
 urlpatterns = [
+    path("contracts/<uuid:contract_id>/draft/review", DraftReviewView.as_view(), name="contract-draft-review"),
+    path("contracts/<uuid:contract_id>/briefing", BriefingView.as_view(), name="contract-briefing"),
+    path("contracts/<uuid:contract_id>/record", RecordView.as_view(), name="contract-record"),
+    path("contract-templates", PublicTemplatesView.as_view(), name="contract-templates"),
+    path("admin/contract-templates", AdminTemplatesView.as_view(), name="admin-contract-templates"),
+    path("admin/contract-templates/<uuid:template_id>", AdminTemplateView.as_view(), name="admin-contract-template"),
+    path(
+        "admin/contract-templates/<uuid:template_id>/versions",
+        AdminTemplateVersionsView.as_view(),
+        name="admin-contract-template-versions",
+    ),
+    path(
+        "admin/contract-templates/<uuid:template_id>/versions/<int:version>/approve",
+        AdminTemplateApproveView.as_view(),
+        name="admin-contract-template-approve-version",
+    ),
+    path("deals/<uuid:deal_id>/legal/risk", RiskView.as_view(), name="legal-risk"),
+    path("deals/<uuid:deal_id>/legal/risk/questions", RiskQuestionView.as_view(), name="legal-risk-questions"),
     path("admin/contract-templates/approve", TemplateView.as_view(), name="legal-template-approve"),
     path(
         "admin/contract-templates/<uuid:template_id>/retire", RetireTemplateView.as_view(), name="legal-template-retire"

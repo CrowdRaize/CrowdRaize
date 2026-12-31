@@ -174,6 +174,8 @@ export function useRoomLive(dealId: string, myParty: Party | undefined): RoomLiv
       void qc.invalidateQueries({ queryKey: k.outputs(dealId) });
     } else if (e.type === "agent.failed") {
       setAgentError(String(e.data.code ?? "internal_error"));
+    } else if (e.type === "legal.risk_ready") {
+      void qc.invalidateQueries({ queryKey: [...k.one(dealId), "legal"] });
     } else if (e.type === "positions.updated") {
       void qc.invalidateQueries({ queryKey: k.positions(dealId) });
     }

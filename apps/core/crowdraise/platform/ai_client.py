@@ -178,6 +178,28 @@ class FakeAIClient(AIClient):
                 {"event": "meta", **meta},
                 {"event": "done", **done},
             ]
+        if path == "/v1/mentor/answer":
+            due = bool(json.get("followup_refs"))
+            return {
+                "answer": "FAKE answer",
+                "steps": [
+                    {
+                        "text": "Interview 10 customers this week",
+                        "measurable_outcome": "10 interviews logged by Friday",
+                        "ref": None,
+                    }
+                ],
+                "follow_up": "FAKE follow-up?" if due else None,
+                "route": "kb",
+                "confidence": 0.9,
+                "citations": [],
+                **{**response, "advisory_scope": "information_only", "prompt_id": "mentor_answer"},
+            }
+        if path == "/v1/mentor/memory":
+            return {
+                "summary": "FAKE summary",
+                **{**response, "prompt_id": "mentor_memory", "prompt_version": "v1"},
+            }
         if path == "/v1/llm/stream":
             return [{"event": "token", "text": f"FAKE:{task}"}, {"event": "done", **response}]
         return None

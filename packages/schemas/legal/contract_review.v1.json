@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "contract review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "issues"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clause_id",
+          "severity",
+          "category",
+          "explanation"
+        ],
+        "properties": {
+          "clause_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "category": {
+            "enum": [
+              "consistency",
+              "missing_protection",
+              "ambiguity",
+              "unfair_term",
+              "legal_risk",
+              "structure",
+              "other"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "summary": "The contract matches the agreed terms.",
+      "issues": []
+    },
+    {
+      "summary": "One clause contradicts the terms.",
+      "issues": [
+        {
+          "clause_id": "equity-allocation",
+          "severity": "high",
+          "category": "consistency",
+          "explanation": "The clause gives a different share than the agreed terms."
+        }
+      ]
+    }
+  ]
+}

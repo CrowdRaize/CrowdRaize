@@ -109,14 +109,26 @@ flowchart LR
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built. Built on top of the drafting and BoldSign code that was already there. Its routes, clause editing and screens still work as before.
+
+**Files** (in `crowdraise/legal/`)
+- `template_spec.py` (validator), `templates.py`, `template_api.py`; new `ContractTemplate` columns.
+
+**Public interface**
+- `GET/POST /admin/contract-templates`, `GET/PATCH .../{id}`, `POST .../{id}/versions`, `POST .../{id}/versions/{v}/approve`, `POST .../{id}/retire`, `GET /contract-templates`, `legal.template_terms(instrument)`.
+
+**Deviations**
+- The older `POST /admin/contract-templates/approve` (a plain text body, approved when it is made) still works. `template_terms` returns `None` for such a template, so NEGO uses its defaults.
+- Approving version 2 of a key retires version 1. The spec left both approved and picked the highest.
+- The validator also reports `html_not_allowed`, `empty_clause`, `unknown_clause_kind` and `too_long`.
+
+**Results**
+- Real output for the whole module is in `tests/README.md` section 10.
+- The manual checks in section 7 are not ticked: they were not done by hand. The automated tests cover the behaviour described there, apart from the deviations above.

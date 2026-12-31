@@ -92,14 +92,25 @@ sequenceDiagram
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer (especially for ADMN-F10: exact names and return shapes of `get_review_report` and `return_to_parties`)
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built. Built on top of the drafting and BoldSign code that was already there. Its routes, clause editing and screens still work as before.
+
+**Files** (in `crowdraise/legal/`)
+- `review.py`; model `AiReviewHold`.
+
+**Public interface**
+- `legal.get_review_report(contract) -> dict | None` with `contract_id, version, draft_source, passed, summary, rounds[{round, issues[{id, clause_id, severity, category, explanation}]}], clauses[{id, title}]`; `legal.return_to_parties(contract, reason, actor)`. Both check no permission: the ADMN endpoint must.
+
+**Deviations**
+- The review places its own hold even when another one is active, because CNTR keeps one hold per source. Clearing the other hold then does not release the contract.
+- When an admin clears the hold, that version can be approved and sent although its review did not pass.
+
+**Results**
+- Real output for the whole module is in `tests/README.md` section 10.
+- The manual checks in section 7 are not ticked: they were not done by hand. The automated tests cover the behaviour described there, apart from the deviations above.

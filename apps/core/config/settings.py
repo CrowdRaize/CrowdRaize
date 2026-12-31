@@ -97,11 +97,13 @@ INSTALLED_APPS = [
     "crowdraise.payments",
     "crowdraise.funding",
     "crowdraise.milestones",
+    "crowdraise.marketplace",
     "crowdraise.dashboards",
     "crowdraise.integrations",
     "crowdraise.poc",
     "crowdraise.matching",
     "crowdraise.advisory",
+    "crowdraise.mentor",
 ]
 
 # Test-only models (PLAT-F04 step 6): installed when running under pytest, or when DJANGO_TEST_MODELS=true
@@ -148,6 +150,7 @@ TEMPLATES = [
 ]
 
 DATABASES = {"default": env.db("DATABASE_URL", default="postgres://crowdraise@localhost:5432/crowdraise")}
+DATABASES["default"]["ENGINE"] = "crowdraise.audit.db"  # PostgreSQL; appends audit entries just before COMMIT
 DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = 2
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -388,6 +391,10 @@ FUNDING_TIMER_RESUME_HOURS = env.int("FUNDING_TIMER_RESUME_HOURS", default=48)
 # Days the investor has to approve or reject submitted milestone evidence before it escalates (module rule 2).
 MILESTONE_REVIEW_DAYS = env.int("MILESTONE_REVIEW_DAYS", default=7)
 
+# --- Agent marketplace (MKT-F01) ---
+# The lowest price of a paid listing in minor units (MKT-A5): below it, card costs can exceed the 10% fee.
+MKT_MIN_PRICE_MINOR = env.int("MKT_MIN_PRICE_MINOR", default=500)
+
 EVALS_DIR = env.str("EVALS_DIR", default=str(BASE_DIR.parent / "ai" / "evals"))
 
 # --- PoC Runtime & Studio (POC-F04+) ---
@@ -411,6 +418,21 @@ def _poc_preview_signing_key() -> bytes:
 
 # --- Matchmaking & Discovery (MATCH-F02) ---
 MATCH_INLINE_RECOMPUTE_MAX = env.int("MATCH_INLINE_RECOMPUTE_MAX", default=2000)
+
+# --- Startup mentorship (MENT) ---
+# Longest text of one knowledge document. The AI service refuses to index more than 1,000,000 characters.
+KB_MAX_TEXT_CHARS = env.int("KB_MAX_TEXT_CHARS", default=1_000_000)
+KB_SEED_DIR = env.str("KB_SEED_DIR", default=str(BASE_DIR / "seed" / "kb"))
+KB_SEED_WAIT_SECONDS = env.int("KB_SEED_WAIT_SECONDS", default=60)
+MENTOR_MAX_QUESTION_CHARS = 2000  # the AI service has the same limit
+MENTOR_HISTORY_MESSAGES = 10
+MENTOR_PROMPT_VERSION = "v3"
+# Ask about items open for this many days, but not again within the cool-down (0 = in every answer).
+MENTOR_FOLLOWUP_DAYS = env.int("MENTOR_FOLLOWUP_DAYS", default=7)
+MENTOR_FOLLOWUP_COOLDOWN_HOURS = env.int("MENTOR_FOLLOWUP_COOLDOWN_HOURS", default=24)
+MENTOR_DEDUPE_THRESHOLD = env.float("MENTOR_DEDUPE_THRESHOLD", default=0.85)
+MENTOR_SUMMARY_BATCH = 20
+MENTOR_PROMPT_ITEMS_MAX = 20
 
 
 POC_PREVIEW_SIGNING_KEY: bytes = _poc_preview_signing_key()

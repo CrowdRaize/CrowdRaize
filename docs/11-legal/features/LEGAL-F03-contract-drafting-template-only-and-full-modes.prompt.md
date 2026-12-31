@@ -150,14 +150,28 @@ sequenceDiagram
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why, and the real `terms_snapshot` shape the adapter reads
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built. Built on top of the drafting and BoldSign code that was already there. Its routes, clause editing and screens still work as before.
+
+**Files** (in `crowdraise/legal/`)
+- `free_text.py`, changes in `drafts.py` and `documents.py`, `review.py`; task `contract_free_text`, prompt `contract_draft_generate/v2` for the second round.
+
+**Public interface**
+- `POST/GET /contracts/{id}/draft` and `GET .../versions` as before; new `POST .../draft/review` (start a failed review again); job `legal.review_version`.
+
+**Deviations**
+- Drafting stays synchronous (`201` with the draft), because the existing screens and tests rely on it. Only the review is a job.
+- No approved template does not stop drafting: the existing AI or code-built draft is used, so there is no `422 no_approved_template`. With an approved template, `template_only` mode always uses it.
+- There is no separate `contract_risk_scan` call and no required-clause check on AI drafts. The independent review and one automatic second round take that role.
+- `terms.normalize_terms` and `register_post_step` were not needed. The snapshot is read directly: summary term keys, `currency` and `fees{investor_pct, founder_pct}`.
+- Clauses are `{id, title, category, body}`, not `{number, heading, kind, ...}`. Clauses with AI-written text carry `ai_written`, without character positions.
+
+**Results**
+- Real output for the whole module is in `tests/README.md` section 10.
+- The manual checks in section 7 are not ticked: they were not done by hand. The automated tests cover the behaviour described there, apart from the deviations above.

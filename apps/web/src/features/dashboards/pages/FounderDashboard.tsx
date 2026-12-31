@@ -62,7 +62,7 @@ function actionsFor(data: Data, startupId: string): Action[] {
     else if (c.status === "PENDING_SIGNATURES") out.push({ ...base, key: `${base.key}-sign`, tag: "Signature", tone: "bg-surface-muted text-on-surface", when: "", title: `${c.investor.full_name} · contract to sign`, body: "Both parties need to sign before funding can start.", cta: "Review contract", sort: 0 });
     if (c.next_deadline?.due_at && !c.on_hold) {
       const d = c.next_deadline;
-      out.push({ ...base, key: `${base.key}-due`, tag: d.kind === "milestone" ? (d.overdue ? "Milestone overdue" : "Milestone due") : d.overdue ? "Payment overdue" : "Payment due", tone: d.overdue ? "bg-error-container text-on-error-container" : "bg-warning-container text-on-warning-container", when: `Due ${shortDate(d.due_at)}`, title: d.kind === "milestone" ? `Milestone ${d.seq}${c.current_milestone ? ` · ${c.current_milestone.title}` : ""}` : `${c.investor.full_name} · payment ${d.seq}`, body: d.kind === "milestone" ? "Submit evidence so the investor can review it." : "Waiting on the investor to send this payment.", cta: "Open contract", sort: d.overdue ? -1e15 : new Date(d.due_at as string).getTime() });
+      out.push({ ...base, to: d.kind === "milestone" ? `${base.to}?tab=milestones` : base.to, key: `${base.key}-due`, tag: d.kind === "milestone" ? (d.overdue ? "Milestone overdue" : "Milestone due") : d.overdue ? "Payment overdue" : "Payment due", tone: d.overdue ? "bg-error-container text-on-error-container" : "bg-warning-container text-on-warning-container", when: `Due ${shortDate(d.due_at)}`, title: d.kind === "milestone" ? `Milestone ${d.seq}${c.current_milestone ? ` · ${c.current_milestone.title}` : ""}` : `${c.investor.full_name} · payment ${d.seq}`, body: d.kind === "milestone" ? "Submit evidence so the investor can review it." : "Waiting on the investor to send this payment.", cta: "Open contract", sort: d.overdue ? -1e15 : new Date(d.due_at as string).getTime() });
     }
   }
   return out.sort((a, b) => a.sort - b.sort);
@@ -245,7 +245,7 @@ export function FounderDashboardPage() {
         <div className="rounded-md border border-outline-variant bg-surface-card grid grid-cols-1 divide-y divide-outline-variant xl:grid-cols-12 xl:divide-x xl:divide-y-0">
           <div className="divide-y divide-outline-variant xl:col-span-7">
             <Section title="Funding breakdown" sub={`Where the money for ${startup.name} sits`}><Breakdown s={startup} /></Section>
-            <Section title="Milestones" sub="Release schedule across your active contracts" aside={<Link to="/contracts" className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md border border-primary px-gutter-md py-1.5 font-label text-label-md text-primary transition-colors hover:bg-primary hover:text-on-primary">All contracts →</Link>}>
+            <Section title="Milestones" sub="Release schedule across your active contracts" aside={<Link to="/milestones" className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md border border-primary px-gutter-md py-1.5 font-label text-label-md text-primary transition-colors hover:bg-primary hover:text-on-primary">All milestones →</Link>}>
               <Timeline items={milestones} />
             </Section>
           </div>

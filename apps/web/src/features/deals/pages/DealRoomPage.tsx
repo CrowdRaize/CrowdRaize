@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { LegalPanel } from "@/features/legal/components/LegalPanel";
 import { LoadError, Loading } from "@/features/startups/components/LoadState";
 import { ChatPanel } from "../components/ChatPanel";
 import { DealStatusBadge } from "../components/DealStatusBadge";
@@ -95,6 +96,8 @@ export function DealRoomPage() {
         <ChatPanel key={deal.id} deal={deal} live={live} draft={draft} setDraft={setDraft} />
         <PrivatePanel deal={deal} live={live} onUse={(t) => setDraft(t)} />
       </div>
+
+      <LegalPanel dealId={deal.id} otherParty={deal.counterpart.full_name} locked={deal.status === "abandoned"} />
 
       <SummaryPanel deal={deal} />
 

@@ -28,6 +28,7 @@ poc.expiring poc.expired poc.taken_down
 poc.upgrade_approved poc.upgrade_rejected poc.upgrade_started poc.upgrade_expired startup.published
 startup.member_invited
 match.high deal.created deal.message deal.summary_ready deal.summary_confirmed contract.draft_ready
+contract.approved legal.briefing_ready
 contract.sent_for_signature contract.changes_requested contract.signed contract.state_changed
 contract.termination_requested contract.termination_expired
 contract.held contract.cleared contract.returned

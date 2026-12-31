@@ -3,7 +3,6 @@
 import hashlib
 import io
 import json
-import re
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -17,15 +16,16 @@ from crowdraise.contracts.constants import INSTRUMENT_LABELS
 from crowdraise.contracts.models import Contract
 from crowdraise.deals.terms import TERM_SPECS, US_STATE_NAMES
 from crowdraise.files.models import Document
+from crowdraise.legal.constants import LEGAL_DISCLAIMER
 from crowdraise.legal.models import ContractVersion, ESignEnvelope
+from crowdraise.legal.template_spec import TOKEN
 from crowdraise.platform import money
 from crowdraise.platform.errors import DomainError
 
-DISCLAIMER = "This is an AI-generated informational draft, not legal advice. Consult a qualified lawyer before signing."
+DISCLAIMER = LEGAL_DISCLAIMER
 REVIEWED_DISCLAIMER = (
     "Prepared from a counsel-approved template. Both parties should verify all deal-specific terms before execution."
 )
-TOKEN = re.compile(r"\{\{([a-z][a-z0-9_]*)\}\}")
 MONEY = {"investment_amount", "pre_money_valuation", "valuation_cap"}
 PARTY_FIELDS = {
     "founder_name",
@@ -114,9 +114,36 @@ def signer_name(user: User) -> str:
     return user.full_name.strip() or user.email
 
 
-def render_text(contract: Contract, template: str) -> str:
-    validate_template(template)
+def _schedules(terms: dict[str, Any], currency: str) -> dict[str, str]:
+    """The payment and milestone rows, one per line, with every amount written by code."""
+    phases = terms.get("funding_phases") or [{"seq": 1, "amount": terms.get("investment_amount")}]
+    payments = [
+        f"Payment {row['seq']}: {_format('investment_amount', row['amount'], currency)}, "
+        f"due {row.get('due_date') or 'on funding'}"
+        for row in phases
+    ]
+    steps = []
+    for row in terms.get("milestones") or []:
+        amount = _format("investment_amount", row.get("release_amount"), currency)
+        due = row.get("due_date") or "approval"
+        text = f"Milestone {row.get('seq')}: {row.get('title', '')}. Release {amount} on {due}."
+        steps.append(f"{text} {row.get('description') or ''}".strip())
+    return {
+        "schedule.funding": "\n".join(payments),
+        "schedule.milestones": "\n".join(steps) or "No milestones were agreed.",
+    }
+
+
+def render_text(
+    contract: Contract, template: str, free_text: dict[str, str] | None = None, *, with_summary: bool = True
+) -> str:
+    """`free_text` is given for a structured template only, which its own validator has checked."""
+    if free_text is None:
+        validate_template(template)
     values = dict(contract.terms_snapshot)
+    if free_text is not None:
+        values.update(_schedules(contract.terms_snapshot, contract.currency))
+        values.update({"contract_title": contract.title, **free_text})
     fees = values.get("fees", {})
     values.update(
         {
@@ -135,6 +162,8 @@ def render_text(contract: Contract, template: str) -> str:
         return _format(key, values[key], contract.currency).replace("{", "(").replace("}", ")")
 
     body = TOKEN.sub(lambda match: format_term(match[1]), template)
+    if not with_summary:
+        return body
     summary = [f"{spec.label}: {format_term(key)}" for key, spec in TERM_SPECS.items() if values.get(key) is not None]
     for key, label in (
         ("platform_fee_investor_pct", "Investor platform fee"),

@@ -110,14 +110,26 @@ flowchart LR
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each), including whether you had to add `deals.reopen_after_contract_changes`
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built. Built on top of the drafting and BoldSign code that was already there. Its routes, clause editing and screens still work as before.
+
+**Files** (in `crowdraise/legal/`)
+- Changes in `drafts.py` and `api.py`.
+
+**Public interface**
+- `GET /contracts/{id}/pdf?version=&signed=`, `POST .../draft/approve`, `POST .../draft/request-changes`, events `contract.approved`, `contract.changes_requested`, `contract.draft_ready`, realtime `contract.approvals`.
+
+**Deviations**
+- The routes keep their existing names under `/draft/`, and a stale version is `409 draft_version_conflict`.
+- The PDF footer has the disclaimer on every page, but no page numbers. Funding and milestone rows are text lines, not tables.
+- A draft can be approved while its review is still running. Sending waits for the review.
+
+**Results**
+- Real output for the whole module is in `tests/README.md` section 10.
+- The manual checks in section 7 are not ticked: they were not done by hand. The automated tests cover the behaviour described there, apart from the deviations above.

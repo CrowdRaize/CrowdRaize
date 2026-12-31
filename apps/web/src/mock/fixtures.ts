@@ -1,9 +1,12 @@
 import type { AdminVerificationDetail, AdminVerificationListItem } from "@/features/admin/verifications/types";
 import type { ContractDetail, ContractDraftVersion, Dispute, Transition } from "@/features/contracts/types";
 import type { AgentOutput, DealDetail, DealOffer, Message, Position, Summary, Term } from "@/features/deals/types";
+import type { KnowledgeDoc } from "@/features/admin/kb/types";
+import type { ActionItem, MentorMessage } from "@/features/mentor/types";
 import type { FeeBreakdown, HeldPayment, Phase, Refund } from "@/features/funding/types";
 import type { Integration, StartupProgress } from "@/features/integrations/types";
 import type { CvExtraction, DocumentInfo, Eligibility, ProfileView, VerificationCase, WizardState } from "@/features/onboarding/types";
+import type { Milestone } from "@/features/milestones/types";
 import type { Notification, PreferenceRow } from "@/features/platform/types";
 import type { Member, PocSite, VersionDetail } from "@/features/poc/types";
 import type { ArtifactsView, PitchSession, Startup } from "@/features/startups/types";
@@ -66,6 +69,7 @@ export interface MockContractState {
   phases: Phase[];
   fees: FeeBreakdown;
   refunds: Refund[];
+  milestones: Milestone[];
 }
 
 export interface MockStartupState {
@@ -104,6 +108,9 @@ export interface MockState {
   startups: Record<string, MockStartupState>;
   deals: Record<string, MockDealState>;
   contracts: Record<string, MockContractState>;
+  /** Per startup, newest first. */
+  mentor: Record<string, { messages: MentorMessage[]; items: ActionItem[] }>;
+  knowledge: KnowledgeDoc[];
 }
 
 const makePitch = (startupId: string, name: string, tagline: string): PitchSession => ({
@@ -340,8 +347,9 @@ const makeContractState = (
     amount_minor: 95000000,
     startup: { id: startupId, name: startupName },
     counterpart: { id: "u2", full_name: "Marcus Vance", role: "investor" },
-    founder: { id: "u1", full_name: "Elena Rostova" },
-    investor: { id: "u2", full_name: "Marcus Vance" },
+    // The same ids as `meFor`, so the demo user is a party to the contract.
+    founder: { id: "mock-founder", full_name: "Elena Rostova" },
+    investor: { id: "mock-investor", full_name: "Marcus Vance" },
     summary_version: 2,
     version: 1,
     terms_snapshot: {
@@ -502,8 +510,35 @@ const makeContractState = (
       ],
     },
     refunds: [],
+    milestones: [
+      mockMilestone(id, 1, "SOC 2 audit", day(-1), ["ACTIVE", "DISPUTED"].includes(status)),
+      mockMilestone(id, 2, "First 20 paying customers", day(60), false),
+    ],
   };
 };
+
+/** Two equal releases of 47.5M cents with the contract's 2% founder fee. */
+const mockMilestone = (contractId: string, seq: number, title: string, due: string, sent: boolean): Milestone => ({
+  id: `ms-${contractId}-${seq}`,
+  seq,
+  title,
+  description: seq === 1 ? "An independent auditor issues the SOC 2 Type II report." : "Twenty customers have paid at least one invoice.",
+  status: sent ? "submitted" : "pending",
+  currency: "USD",
+  release_amount_minor: 47500000,
+  released_amount_minor: 0,
+  founder_fee_minor: 950000,
+  net_to_founder_minor: 46550000,
+  due_at: due,
+  submitted_at: sent ? day(-2) : null,
+  review_deadline_at: sent ? day(5) : null,
+  decided_at: null,
+  decision_reason: "",
+  evidence: sent ? { text: "The audit is complete. The auditor's report is attached.", documents: [{ id: `doc-${contractId}`, filename: "soc2-report.pdf", size_bytes: 248133, content_type: "application/pdf" }] } : null,
+  is_overdue: false,
+  release: null,
+  payout_hold_until: null,
+});
 
 const makeDealState = (
   id: string,
@@ -628,7 +663,52 @@ const makeDealState = (
   };
 };
 
+const makeKnowledge = (id: string, title: string, over: Partial<KnowledgeDoc> = {}): KnowledgeDoc => ({
+  id,
+  title,
+  source: "CrowdRaise curated summary",
+  topic: "fundraising",
+  status: "indexed",
+  failure_code: null,
+  chunk_count: 4,
+  curated: true,
+  created_by: null,
+  created_at: day(-20),
+  indexed_at: day(-20),
+  ...over,
+});
+
+const makeMentor = (): MockState["mentor"][string] => ({
+  messages: [
+    {
+      id: "mm2",
+      role: "assistant",
+      content: "Ask about what people did last month, not about what they might do. Keep each call to 30 minutes and write down exact words.",
+      steps: [
+        { text: "Interview 10 finance leads", measurable_outcome: "10 interviews logged by Friday", item_id: "mi1", linked_existing: false },
+        { text: "Rank the problems you heard", measurable_outcome: "Top 3 problems with a count for each", item_id: "mi2", linked_existing: false },
+      ],
+      route: "kb",
+      confidence: 0.81,
+      citations: [{ type: "chunk", ref: "kb_doc:kb2#1", title: "Customer discovery interviews", snippet: "Ask about past behaviour. Opinions about the future are weak evidence." }],
+      ai_generated: true,
+      ai_model: "mock",
+      ai_prompt_version: "mentor_answer@v3",
+      advisory_scope: "information_only",
+      created_at: day(-9),
+    },
+    { id: "mm1", role: "user", content: "How do I run customer discovery interviews?", steps: [], route: null, confidence: null, citations: [], ai_generated: false, ai_model: "", ai_prompt_version: "", advisory_scope: null, created_at: day(-9) },
+  ],
+  items: [
+    { id: "mi2", text: "Rank the problems you heard", measurable_outcome: "Top 3 problems with a count for each", status: "done", source_message: "mm2", completed_at: day(-2), created_at: day(-9), status_changed_at: day(-2), age_days: null },
+    { id: "mi1", text: "Interview 10 finance leads", measurable_outcome: "10 interviews logged by Friday", status: "open", source_message: "mm2", completed_at: null, created_at: day(-9), status_changed_at: null, age_days: 9 },
+  ],
+});
+
 export function createMockState(role: MockRole): MockState {
+  const active = makeContractState(CID2, "d2", "s2", "Helios Robotics", "ACTIVE", { title: "Helios Robotics investment agreement" });
+  // The administrator sees the same milestone after the investor missed the review deadline.
+  if (role === "admin") Object.assign(active.milestones[0]!, { status: "escalated", review_deadline_at: day(-1) });
   const s1 = makeStartupState("s1", "LedgerMesh AI", "ledgermesh-ai", "Ledger automation", "fintech", "series_a", 800000000, "10.00", true);
   const s2 = makeStartupState("s2", "Helios Robotics", "helios-robotics", "Vision-guided picking cells for cold-chain logistics", "cleantech", "growth", 350000000, "8.00", true);
   const s3 = makeStartupState("s3", "Veridian BioCompute", "veridian-biocompute", "Deterministic protein-folding pipelines for biotech R&D", "healthtech", "idea", 150000000, "12.00", false);
@@ -796,13 +876,20 @@ export function createMockState(role: MockRole): MockState {
     },
     adminVerifications: { k1: { list: k1List, detail: k1Detail } },
     startups: { s1, s2, s3 },
+    mentor: { s1: makeMentor() },
+    knowledge: [
+      makeKnowledge("kb3", "Hiring first engineers", { source: "Team note", topic: "other", status: "pending", chunk_count: 0, curated: false, created_by: { id: "mock-admin", full_name: NAMES.admin }, created_at: day(0), indexed_at: null }),
+      makeKnowledge("kb4", "Scanned term sheet", { source: "Upload", topic: "legal_us", status: "failed", failure_code: "empty_text", chunk_count: 0, curated: false, created_by: { id: "mock-admin", full_name: NAMES.admin }, created_at: day(-1), indexed_at: null }),
+      makeKnowledge("kb2", "Customer discovery interviews", { topic: "pmf" }),
+      makeKnowledge("kb1", "SAFE basics", { topic: "legal_us", chunk_count: 5 }),
+    ],
     deals: {
       d1: makeDealState("d1", "open", "s1", "LedgerMesh AI", role, false),
       d2: makeDealState("d2", "summary_pending", "s2", "Helios Robotics", role, true),
     },
     contracts: {
       [CID]: makeContractState(CID, "d1", "s1", "LedgerMesh AI", "AWAITING_FUNDING", { on_hold: true, hold_source: "admin" }),
-      [CID2]: makeContractState(CID2, "d2", "s2", "Helios Robotics", "ACTIVE", { title: "Helios Robotics investment agreement" }),
+      [CID2]: active,
       [CID3]: makeContractState(CID3, "d3", "s3", "Veridian BioCompute", "DISPUTED", { title: "Veridian BioCompute investment agreement" }),
     },
   };

@@ -2,6 +2,10 @@ import { Link, useParams } from "react-router";
 import { Alert } from "@/components/ui/Alert";
 import { useMessages } from "@/features/deals/hooks";
 import { cn } from "@/lib/cn";
+import { LegalPanel } from "@/features/legal/components/LegalPanel";
+import { RecordPanel } from "@/features/legal/components/RecordPanel";
+import { MilestonesPanel } from "@/features/milestones/components/MilestonesPanel";
+import { StatementPanel } from "@/features/milestones/components/StatementPanel";
 import { formatDate, formatWhen } from "@/features/platform/format";
 import { LoadError, Loading } from "@/features/startups/components/LoadState";
 import { useAuthStore } from "@/stores/auth";
@@ -22,8 +26,9 @@ const NAV = [
   ["transcript", "3. Deal transcript"],
   ["payments", "4. Payments"],
   ["milestones", "5. Milestones"],
-  ["history", "6. Status history"],
-  ["disputes", "7. Disputes"],
+  ["statement", "6. Statement"],
+  ["history", "7. Status history"],
+  ["disputes", "8. Disputes"],
 ] as const;
 
 function DealTranscriptSection({ dealId }: { dealId: string }) {
@@ -74,6 +79,9 @@ export function ContractPage() {
   if (q.isPending) return <Loading label="Opening the contract..." />;
   if (q.isError) return <LoadError error={q.error} onRetry={() => q.refetch()} what="This contract" />;
   const c = q.data;
+  const isParty = me?.id === c.founder.id || me?.id === c.investor.id;
+  const signed = !["DRAFT", "PENDING_SIGNATURES", "TERMINATED"].includes(c.status);
+  const started = !["DRAFT", "PENDING_SIGNATURES"].includes(c.status);
   const coolingEnds = c.countdowns.cooling_off_ends_at;
 
   return (
@@ -84,7 +92,7 @@ export function ContractPage() {
           <h1 className="font-title text-title-md">{c.title}</h1>
         </div>
         <div className="flex items-center gap-gutter-sm">
-          {!["DRAFT", "PENDING_SIGNATURES"].includes(c.status) && (
+          {started && (
             <Link to={`/contracts/${c.id}/funding`} className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md border border-primary px-gutter-md py-1.5 font-label text-label-md text-primary transition-colors hover:bg-primary hover:text-on-primary">Funding and held balance →</Link>
           )}
           <ContractStatusBadge status={c.status} />
@@ -111,7 +119,7 @@ export function ContractPage() {
 
       <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
         <nav aria-label="Contract sections" className="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface-card p-gutter-md shadow-card lg:col-span-3">
-          {NAV.map(([anchor, label]) => (
+          {NAV.filter(([anchor]) => started || anchor !== "statement").map(([anchor, label]) => (
             <a key={anchor} href={`#${anchor}`} className="rounded px-3 py-2 font-label text-label-md text-on-surface-muted hover:bg-surface-muted">{label}</a>
           ))}
         </nav>
@@ -120,10 +128,20 @@ export function ContractPage() {
             Between {c.founder.full_name} (founder) and {c.investor.full_name} (investor)
             · Based on deal summary v{c.summary_version} · Contract draft v{c.version || 1}
           </p>
-          {(me?.id === c.founder.id || me?.id === c.investor.id) && (
-            <SigningPanel contract={c} party={role} />
+          {isParty && (
+            <>
+              <div className="flex flex-wrap gap-gutter-md font-label text-label-md text-primary">
+                <Link to={`/contracts/${c.id}/draft`} className="hover:underline">Open the draft on its own page →</Link>
+                <Link to={`/contracts/${c.id}/briefing`} className="hover:underline">My private briefing →</Link>
+              </div>
+              <SigningPanel contract={c} party={role} />
+              {signed && <RecordPanel contractId={c.id} />}
+              {c.deal_id && <LegalPanel dealId={c.deal_id} otherParty={(role === "founder" ? c.investor : c.founder).full_name} />}
+            </>
           )}
-          <TermsSection c={c} />
+          <TermsSection c={c} showMilestones={!started} />
+          {started && <MilestonesPanel contract={c} />}
+          {started && <StatementPanel contractId={c.id} />}
           {c.deal_id && <DealTranscriptSection dealId={c.deal_id} />}
           <HistoryPanel id={c.id} />
           <TerminationPanel c={c} role={role} />

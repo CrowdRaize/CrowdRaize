@@ -5,7 +5,8 @@ import { routes } from "@/app/router";
 import { resetSessionForTests } from "@/lib/session";
 import { type Me, useAuthStore } from "@/stores/auth";
 
-export type Reply = { status?: number; body?: unknown; headers?: Record<string, string> };
+/** `raw` is sent as is, for example a `text/event-stream` body. */
+export type Reply = { status?: number; body?: unknown; raw?: BodyInit; headers?: Record<string, string> };
 export type Handler = Reply | ((req: { body: Record<string, unknown>; headers: Headers }) => Reply);
 export type Call = { method: string; path: string; search: URLSearchParams; body: Record<string, unknown>; headers: Headers; init: RequestInit };
 
@@ -66,7 +67,7 @@ export function mockApi(handlers: Record<string, Handler>) {
     if (!h) throw new Error(`Unmocked request: ${method} ${path}`);
     const r = typeof h === "function" ? h({ body, headers }) : h;
     const status = r.status ?? 200;
-    return new Response(status === 204 ? null : JSON.stringify(r.body ?? {}), { status, headers: { "Content-Type": "application/json", ...r.headers } });
+    return new Response(status === 204 ? null : (r.raw ?? JSON.stringify(r.body ?? {})), { status, headers: { "Content-Type": "application/json", ...r.headers } });
   });
   vi.stubGlobal("fetch", fn);
   return { calls, find: (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path) };

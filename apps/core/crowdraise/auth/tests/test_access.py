@@ -88,8 +88,9 @@ def is_public(pattern: URLPattern) -> bool:
 
 
 def concrete(route: str) -> str:
-    """Fill every `<uuid:name>` path parameter with a random id so the route can be called."""
+    """Fill every `<uuid:name>` with a random id and every `<int:name>` with 1 so the route can be called."""
     route = re.sub(r"<uuid:\w+>", lambda _m: str(uuid.uuid4()), route)
+    route = re.sub(r"<int:\w+>", "1", route)
     return "/" + route
 
 

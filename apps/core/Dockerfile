@@ -32,6 +32,8 @@ COPY --from=build /app/.venv /app/.venv
 COPY manage.py ./
 COPY config ./config
 COPY crowdraise ./crowdraise
+# The curated knowledge base that `manage.py seed_kb` loads (MENT-F01).
+COPY seed ./seed
 # Core and workers load pitch, review and document schemas at runtime, not just the task registry.
 COPY --from=schemas . /app/schemas
 USER app

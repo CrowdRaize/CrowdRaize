@@ -1,4 +1,4 @@
-import { Bell, Bot, ClipboardCheck, Compass, FileText, FilePenLine, Flag, Handshake, LayoutDashboard, Landmark, Siren, ShieldAlert, UserCheck, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, BookOpen, Bot, ClipboardCheck, Compass, Banknote, FileText, FilePenLine, Flag, Handshake, LayoutDashboard, Landmark, Lightbulb, Siren, ShieldAlert, UserCheck, Wallet, type LucideIcon } from "lucide-react";
 import type { Role } from "@/stores/auth";
 
 export type NavItem = { label: string; to: string; icon: LucideIcon; roles: Role[] };
@@ -11,15 +11,19 @@ export const NAV: NavItem[] = [
   home("Engineer home", ["engineer"]),
   home("Operations", ["admin"]),
   { label: "Pitch Studio", to: "/startups", icon: FilePenLine, roles: ["founder"] },
+  { label: "AI mentor", to: "/mentor", icon: Lightbulb, roles: ["founder"] },
   { label: "Discover startups", to: "/discover", icon: Compass, roles: ["investor"] },
   { label: "Deals", to: "/deals", icon: Handshake, roles: ["founder", "investor"] },
   { label: "Contracts", to: "/contracts", icon: FileText, roles: ["founder", "investor"] },
   { label: "Funding", to: "/funding", icon: Landmark, roles: ["investor"] },
   { label: "Milestones", to: "/milestones", icon: Flag, roles: ["founder"] },
+  { label: "Payout account", to: "/settings/payouts", icon: Banknote, roles: ["founder"] },
   { label: "Milestone reviews", to: "/milestones", icon: ClipboardCheck, roles: ["investor"] },
   { label: "Identity reviews", to: "/admin/verifications", icon: UserCheck, roles: ["admin"] },
+  { label: "Escalated milestones", to: "/admin/milestones", icon: ClipboardCheck, roles: ["admin"] },
   { label: "Compliance holds", to: "/admin/compliance", icon: ShieldAlert, roles: ["admin"] },
   { label: "Payments and refunds", to: "/admin/payments", icon: Wallet, roles: ["admin"] },
+  { label: "Knowledge base", to: "/admin/kb", icon: BookOpen, roles: ["admin"] },
   { label: "System alerts", to: "/admin/alerts", icon: Siren, roles: ["admin"] },
   { label: "Notifications", to: "/notifications", icon: Bell, roles: ["founder", "investor", "engineer", "admin"] },
   // Last, so it stays visible: it is a core part of the product.
@@ -29,7 +33,7 @@ export const NAV: NavItem[] = [
 export const navFor = (role: Role) => NAV.filter((i) => i.roles.includes(role));
 
 /** Paths that are in the navigation but not built yet; they render the "coming soon" page, limited to their roles. */
-export const PLACEHOLDER_PATHS = [...new Set(NAV.map((i) => i.to))].filter((p) => !["/app", "/notifications", "/startups", "/deals", "/contracts", "/funding", "/discover", "/admin/verifications"].includes(p));
+export const PLACEHOLDER_PATHS = [...new Set(NAV.map((i) => i.to))].filter((p) => !["/app", "/notifications", "/startups", "/deals", "/contracts", "/funding", "/milestones", "/settings/payouts", "/admin/milestones", "/discover", "/mentor", "/admin/kb", "/admin/verifications"].includes(p));
 export const rolesForPath = (path: string) => [...new Set(NAV.filter((i) => i.to === path).flatMap((i) => i.roles))];
 export const titleForPath = (path: string) => NAV.find((i) => i.to === path)?.label ?? "Workspace";
 

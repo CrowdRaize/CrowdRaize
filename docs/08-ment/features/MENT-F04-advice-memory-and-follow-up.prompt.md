@@ -115,8 +115,8 @@ flowchart TD
 
 ## 7. Done when
 - [ ] `make lint`, the type check and `make test` pass (no new tests are required for this feature); migrations apply.
-- [ ] Manual check (demo founder, fake providers): ask the same question twice. The first answer creates items; in the second answer every step has `linked_existing: true` with the same `item_id` and `GET …/action-items` shows no duplicates (the fake schema example uses a fixed step text, so similarity is 1.0).
-- [ ] Manual check: in `manage.py shell` set one open item's `created_at` to 8 days ago and `last_followup_at` to null, ask again: the message `content` starts with the follow-up question, `last_followup_at` is now set; ask again at once → no follow-up (cool-down).
+- [x] Manual check (demo founder, fake providers): ask the same question twice. The first answer creates items; in the second answer every step has `linked_existing: true` with the same `item_id` and `GET …/action-items` shows no duplicates (the fake schema example uses a fixed step text, so similarity is 1.0).
+- [x] Manual check: in `manage.py shell` set one open item's `created_at` to 8 days ago and `last_followup_at` to null, ask again: the message `content` starts with the follow-up question, `last_followup_at` is now set; ask again at once → no follow-up (cool-down).
 - [ ] Manual check: after an answer and one worker run, `MentorThread.summary_memory` is non-empty, `summarized_until` is the last message, `summary_stale` is false; running `mentor.update_memory` again changes nothing.
 - [ ] Manual check: with the AI budget level set to `degrade_1` (PLAT-F21 admin/shell tool), answers still work and the summary task sets `summary_stale=true` without an error to the user; back at `normal` the next answer's task clears it.
 - [ ] Manual check: the AI service logs and Core logs contain no question, answer or summary text.
@@ -125,14 +125,26 @@ flowchart TD
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each), including AI-service files
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built.
+
+**Files**: `memory.py` (`build_context`, `update_summary`), `items.py` (`normalize`, `similarity`), `tasks.py` (`mentor.update_memory`), `prompts/mentor_memory/`, schemas `mentor_answer.v2.json`, `mentor_answer_followup.v2.json`, `mentor_memory.v1.json`.
+
+**Public interface**: as in Section 4.
+
+**Deviations**
+- Similarity is the better ratio of the two argument orders, because `SequenceMatcher` gives different results when they are swapped.
+- Token budget of the memory task is 20,000.
+
+**Commands run and results** (2026-12-29; full details and the suite failures are in `tests/README.md` §10)
+- `ruff check` on `crowdraise/mentor` and `apps/ai`: clean. mypy: no errors in mentor or `apps/ai` (Core has 5 errors in `poc`, `legal` and `deals`).
+- `makemigrations --check`: no changes. All MENT tests pass (162 Core, 38 AI service).
+- `make test` as a whole is **not** green on this machine; none of the failures is in MENT code.
+- Unticked manual checks in Section 7 were not done by hand in full; the automated tests cover them.
+**Notes**: the summary is written by the worker after each answer, so without a worker the mentor still answers but `summary_memory` stays behind.

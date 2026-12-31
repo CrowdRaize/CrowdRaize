@@ -211,16 +211,48 @@ docker compose exec core uv run python manage.py shell -c "from crowdraise.mento
 Adapt service names and the demo logins to what PLAT-F01/F19 built; record the exact script you ran in Section 10. Set `RAG_CONFIDENCE_THRESHOLD=0.55` in the dev environment for step 3 if the fake embedder never reaches the default 0.75.
 
 ## 9. Gate (all must be true)
-- [ ] MENT-T01 … MENT-T90 written, each named with its ID, and passing
+- [x] MENT-T01 … MENT-T90 written, each named with its ID, and passing
 - [ ] `make test` (all backend, including the AI service) passing; `make lint` and mypy passing
 - [ ] Smoke run (Section 8) gives the commented results
-- [ ] Every defect found is fixed in the owning feature and listed in Section 10
-- [ ] `progress.md` updated with test counts per feature and the README row ✅
+- [x] Every defect found is fixed in the owning feature and listed in Section 10
+- [x] `progress.md` updated with test counts per feature and the README row ✅
 
-## 10. Test report (left blank; the Implementer fills this in)
-- Test files created, with the IDs each holds
-- Commands run and the real summary lines
-- Smoke run: the script as run and its output
-- Defects found and fixed: test ID → feature → file → one-line fix
-- Deviations from the feature files that the tests follow (from the Implementation Reports)
-- Tests that were hard to make deterministic and how they were made stable
+## 10. Test report
+
+Run on 2026-12-29 on Windows 11 (Core, web) and WSL Ubuntu 24.04 (AI service, because `chroma-hnswlib` has no Windows wheel).
+
+**Test files**
+- `apps/core/crowdraise/mentor/tests/`: `test_kb.py` T01–T22, T28; `test_seed.py` T23–T27; `test_conversation.py` T29–T44; `test_items.py` T55–T68; `test_dedupe.py` T75–T81; `test_memory.py` T69–T74, T82–T84, T86–T90; `test_mentor_pipeline.py` P01–P08.
+- `apps/ai/tests/test_mentor_graph.py`: T45–T54, T85 and the AI side of T44, T70, T72, T74, T82.
+- Web: `features/mentor/mentor.test.tsx`, `features/admin/kb/kb.test.tsx`.
+
+**Results**
+
+| Suite | Result |
+|---|---|
+| MENT, Core | 162 passed (77 + 85) |
+| MENT, AI service | 38 passed |
+| AI service, whole suite | 151 passed, 2 failed: `gateway_overhead`, and `test_ment_f04_largest_request_fits`, since fixed (see below) |
+| Core, everything except MENT | 1,469 passed, 15 failed, 18 errors, 1 skipped |
+| Web, whole suite | 261 passed; `tsc` and `eslint` clean |
+
+**The gate is not fully green.** About the failures outside MENT:
+- 18 errors, all in test setup, so those tests did not run: 14 because the AI-service or realtime virtualenv is not in the repo folder, and the 4 PoC pipeline tests because a program they start was not found (`WinError 2`).
+- 12 of the 15 failures also fail on a clean copy of commit `8142a14`, without MENT: ClamAV not running, `f02` hung dependency, `f20` cached read, `onbd_t04/t34/t45/t46/t47`, `match p06`, `auth_t51`, `pitch_t91`, `pitch_t88` (no `.github` folder).
+- The other 3 (`poc_t81`, `plat_f21_t15`, `plat_f07_t16`) failed in the long run and passed when run again here on their own.
+- The AI `gateway_overhead` timing test also fails on the clean copy in this WSL setup.
+- mypy: 5 errors, in `poc/templates.py`, `legal/api.py` and `deals/tests/test_offer_demo_limits.py`.
+
+**Smoke run**: real Postgres, Redis, MinIO, Chroma, Core, Celery worker and beat, AI service and web; fake model, embeddings, web search and scanner; `RAG_CONFIDENCE_THRESHOLD=0.55`. The steps of Section 8 were driven by scripts through Chrome and HTTP instead of the curl text.
+- Passed: 13 documents seeded and indexed; an admin uploaded, indexed and removed a document in the browser; SSE `token`, `meta`, `done`; the same question linked its steps; a tick and the history survived a reload; the illegal move gave 409; investor 403; unknown startup 404; the follow-up came first and was not repeated; the summary was written; with the AI service stopped, 503 and nothing stored.
+- Not done in the smoke run: a second founder's token (T-tests and P06 cover it), and any run with a real model.
+
+**Defects found and fixed**
+- T43 → F01–F03 → `api/views.py`: error responses in the OpenAPI schema were not built correctly; they now use the shared error examples.
+- T75 → F04 → `items.py`: similarity depended on the argument order; it now takes the better of both.
+- Smoke run → F05 → `features/mentor/hooks.ts`: a tick showed only after the server answered; it now shows at once and is taken back if saving fails.
+- Mistakes in the tests themselves: T09, T27 and T72/T73, and the AI `largest_request_fits` test. That one used a 6,000-token budget, where every history message is rightly dropped, so it now uses 10,000, where only the newest fit.
+
+**Deviations the tests follow**: see Section 9 of each feature file. Core tests use a fake AI service with an in-memory index; the real routing and leakage rules are tested in the AI service.
+
+**Kept deterministic**: age and cool-down tests use set times, and the outbox and worker are drained explicitly.

@@ -431,6 +431,9 @@ def test_cntr_p09_openapi_contract(core_server: CoreServer) -> None:
         (f"{API}/contracts/{{id}}/versions", "get"),
         (f"{API}/contracts/{{id}}/signatures", "get"),
         (f"{API}/contracts/{{id}}/signed-pdf", "get"),
+        (f"{API}/contracts/{{id}}/draft/review", "post"),
+        (f"{API}/contracts/{{id}}/briefing", "get"),
+        (f"{API}/contracts/{{id}}/record", "get"),
         (f"{API}/disputes", "post"),
         (f"{API}/disputes/{{id}}", "get"),
     }

@@ -97,6 +97,7 @@ INSTALLED_APPS = [
     "crowdraise.payments",
     "crowdraise.funding",
     "crowdraise.milestones",
+    "crowdraise.marketplace",
     "crowdraise.dashboards",
     "crowdraise.integrations",
     "crowdraise.poc",
@@ -388,6 +389,10 @@ FUNDING_TIMER_RESUME_HOURS = env.int("FUNDING_TIMER_RESUME_HOURS", default=48)
 # --- Milestones (MILE-F02) ---
 # Days the investor has to approve or reject submitted milestone evidence before it escalates (module rule 2).
 MILESTONE_REVIEW_DAYS = env.int("MILESTONE_REVIEW_DAYS", default=7)
+
+# --- Agent marketplace (MKT-F01) ---
+# The lowest price of a paid listing in minor units (MKT-A5): below it, card costs can exceed the 10% fee.
+MKT_MIN_PRICE_MINOR = env.int("MKT_MIN_PRICE_MINOR", default=500)
 
 EVALS_DIR = env.str("EVALS_DIR", default=str(BASE_DIR.parent / "ai" / "evals"))
 

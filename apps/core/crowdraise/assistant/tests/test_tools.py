@@ -17,8 +17,8 @@ from crowdraise.assistant import tools
 from crowdraise.assistant.tests import support as s
 from crowdraise.auth.tests.factories import UserFactory
 from crowdraise.contracts.models import Contract
-from crowdraise.distributions.models import PnLReport
 from crowdraise.deals.models import DealStatus
+from crowdraise.distributions.models import PnLReport
 from crowdraise.integrations.models import ProgressSnapshot
 from crowdraise.platform.errors import DomainError
 from crowdraise.platform.providers.errors import ProviderError, ProviderUnavailable

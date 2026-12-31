@@ -238,3 +238,8 @@ def retry(request: Any) -> bool:
 
 def last_error(allocation_id: Any) -> str:
     return DistributionAllocation.objects.filter(pk=allocation_id).values_list("last_error", flat=True).first() or ""
+
+
+def retry_amount(allocation_id: Any) -> tuple[int, str] | None:
+    rows = DistributionAllocation.objects.filter(pk=allocation_id)
+    return rows.values_list("amount_minor", "distribution__currency").first()

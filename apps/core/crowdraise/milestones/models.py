@@ -151,6 +151,9 @@ class Payout(BaseModel):
 
     recipient = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="payouts")
     release = models.OneToOneField(Release, on_delete=models.PROTECT, null=True, blank=True, related_name="payout")
+    # DIST-A18: what the money is. Only `release` payouts post to the ledger when the bank pays them.
+    source = models.CharField(max_length=20, choices=[(s, s) for s in c.PAYOUT_SOURCES], default=c.SOURCE_RELEASE)
+    source_id = models.UUIDField(null=True, blank=True)
     amount_minor = models.BigIntegerField()
     currency = models.CharField(max_length=3)
     provider_ref = models.CharField(max_length=100, blank=True)
@@ -167,7 +170,12 @@ class Payout(BaseModel):
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta(BaseModel.Meta):
-        constraints = [models.CheckConstraint(condition=Q(amount_minor__gt=0), name="payout_amount_positive")]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount_minor__gt=0), name="payout_amount_positive"),
+            models.UniqueConstraint(
+                fields=["source", "source_id"], condition=Q(source_id__isnull=False), name="payout_one_per_source"
+            ),
+        ]
         indexes = [
             models.Index(fields=["recipient", "-created_at"], name="payout_recipient_created"),
             models.Index(fields=["status", "updated_at"], name="payout_status_updated"),

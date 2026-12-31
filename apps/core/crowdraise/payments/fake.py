@@ -108,6 +108,12 @@ def payment_request_from(doc: dict[str, Any]) -> PaymentRequest:
     )
 
 
+def change_platform_balance(state: FakeState, currency: str, delta_minor: int) -> None:
+    doc = state.get("platform", currency) or {"balance_minor": 0}
+    doc["balance_minor"] += delta_minor
+    state.put("platform", currency, doc)
+
+
 class FakePaymentProvider(PaymentProvider):
     def __init__(self) -> None:
         self.state = FakeState()
@@ -152,6 +158,10 @@ class FakePaymentProvider(PaymentProvider):
             return _decode(stored["result"])  # type: ignore[no-any-return]
         result = create()
         self.state.put("idem", key, {"method": method, "args": args, "result": _encode(result)})
+        lost = self.state.get("fail_after", method)
+        if lost is not None:  # `fake_payments.fail_after`: the change happened but the answer never arrived
+            self.state.delete("fail_after", method)
+            raise ProviderError(lost["error"])
         return result
 
     def _account(self, financial_account_id: str) -> dict[str, Any]:
@@ -256,6 +266,7 @@ class FakePaymentProvider(PaymentProvider):
                 return MoveResult(id=mv_id, status="failed", failure_code="insufficient_funds")
             account["balance_minor"] += sign_ * kwargs["amount_minor"]
             self.state.put("financial_accounts", account["id"], account)
+            change_platform_balance(self.state, kwargs["currency"], -sign_ * kwargs["amount_minor"])
             self.state.put("moves", mv_id, {"id": mv_id, "method": method, **kwargs})
             return MoveResult(id=mv_id, status="succeeded")
 
@@ -350,6 +361,60 @@ class FakePaymentProvider(PaymentProvider):
             "idempotency_key": idempotency_key,
         }
         return self._once("transfer_to_connected_account", kwargs, create)
+
+    def transfer_from_platform(
+        self,
+        *,
+        connected_account_id: str,
+        amount_minor: int,
+        currency: str,
+        transfer_group: str,
+        source_charge_id: str | None = None,
+        idempotency_key: str,
+    ) -> TransferResult:
+        check_amount(amount_minor)
+        check_currency(currency)
+
+        def create() -> TransferResult:
+            connected = self.state.get("connected_accounts", connected_account_id)
+            if connected is None:
+                raise not_found("connected account", connected_account_id)
+            tr_id = self.state.next_id("tr")
+            if (self.state.get("platform", currency) or {}).get("balance_minor", 0) < amount_minor:
+                return TransferResult(
+                    id=tr_id, status="failed", destination=connected_account_id, failure_code="insufficient_funds"
+                )
+            change_platform_balance(self.state, currency, -amount_minor)
+            connected["balance_minor"] += amount_minor
+            self.state.put("connected_accounts", connected_account_id, connected)
+            self.state.put(
+                "transfers",
+                tr_id,
+                {
+                    "id": tr_id,
+                    "transfer_group": transfer_group,
+                    "amount": amount_minor,
+                    "destination": connected_account_id,
+                    "source_charge_id": source_charge_id,
+                    "reversed_minor": 0,
+                },
+            )
+            return TransferResult(id=tr_id, status="succeeded", destination=connected_account_id)
+
+        kwargs = {
+            "connected_account_id": connected_account_id,
+            "amount_minor": amount_minor,
+            "currency": currency,
+            "transfer_group": transfer_group,
+            "source_charge_id": source_charge_id,
+            "idempotency_key": idempotency_key,
+        }
+        return self._once("transfer_from_platform", kwargs, create)
+
+    def platform_balance(self, currency: str) -> int:
+        check_currency(currency)
+        self._call("platform_balance", {"currency": currency})
+        return int((self.state.get("platform", currency) or {}).get("balance_minor", 0))
 
     def reverse_transfer(
         self, *, transfer_id: str, amount_minor: int, to_financial_account_id: str, idempotency_key: str
@@ -464,6 +529,8 @@ class FakePaymentProvider(PaymentProvider):
                     )
                 account["balance_minor"] -= amount_minor
                 self.state.put("financial_accounts", account["id"], account)
+            else:
+                change_platform_balance(self.state, currency, -amount_minor)
             pr["refunded_minor"] += amount_minor
             self.state.put("payment_requests", payment_request_id, pr)
             self.state.put(

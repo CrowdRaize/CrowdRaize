@@ -546,17 +546,18 @@ def _payout_account_row(account: PayoutAccount) -> dict[str, Any]:
 
 
 class PayoutOnboardingView(APIView):
-    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER))
+    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER, Role.INVESTOR))
     throttle_classes = (GlobalUserThrottle,)
 
     @extend_schema(
         operation_id="payouts_onboarding",
         summary="Start payout account onboarding",
         description=(
-            "Creates the founder's payout account at the payment provider (once; later calls reuse it) and returns a "
-            "link to the provider's hosted onboarding, where the founder adds and verifies a bank account. Send the "
-            "founder to `onboarding_url`; they come back to `/settings/payouts?result=return` (or `?result=refresh` "
-            "if the link expired). `status` is the account's state right now. Founders in a supported country only. "
+            "Creates your payout account at the payment provider (once; later calls reuse it) and returns a "
+            "link to the provider's hosted onboarding, where you add and verify a bank account. Send the "
+            "user to `onboarding_url`; they come back to `/settings/payouts?result=return` (or `?result=refresh` "
+            "if the link expired). `status` is the account's state right now. Founders and investors in a supported "
+            "country only. "
             "Needs an `Idempotency-Key`."
         ),
         request=None,
@@ -579,15 +580,15 @@ class PayoutOnboardingView(APIView):
 
 
 class PayoutAccountView(APIView):
-    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER))
+    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER, Role.INVESTOR))
     throttle_classes = (GlobalUserThrottle,)
 
     @extend_schema(
         operation_id="payouts_account",
-        summary="The founder's payout account",
+        summary="Your payout account",
         description=(
-            "Status of the founder's payout account and the last four digits of the verified bank account. 404 until "
-            "the founder has started onboarding. Founders only."
+            "Status of your payout account and the last four digits of the verified bank account. 404 until you have "
+            "started onboarding. Founders and investors."
         ),
         responses={200: s.PayoutAccountSerializer, **_error_responses(_PAYOUT_ACCOUNT_ERRORS)},
         examples=[
@@ -689,7 +690,7 @@ class AdminPayoutListView(APIView):
         operation_id="admin_payouts_list",
         summary="Payouts (Admin)",
         description=(
-            "All founder payouts, newest first, optionally only one `status` (`pending`, `sent`, `paid`, `failed`, "
+            "All payouts, newest first, optionally only one `status` (`pending`, `sent`, `paid`, `failed`, "
             "`reversed`). Failed payouts also appear in the money-retry queue. Admins with the payouts permission "
             "(and 2FA)."
         ),

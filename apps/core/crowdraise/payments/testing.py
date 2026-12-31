@@ -17,7 +17,13 @@ from django.conf import settings
 from django.db import transaction
 
 from crowdraise.payments import signing
-from crowdraise.payments.fake import FakePaymentProvider, not_found, payment_request_from, processing_cost
+from crowdraise.payments.fake import (
+    FakePaymentProvider,
+    change_platform_balance,
+    not_found,
+    payment_request_from,
+    processing_cost,
+)
 from crowdraise.payments.state import FakeState
 from crowdraise.platform.errors import DomainError
 
@@ -106,6 +112,9 @@ def _transition(payment_request_id: str, to: str, allowed_from: tuple[str, ...],
         raise _bad_state(doc, to)
     doc.update(status=to, **changes)
     state.put("payment_requests", payment_request_id, doc)
+    if to in ("succeeded", "returned"):  # money reaching, or leaving again, the platform balance
+        net = doc["amount_minor"] - processing_cost(doc["amount_minor"], doc["method"])
+        change_platform_balance(state, doc["currency"], net if to == "succeeded" else -net)
     return _payment_event(doc, f"payment_request.{to}")
 
 
@@ -216,6 +225,22 @@ class _FakePayments:
         if times < 1:
             raise ValueError("times must be at least 1")
         _state().put("fail", method, {"times": times, "error": error})
+
+    def fail_after(self, method: str, *, error: str = "provider_error") -> None:
+        """The next `method` call with an idempotency key takes effect and then raises: a lost answer."""
+        _state().put("fail_after", method, {"error": error})
+
+    def inject_balance_error(self, target: str, delta_minor: int) -> None:
+        """Make the provider's balance of `target` (a financial account id, or "platform") wrong by `delta_minor`."""
+        state = _state()
+        if target == "platform":
+            change_platform_balance(state, "USD", delta_minor)
+            return
+        account = state.get("financial_accounts", target)
+        if account is None:
+            raise not_found("financial account", target)
+        account["balance_minor"] += delta_minor
+        state.put("financial_accounts", target, account)
 
     def payment_request(self, payment_request_id: str) -> dict[str, Any]:
         """Raw stored document (includes `refunded_minor`), for assertions."""

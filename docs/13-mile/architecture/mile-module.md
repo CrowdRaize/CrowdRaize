@@ -482,3 +482,9 @@ Code: `apps/web/src/features/milestones/`. No backend change was needed.
 - Every POST sends an `Idempotency-Key`. It is reused only when the same request is repeated after a lost connection.
 - The milestone API sends no live event, so an approved milestone is polled every 5 s until its release finishes or waits for something.
 - **Not included:** raising a dispute on one milestone or release (`milestone` and `release` subjects). The web dispute form still covers the whole contract; ADMN-F20 owns the user dispute screens.
+
+## Changed later by DIST-F06
+- Payout onboarding is open to investors (account kind `investor`); both `/payouts` account views allow founder and investor. An investor's bank change starts the same hold but notifies only that investor.
+- `Payout` has `source` (`release|distribution|seller_earning`, default `release`) and `source_id`, unique together when set (migration `0008_payout_source`). `payouts.ensure_for_source(...)` creates one for money already transferred from the platform balance.
+- Only `release` payouts post a ledger entry on `payout.paid`; for the others the ledger closed at the transfer.
+- A suspended non-founder's payout waits with `account_suspended`.

@@ -4,6 +4,7 @@
 import pytest
 from django.test import Client
 
+from crowdraise.accounts.models import User
 from crowdraise.events.models import OutboxEvent
 from crowdraise.funding.tests.support import WEBHOOK, make_founder, set_country
 from crowdraise.milestones.models import PayoutAccount
@@ -31,6 +32,9 @@ def test_mile_t21_onboarding_twice(dcc):
 
 
 def test_mile_t22_onboarding_refused(dcc, stranger):
+    # Founders and, since DIST-F06, investors may onboard; nobody else.
+    User.objects.filter(pk=stranger.pk).update(role="engineer")
+    stranger.refresh_from_db()
     assert _code(post(dcc, stranger, "/payouts/onboarding")) == (403, "forbidden_role")
     abroad = make_founder()
     set_country(abroad, "FR")

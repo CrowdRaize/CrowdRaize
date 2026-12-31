@@ -21,7 +21,7 @@ CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
     "disputes": ("Disputes", ("dispute",)),
     "integrations": ("Integrations", ("integration",)),
     "marketplace": ("Marketplace", ("marketplace", "purchase", "run", "payout")),
-    "system": ("System", ("ai_budget", "ai", "job", "moderation", "settings")),
+    "system": ("System", ("ai_budget", "ai", "job", "moderation", "settings", "reconciliation")),
 }
 _CATEGORY_BY_PREFIX = {prefix: slug for slug, (_, prefixes) in CATEGORIES.items() for prefix in prefixes}
 
@@ -123,6 +123,10 @@ _add("milestone.schedule_invalid", "Milestone schedule needs review", "in_app,em
 _add("milestone.escalated", "Milestone needs an Admin decision", "in_app,email")  # MILE-F03
 _add("payout.failed", "Payout failed", "in_app,email", True)  # MILE-F05 (MILE-A14)
 _add("pnl.due_reminder|pnl.submitted", "P&L report due|P&L report submitted", "in_app,email")
+_add("distribution.computed", "Distribution ready to review", "in_app,email")  # DIST-F03
+_add("distribution.funding_reminder", "Distribution payment reminder", "in_app,email")  # DIST-F05
+_add("reconciliation.mismatch", "Reconciliation mismatch", "in_app,email", True)  # DIST-F07
+_add("payout_account.needed", "Set up your payout account", "in_app,email")  # DIST-F06
 _add("distribution.completed", "Distribution completed", _ALL, True)
 _add("transfer.failed", "Transfer failed", _ALL, True)
 _add(

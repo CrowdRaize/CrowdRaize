@@ -225,6 +225,9 @@ DEFAULT_TEMPLATE_TERMS: dict[str, tuple[str, ...]] = {
         "pro_rata_rights",
         "liquidation_preference",
         "vesting",
+        # DIST-F01: optional; an equity contract pays distributions only when both are signed.
+        "distribution_frequency",
+        "distribution_ratio_pct",
     ),
     "safe": ("valuation_cap", "discount_pct", "pro_rata_rights"),
     "convertible_note": ("valuation_cap", "discount_pct", "information_rights"),

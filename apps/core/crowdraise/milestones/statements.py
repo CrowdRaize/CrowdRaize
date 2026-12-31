@@ -55,8 +55,10 @@ def _by_kind(contract: Contract, account_kind: str) -> dict[str, int]:
 
 
 def _distributions(contract: Contract) -> int:
-    """Money that came in for the contract as distributions (0 until DIST, module rule 6)."""
-    return _by_kind(contract, "distribution_clearing").get("distribution_in", 0)
+    """Money that came in for the contract as distributions, less what went back to the founder after a correction
+    (module rule 6). A reversed `distribution_in` already counts under that kind."""
+    by_kind = _by_kind(contract, "distribution_clearing")
+    return by_kind.get("distribution_in", 0) + by_kind.get("refund", 0)
 
 
 def totals(contract: Contract) -> dict[str, Any]:

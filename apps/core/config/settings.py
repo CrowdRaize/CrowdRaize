@@ -97,6 +97,7 @@ INSTALLED_APPS = [
     "crowdraise.payments",
     "crowdraise.funding",
     "crowdraise.milestones",
+    "crowdraise.distributions",
     "crowdraise.marketplace",
     "crowdraise.dashboards",
     "crowdraise.integrations",
@@ -382,6 +383,11 @@ FUNDING_GRACE_DAYS = env.int("FUNDING_GRACE_DAYS", default=7)
 FUND_PASS_THROUGH_PROCESSING_COSTS = env.bool("FUND_PASS_THROUGH_PROCESSING_COSTS", default=True)
 # FUND-F07, module rule 12: a failed money move retries once automatically after this delay, then waits for an Admin.
 MONEY_RETRY_DELAY_SECONDS = env.int("MONEY_RETRY_DELAY_SECONDS", default=300)
+# DIST-F01: whether an Admin reviews P&L reports, and days after a period ends before its report is late.
+PNL_ADMIN_REVIEW = env.bool("PNL_ADMIN_REVIEW", default=False)
+PNL_GRACE_DAYS = env.int("PNL_GRACE_DAYS", default=15)
+# DIST-F04: a report with more revenue than this (minor units) and no attachment is flagged.
+PNL_ATTACHMENT_REQUIRED_ABOVE_MINOR = env.int("PNL_ATTACHMENT_REQUIRED_ABOVE_MINOR", default=10_000_000)
 # FUND-F08 (FUND-A8): an ACH debit in flight pauses reminders, overdue and default for this many days; after a
 # contract hold is lifted, nothing can default for FUNDING_TIMER_RESUME_HOURS.
 ACH_PROCESSING_PAUSE_DAYS = env.int("ACH_PROCESSING_PAUSE_DAYS", default=10)

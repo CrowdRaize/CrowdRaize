@@ -482,6 +482,10 @@ def retry_refund(request: Any) -> bool:
     return execute(request.ref_id, automatic=False)
 
 
+def retry_amount(refund_id: Any) -> tuple[int, str] | None:
+    return Refund.objects.filter(pk=refund_id).values_list("amount_minor", "currency").first()
+
+
 # --- unmatched payments ----------------------------------------------------------------------------------------------
 
 

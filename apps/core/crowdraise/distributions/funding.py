@@ -469,6 +469,11 @@ def retry_refund(request: Any) -> bool:
     return execute_refund(request.ref_id, automatic=False)
 
 
+def refund_amount(refund_id: Any) -> tuple[int, str] | None:
+    rows = DistributionRefund.objects.filter(pk=refund_id)
+    return rows.values_list("amount_minor", "distribution__currency").first()
+
+
 def refund_error(refund_id: Any) -> str:
     return DistributionRefund.objects.filter(pk=refund_id).values_list("last_error", flat=True).first() or ""
 

@@ -25,6 +25,8 @@ logger = logging.getLogger(__name__)
 Executor = Callable[[MoneyRetryRequest], bool]
 _EXECUTORS: dict[tuple[str, str | None], Executor] = {}
 _ERROR_READERS: dict[str, Callable[[UUID], str]] = {}
+AmountReader = Callable[[UUID], tuple[int, str] | None]
+_AMOUNT_READERS: dict[str, AmountReader] = {}
 
 _KIND_TEXT = {
     "refund": "A refund",
@@ -50,6 +52,17 @@ def executor_for(kind: str, ref_type: str | None = None) -> Executor | None:
 def register_error_reader(ref_type: str, fn: Callable[[UUID], str]) -> None:
     """`fn(ref_id)` gives the error code of the last failed attempt on that row."""
     _ERROR_READERS[ref_type] = fn
+
+
+def register_amount_reader(ref_type: str, fn: AmountReader) -> None:
+    """`fn(ref_id)` gives (amount_minor, currency) of the money waiting on that row."""
+    _AMOUNT_READERS[ref_type] = fn
+
+
+def amount_of(request: MoneyRetryRequest) -> tuple[int, str] | None:
+    """What an Admin is asked to type to confirm the request (ADMN-A45); None when it can't be told."""
+    reader = _AMOUNT_READERS.get(request.ref_type)
+    return reader(request.ref_id) if reader else None
 
 
 def _snapshot(request: MoneyRetryRequest) -> dict[str, Any]:

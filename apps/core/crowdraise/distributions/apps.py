@@ -24,6 +24,8 @@ class DistributionsConfig(AppConfig):
         refunds.register_refund_owner(funding.handle_refund_event)
         retries.register_executor("refund", funding.retry_refund, ref_types=(constants.REF_REFUND,))
         retries.register_error_reader(constants.REF_REFUND, funding.refund_error)
+        retries.register_amount_reader(constants.REF_REFUND, funding.refund_amount)
         # DIST-F06: the Admin retry of a failed transfer to an investor.
         retries.register_executor("transfer", batch.retry, ref_types=(constants.REF_ALLOCATION,))
         retries.register_error_reader(constants.REF_ALLOCATION, batch.last_error)
+        retries.register_amount_reader(constants.REF_ALLOCATION, batch.retry_amount)

@@ -385,6 +385,10 @@ def _failed(payout: Payout, code: str, *, definite: bool, automatic: bool) -> No
     )
 
 
+def retry_amount(payout_id: UUID) -> tuple[int, str] | None:
+    return Payout.objects.filter(pk=payout_id).values_list("amount_minor", "currency").first()
+
+
 def _ask_admin(payout: Payout) -> None:
     _retries().request_retry(
         c.RETRY_KIND,

@@ -30,15 +30,20 @@ An AI-assisted fundraising platform for US founders and accredited investors.
 ## The journey
 
 ```mermaid
-flowchart LR
-    A([Onboard<br/>and verify]) --> B([Pitch and<br/>documents])
-    B --> C([Proof of<br/>concept])
-    C --> D([Discover<br/>and match])
-    D --> E([Negotiate])
-    E --> F([Draft<br/>and sign])
-    F --> G([Fund a<br/>held payment])
-    G --> H([Release on<br/>milestones])
-    H --> I(["Report P&L and<br/>distribute"])
+flowchart TB
+    subgraph prepare ["1 · Prepare"]
+        direction LR
+        A([Onboard]) --> B([Pitch]) --> C([Prove it]) --> D([Match])
+    end
+    subgraph agree ["2 · Agree"]
+        direction LR
+        E([Negotiate]) --> F([Sign]) --> G([Fund])
+    end
+    subgraph deliver ["3 · Deliver"]
+        direction LR
+        H([Milestones]) --> I([Payouts]) --> J([Distributions])
+    end
+    prepare --> agree --> deliver
 ```
 
 | For | What CrowdRaise does |
@@ -129,7 +134,7 @@ Every contract moves through one state machine, with row locking, guards, histor
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+    direction TB
     [*] --> DRAFT
     DRAFT --> PENDING_SIGNATURES: send
     PENDING_SIGNATURES --> AWAITING_FUNDING: signed

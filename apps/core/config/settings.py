@@ -148,6 +148,7 @@ TEMPLATES = [
 ]
 
 DATABASES = {"default": env.db("DATABASE_URL", default="postgres://crowdraise@localhost:5432/crowdraise")}
+DATABASES["default"]["ENGINE"] = "crowdraise.audit.db"  # PostgreSQL; appends audit entries just before COMMIT
 DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = 2
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

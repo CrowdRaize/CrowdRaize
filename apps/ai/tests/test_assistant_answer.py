@@ -17,6 +17,7 @@ from app.auth import RequestContext
 from app.errors import ApiError
 from app.gateway.service import Gateway
 from app.graphs import assistant, assistant_tools
+from app.graphs.assistant_answer import unsupported_figures
 from app.main import create_app
 from app.providers.fake_llm import FakeLLM
 from tests.conftest import bearer, make_settings
@@ -282,3 +283,8 @@ def test_asst_t20_results_cut_for_the_token_budget_are_reported() -> None:
     assert [s["startup_id"] for s in end["sources"]] == [core.startups[0]["id"]]
     call = next(c for c in FakeLLM.calls if c["task"] == "assistant_answer")
     assert "Borealis" in call["system"]
+
+
+def test_asst_t32_a_loss_written_without_its_sign_is_a_supported_figure():
+    data = {"reports": [{"net_profit_minor": -500_000, "revenue_minor": 1_000_000}]}
+    assert unsupported_figures("Acme made a loss of $5,000 on revenue of $10,000.", [data]) == 0

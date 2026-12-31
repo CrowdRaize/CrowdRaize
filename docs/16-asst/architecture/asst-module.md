@@ -119,7 +119,7 @@ erDiagram
 
 | Topic | What was built |
 |---|---|
-| `pnl_reports` | **Pending DIST-F01.** Not registered in Core and not in the routing table; `financials` uses `ledger_statement` only. Add it to `assistant/tools.py` (needs a contract) and in front of `ledger_statement` in `assistant_routing.py`. Distributions received read 0 until DIST. |
+| `pnl_reports` | Added after DIST was merged: the newest 8 `accepted` reports (period, currency, revenue, expenses, net profit; no founder notes), needs a contract. `financials` calls `pnl_reports` then `ledger_statement`, so five or more startups reach the 8-call cap and the answer is marked truncated. |
 | Names outside the portfolio | Besides the classifier's mentions, code checks the question against every other startup name (`other_startup_names` from the portfolio endpoint) before any model or tool call. A startup named like an ordinary word can cause a wrong refusal. |
 | Data blocks | The gateway's `<data>` tag has only `source`; the startup name and `fetched_at` are the first lines inside the block. |
 | Live refresh | One sync per integration per 60 s, waited on for at most 10 s. It writes the snapshot, the integration's sync fields, an MCP grant and outbox events (agreed with the owner). |

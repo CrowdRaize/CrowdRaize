@@ -20,7 +20,7 @@ TABLE = {
     "blockers": ["jira_velocity", "jira_search"],
     "milestone_status": ["contract_status", "notion_milestones"],
     "notion_notes": ["notion_pages", "notion_milestones"],
-    "financials": ["ledger_statement"],  # pnl_reports is pending DIST
+    "financials": ["pnl_reports", "ledger_statement"],
     "contract_status": ["contract_status"],
     "general": ["contract_status", "jira_sprint"],
 }
@@ -133,6 +133,14 @@ def test_asst_t19_a_mention_the_question_never_contained_is_ignored() -> None:
     labels("velocity", mentions=("Zebra Inc",))
     route(core, "What is the velocity?")
     assert made(core) == [("jira_velocity", "Acme")]
+
+
+def test_asst_t20_financials_over_five_startups_reports_what_was_left_out() -> None:
+    core = StubCore(*(f"Startup{i}" for i in range(5)))
+    labels("financials")
+    results = one(route(core), "results")
+    assert len(core.calls) == 8
+    assert results["truncated"] is True and results["omitted"] == ["Startup4"]
 
 
 def test_asst_t20_eight_calls_at_most_and_the_rest_is_reported() -> None:

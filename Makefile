@@ -99,6 +99,7 @@ rag-eval-live: env-file
 assistant-eval: env-file
 	cd apps/core && uv run --env-file ../../$(ENV_FILE) env \
 		$(if $(filter 1,$(LIVE)),,PROVIDER_LLM=fake AI_LLM_PROVIDER=anthropic AI_MODEL_DEGRADED_CHAT=claude-haiku-5-5) \
+		PROVIDER_EMAIL=fake PROVIDER_PUSH=fake \
 		ASSISTANT_EVAL_LIVE=$(LIVE) \
 		pytest -q -s crowdraise/assistant/tests/assistant_eval
 

@@ -6,14 +6,13 @@ from typing import Any
 
 from app.rag import li11
 
-# `pnl_reports` is pending: it needs DIST-F01. Add it in front of `ledger_statement` when DIST is merged.
 INTENT_TOOLS: dict[str, tuple[str, ...]] = {
     "sprint_progress": ("jira_sprint",),
     "velocity": ("jira_velocity",),
     "blockers": ("jira_velocity", "jira_search"),
     "milestone_status": ("contract_status", "notion_milestones"),
     "notion_notes": ("notion_pages", "notion_milestones"),
-    "financials": ("ledger_statement",),
+    "financials": ("pnl_reports", "ledger_statement"),
     "contract_status": ("contract_status",),
     "general": ("contract_status", "jira_sprint"),
 }

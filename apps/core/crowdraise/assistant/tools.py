@@ -1,7 +1,7 @@
 """The assistant's read-only tools (ASST-F01). Callers check the portfolio first (`portfolio.require`).
 
 No tool changes business data. The one write is the live refresh of a progress snapshot older than 30 minutes
-(module rule 2), done by the existing `integrations.sync`. `pnl_reports` is pending: it needs DIST-F01.
+(module rule 2), done by the existing `integrations.sync`.
 """
 
 import threading
@@ -20,6 +20,8 @@ from django.utils import timezone
 from crowdraise.assistant.portfolio import CONTRACT, PortfolioStartup
 from crowdraise.contracts import constants as contract_states
 from crowdraise.contracts.models import Contract
+from crowdraise.distributions import constants as dist_states
+from crowdraise.distributions.models import PnLReport
 from crowdraise.integrations import constants as c
 from crowdraise.integrations import progress, sync
 from crowdraise.integrations.models import Integration, ProgressSnapshot
@@ -33,6 +35,7 @@ SYNC_WAIT_SECONDS = 10.0
 SYNC_COOLDOWN_SECONDS = 60  # one refresh per integration, so one per provider and question
 POLL_SECONDS = 0.1
 MAX_SEARCH_RESULTS = 20
+MAX_REPORTS = 8
 
 
 @dataclass(frozen=True)
@@ -134,7 +137,7 @@ def _notes(row: ProgressSnapshot, args: dict[str, str]) -> dict[str, Any]:
     return {"milestone_notes": row.metrics.get("milestone_notes", [])}
 
 
-# ---- contract and ledger (live Core data) ------------------------------------------------------------------
+# ---- contract, P&L and ledger (live Core data) ------------------------------------------------------------------
 
 
 def _contract(startup: PortfolioStartup, investor: Any) -> Contract:
@@ -171,6 +174,29 @@ def _contract_status(startup: PortfolioStartup, investor: Any, args: dict[str, s
     return Outcome(data=data, fetched_at=now, ref=f"contract:{contract.pk}")
 
 
+def _pnl_reports(startup: PortfolioStartup, investor: Any, args: dict[str, str]) -> Outcome:
+    """The newest accepted reports, figures only: the founder's notes and the review stay out."""
+    rows = list(
+        PnLReport.objects.filter(startup_id=startup.id, status=dist_states.PNL_ACCEPTED).order_by(
+            "-period_start", "-created_at"
+        )[:MAX_REPORTS]
+    )
+    reports = [
+        {
+            "period_start": row.period_start.isoformat(),
+            "period_end": row.period_end.isoformat(),
+            "frequency": row.frequency,
+            "currency": row.currency,
+            "revenue_minor": row.revenue_minor,
+            "expenses_minor": row.expenses_minor,
+            "net_profit_minor": row.net_profit_minor,
+        }
+        for row in rows
+    ]
+    ref = f"pnl_report:{rows[0].pk}" if rows else None
+    return Outcome(data={"reports": reports}, fetched_at=timezone.now(), ref=ref)
+
+
 def _ledger_statement(startup: PortfolioStartup, investor: Any, args: dict[str, str]) -> Outcome:
     contract = _contract(startup, investor)
     data = {**statements.totals(contract), "currency": contract.currency}
@@ -185,6 +211,7 @@ TOOLS: dict[str, Tool] = {
     "notion_milestones": Tool(_from_snapshot(c.NOTION, _notes), "any"),
     "contract_status": Tool(_contract_status, CONTRACT),
     "ledger_statement": Tool(_ledger_statement, CONTRACT),
+    "pnl_reports": Tool(_pnl_reports, CONTRACT),
 }
 
 

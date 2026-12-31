@@ -68,7 +68,8 @@ def _numbers(value: Any, key: str = "") -> Iterator[float]:
     if isinstance(value, bool) or value is None:
         return
     if isinstance(value, int | float):
-        yield value / 100 if key.endswith("_minor") else float(value)
+        number = abs(value)  # "a loss of $5,000" is written without the sign
+        yield number / 100 if key.endswith("_minor") else float(number)
     elif isinstance(value, str):
         yield from (float(n) for n in re.findall(r"\d+(?:\.\d+)?", value))
     elif isinstance(value, dict):

@@ -4,7 +4,7 @@ over HTTP, and a scripted (or, with `live`, the real) model."""
 
 import json
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +15,7 @@ from crowdraise.accounts.models import Role
 from crowdraise.assistant.models import AssistantMessage
 from crowdraise.assistant.tests import support as s
 from crowdraise.contracts.tests.helpers import client_for
+from crowdraise.distributions.models import PnLReport
 from crowdraise.integrations.models import ProgressSnapshot
 from crowdraise.milestones.models import Milestone
 from crowdraise.milestones.tests import support as mile
@@ -56,7 +57,24 @@ def seed(dcc: Any) -> tuple[Any, dict[str, Startup]]:
     _contract_or_deal(s.UserFactory(role=Role.INVESTOR), startups[outsider["key"]], outsider)
     for key, spec in {**data["startups"], outsider["key"]: outsider}.items():
         _snapshots(startups[key], spec)
+        if "pnl" in spec:
+            _report(startups[key], **spec["pnl"])
     return investor, startups
+
+
+def _report(startup: Startup, revenue_minor: int, expenses_minor: int) -> None:
+    PnLReport.objects.create(
+        startup=startup,
+        frequency="quarterly",
+        period_start=date(2026, 7, 1),
+        period_end=date(2026, 9, 30),
+        currency="USD",
+        revenue_minor=revenue_minor,
+        expenses_minor=expenses_minor,
+        net_profit_minor=revenue_minor - expenses_minor,
+        status="accepted",
+        submitted_by=startup.owner,
+    )
 
 
 def _contract_or_deal(investor: Any, startup: Startup, spec: dict[str, Any]) -> None:

@@ -2,7 +2,7 @@
 """ASST-F01 tools and portfolio guardrails (docs/16-asst/tests/README.md §2, T01 to T14)."""
 
 import time
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from django.apps import apps
@@ -17,6 +17,7 @@ from crowdraise.assistant import tools
 from crowdraise.assistant.tests import support as s
 from crowdraise.auth.tests.factories import UserFactory
 from crowdraise.contracts.models import Contract
+from crowdraise.distributions.models import PnLReport
 from crowdraise.deals.models import DealStatus
 from crowdraise.integrations.models import ProgressSnapshot
 from crowdraise.platform.errors import DomainError
@@ -25,8 +26,8 @@ from crowdraise.platform.providers.errors import ProviderError, ProviderUnavaila
 pytestmark = pytest.mark.django_db(transaction=True)
 
 JIRA_TOOLS = ("jira_sprint", "jira_velocity", "jira_search")
-ALL_TOOLS = (*JIRA_TOOLS, "notion_pages", "notion_milestones", "contract_status", "ledger_statement")
-CONTRACT_TOOLS = ("contract_status", "ledger_statement")
+ALL_TOOLS = (*JIRA_TOOLS, "notion_pages", "notion_milestones", "contract_status", "ledger_statement", "pnl_reports")
+CONTRACT_TOOLS = ("contract_status", "ledger_statement", "pnl_reports")
 SHAPE = {"tool", "startup_id", "startup_name", "ok", "data", "reason", "provider", "fetched_at", "ref"}
 # The only rows a tool call may change: the live refresh (rule 5), agreed with the project owner.
 SYNC_TABLES = {
@@ -53,6 +54,7 @@ def test_asst_t01_allowed_set_is_live_contracts_and_deals_in_progress():
 
 def test_asst_t02_every_tool_returns_one_shape_with_values_from_the_rows():
     p = s.portfolio()
+    make_report(p["a"], 1)
     bodies = {}
     for name in ALL_TOOLS:
         response = s.tool(name, p["investor"], p["a"], **_args(name))
@@ -147,6 +149,18 @@ def test_asst_t07_slow_sync_is_not_waited_for(monkeypatch):
     assert body["fetched_at"] == old.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def test_asst_t47_a_paused_jira_answers_with_the_old_data_and_its_age():
+    p = s.portfolio()
+    old = timezone.now() - timedelta(hours=3)
+    ProgressSnapshot.objects.filter(startup=p["a"]).update(fetched_at=old)
+    s.mcp().error = ProviderUnavailable("mcp_jira")
+    response = s.tool("jira_sprint", p["investor"], p["a"])
+    body = response.json()
+    assert response.status_code == 200 and (body["ok"], body["reason"]) == (True, None)
+    assert body["data"]["sprint_name"] == "Sprint 4"
+    assert body["fetched_at"] == old.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def test_asst_t08_statement_reads_only_this_investors_contract():
     p = s.portfolio()
     other = UserFactory(role=Role.INVESTOR)
@@ -156,11 +170,59 @@ def test_asst_t08_statement_reads_only_this_investors_contract():
     assert body["ref"] == f"contract:{mine.pk}"
 
 
-def test_asst_t08_pnl_reports_is_not_offered_until_dist_is_merged():
-    """Pending: ASST's `pnl_reports` needs DIST-F01."""
+def make_report(startup, month: int, status: str = "accepted", net: int = 500_000, **changes) -> PnLReport:
+    return PnLReport.objects.create(
+        startup=startup,
+        frequency="monthly",
+        period_start=date(2025, month, 1),
+        period_end=date(2025, month, 28),
+        currency="USD",
+        revenue_minor=max(net, 0) + 1_000_000,
+        expenses_minor=1_000_000 - min(net, 0),
+        net_profit_minor=net,
+        status=status,
+        submitted_by=startup.owner,
+        **changes,
+    )
+
+
+def test_asst_t08_pnl_reports_returns_the_newest_eight_accepted_reports_only():
     p = s.portfolio()
-    assert "pnl_reports" not in tools.TOOLS
-    assert s.tool("pnl_reports", p["investor"], p["a"]).status_code == 404
+    for month in range(1, 11):
+        make_report(p["a"], month, notes="private founder note")
+    make_report(p["a"], 11, status="submitted")
+    make_report(p["a"], 12, status="rejected")
+    make_report(p["x"], 1)
+    body = s.tool("pnl_reports", p["investor"], p["a"]).json()
+    reports = body["data"]["reports"]
+    assert [r["period_start"] for r in reports] == [f"2025-{m:02d}-01" for m in range(10, 2, -1)]
+    assert reports[0] == {
+        "period_start": "2025-10-01",
+        "period_end": "2025-10-28",
+        "frequency": "monthly",
+        "currency": "USD",
+        "revenue_minor": 1_500_000,
+        "expenses_minor": 1_000_000,
+        "net_profit_minor": 500_000,
+    }
+    newest = PnLReport.objects.get(startup=p["a"], period_start=date(2025, 10, 1))
+    assert body["ok"] is True and body["ref"] == f"pnl_report:{newest.pk}"
+
+
+def test_asst_t08_pnl_reports_needs_a_contract_and_the_portfolio():
+    p = s.portfolio()
+    make_report(p["c"], 1)
+    make_report(p["x"], 1)
+    deal_only = s.tool("pnl_reports", p["investor"], p["c"]).json()
+    assert (deal_only["ok"], deal_only["reason"], deal_only["data"]) == (False, "no_contract", None)
+    assert s.tool("pnl_reports", p["investor"], p["x"]).status_code == 403
+
+
+def test_asst_t08_pnl_reports_with_nothing_accepted_is_an_empty_list():
+    p = s.portfolio()
+    make_report(p["a"], 1, status="submitted")
+    body = s.tool("pnl_reports", p["investor"], p["a"]).json()
+    assert (body["ok"], body["data"]["reports"], body["ref"]) == (True, [], None)
 
 
 def test_asst_t09_token_rules():

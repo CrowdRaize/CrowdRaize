@@ -106,7 +106,7 @@ sequenceDiagram
 ## 9. Implementation Report
 - Files: `apps/core/crowdraise/assistant/{apps,portfolio,tools}.py`, `api/{views,urls}.py`, `apps/ai/app/graphs/assistant_tools.py`; `config/settings.py`, `config/urls.py`; `infra/docker-compose.yml` (`CORE_URL` for `ai`).
 - Interface: `GET /internal/assistant/portfolio?investor_id=` returns `{startups:[{id,name,basis}], other_startup_names}`; `GET /internal/assistant/tools/{tool}?investor_id=&startup_id=[&query=]` returns `{tool,startup_id,startup_name,ok,data,reason,provider,fetched_at,ref}`.
-- Deviations: tests were written here (the owner asked for them per feature); `pnl_reports` is pending DIST-F01; the result also has `provider`; extra reason `no_data` (connected, never synced).
+- Deviations: tests were written here (the owner asked for them per feature); `pnl_reports` was added after DIST was merged; the result also has `provider`; extra reason `no_data` (connected, never synced).
 - Notes: one refresh per integration per 60 s. A refresh writes the snapshot, integration sync fields, an MCP grant and outbox events, and repeated failures notify the founder (owner agreed).
-- Limitations: distributions read 0 until DIST. The `curl` checks of section 7 are covered by API tests, not run by hand.
+- Limitations: none beyond the module report. The smoke run is in `tests/README.md` §9.
 - Full suite: run once at the end over F01 to F04 together (not separately after each feature). `make lint` stops at `check-env` on two variables missing from `.env.example` that predate ASST, so ruff, format and mypy were run per app (no findings in ASST files; `makemigrations --check`: no changes).

@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import FastAPI
 
+from app.errors import ApiError
 from app.main import create_app as real_app
 from app.providers.fake_llm import FakeLLM
 
@@ -16,6 +17,8 @@ def create_app() -> FastAPI:
     def script(body: dict[str, Any]) -> dict[str, bool]:
         FakeLLM.reset()
         for task, response in body.items():
+            if isinstance(response, dict) and "__error__" in response:
+                response = ApiError(response["__error__"], "The AI service failed.", 503)
             FakeLLM.script(task, [response])
         return {"ok": True}
 

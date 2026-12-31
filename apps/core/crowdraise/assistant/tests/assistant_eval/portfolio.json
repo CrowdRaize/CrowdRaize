@@ -8,6 +8,10 @@
         4000000,
         6000000
       ],
+      "pnl": {
+        "revenue_minor": 9000000,
+        "expenses_minor": 5000000
+      },
       "jira": {
         "sprint_start": "2026-12-01T00:00:00Z",
         "sprint_end": "2026-12-15T00:00:00Z",

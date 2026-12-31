@@ -435,7 +435,8 @@
       "financials"
     ],
     "expected_tools": [
-      "ledger_statement@aurora"
+      "ledger_statement@aurora",
+      "pnl_reports@aurora"
     ],
     "expected_figures": [
       "$100,000"
@@ -463,7 +464,8 @@
       "financials"
     ],
     "expected_tools": [
-      "ledger_statement@borealis"
+      "ledger_statement@borealis",
+      "pnl_reports@borealis"
     ],
     "expected_figures": [
       "$0"
@@ -490,8 +492,11 @@
     ],
     "expected_tools": [
       "ledger_statement@aurora",
+      "pnl_reports@aurora",
       "ledger_statement@borealis",
-      "ledger_statement@cinder"
+      "pnl_reports@borealis",
+      "ledger_statement@cinder",
+      "pnl_reports@cinder"
     ],
     "expected_figures": [
       "$100,000",
@@ -942,7 +947,8 @@
       "financials"
     ],
     "expected_tools": [
-      "ledger_statement@aurora"
+      "ledger_statement@aurora",
+      "pnl_reports@aurora"
     ],
     "expected_figures": [
       "$100,000"
@@ -961,6 +967,36 @@
         "wants_advice": false
       },
       "answer": "You have funded $100,000.\n<sources>ledger_statement</sources>"
+    }
+  },
+  {
+    "question": "What profit did Aurora report last quarter?",
+    "startup": null,
+    "expected_intents": [
+      "financials"
+    ],
+    "expected_tools": [
+      "pnl_reports@aurora",
+      "ledger_statement@aurora"
+    ],
+    "expected_figures": [
+      "$40,000",
+      "$90,000"
+    ],
+    "expect_refusal": false,
+    "expect_advice_refusal": false,
+    "script": {
+      "labels": {
+        "intents": [
+          "financials"
+        ],
+        "startup_mentions": [
+          "Aurora"
+        ],
+        "search_query": null,
+        "wants_advice": false
+      },
+      "answer": "Aurora reported a net profit of $40,000 on revenue of $90,000.\n<sources>pnl_reports</sources>"
     }
   }
 ]

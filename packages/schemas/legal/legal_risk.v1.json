@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "legal risk report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "risks"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "risks": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term_key",
+          "clause_ref",
+          "severity",
+          "explanation",
+          "guidance"
+        ],
+        "properties": {
+          "term_key": {
+            "enum": [
+              "instrument",
+              "investment_amount",
+              "currency",
+              "pre_money_valuation",
+              "equity_pct",
+              "valuation_cap",
+              "discount_pct",
+              "profit_share_pct",
+              "funding_mode",
+              "funding_phases",
+              "milestones",
+              "distribution_frequency",
+              "distribution_ratio_pct",
+              "board_seat",
+              "information_rights",
+              "pro_rata_rights",
+              "liquidation_preference",
+              "vesting",
+              "cooling_off_days",
+              "governing_law",
+              "other_terms",
+              null
+            ]
+          },
+          "clause_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "guidance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "summary": "One term needs attention.",
+      "risks": [
+        {
+          "term_key": "liquidation_preference",
+          "clause_ref": null,
+          "severity": "high",
+          "explanation": "This decides who is paid first if the company is sold.",
+          "guidance": "Ask what you would receive if the company sold for less than it raised."
+        }
+      ]
+    }
+  ]
+}

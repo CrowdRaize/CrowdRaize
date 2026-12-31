@@ -86,7 +86,7 @@ function attention(
         tone: d.overdue ? "bg-error-container text-on-error-container" : "bg-warning-container text-on-warning-container", when: `${d.overdue ? "Was due" : "Due"} ${shortDate(d.due_at)}`,
         title: phase ? `${name} · payment ${d.seq}` : `${name} · milestone ${d.seq}${i.next_milestone ? `: ${i.next_milestone.title}` : ""}`,
         body: phase ? "Fund this payment by ACH to keep the contract on schedule." : i.next_milestone?.status === "submitted" ? "Evidence was submitted. Review it to release the payment." : "The founder is working on this milestone.",
-        to: phase ? pay : to, cta: phase ? "Pay by ACH" : "Open contract", sort: d.overdue ? -1e15 : new Date(d.due_at as string).getTime(),
+        to: phase ? pay : `${to}?tab=milestones`, cta: phase ? "Pay by ACH" : "Open milestone", sort: d.overdue ? -1e15 : new Date(d.due_at as string).getTime(),
       });
     } else if (UNFUNDED.includes(i.status) && !i.on_hold) {
       out.push({ key: `${i.contract_id}-fund`, tag: "Funding", tone: "bg-primary-container text-on-primary-container", when: "", to: pay, title: `${name} · waiting for your payment`, body: "This contract is signed and waiting to be funded.", cta: "Fund this contract", sort: 1e14 });

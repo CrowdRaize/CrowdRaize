@@ -14,7 +14,7 @@ from crowdraise.audit import services as audit
 from crowdraise.contracts import constants, selectors, services
 from crowdraise.contracts.models import Contract
 from crowdraise.contracts.transitions import Actor
-from crowdraise.legal import drafts
+from crowdraise.legal import drafts, fake_esign, review
 from crowdraise.legal.boldsign import BoldSign, BoldSignPending, BoldSignRejected, WebhookEvent
 from crowdraise.legal.documents import signer_name
 from crowdraise.legal.models import ESignEnvelope, ESignWebhookEvent, SignatureRecord
@@ -25,12 +25,14 @@ from crowdraise.platform.providers.errors import ProviderError, ProviderNotConfi
 
 STATUS = ESignEnvelope.Status
 FAILURES = {"Declined": "declined", "Expired": "expired", "Revoked": "voided", "SendFailed": "send_failed"}
-ENVIRONMENTS = {"Test": "sandbox", "Live": "live"}
+ENVIRONMENTS = {"Test": "sandbox", "Live": "live", "Fake": "fake"}
 
 
-def configured(environment: str) -> BoldSign:
+def configured(environment: str) -> BoldSign | fake_esign.FakeESign:
     if environment != settings.BOLDSIGN_ENVIRONMENT:
         raise ProviderNotConfigured("esign")
+    if environment == "fake" and fake_esign.enabled():
+        return fake_esign.FakeESign()
     if environment == "sandbox" and not (
         settings.DEBUG and settings.ENV != "production" and settings.PAYMENTS_PROVIDER_MODE == "fake"
     ):
@@ -65,6 +67,7 @@ def send(user: User, contract_id: UUID) -> tuple[Contract, ESignEnvelope]:
                 "not_approved", "Both parties must approve the draft.", 409, {"missing_parties": sorted(missing)}
             )
         pdf = drafts.verified_pdf(version)
+        review.require_finished(version)
         eligibility.require_accreditation_check(contract.investor)
         signers = [(signer_name(party), party.email) for party in (contract.founder, contract.investor)]
         if environment == "sandbox" and any(email.rpartition("@")[2].lower() != "boldsign.dev" for _, email in signers):
@@ -145,7 +148,14 @@ def validate_return_url(url: str, contract_id: UUID) -> None:
             and parsed.path == f"/{contract_id}"
             and not parsed.fragment
         )
-        valid = (secure_web or mobile) and not parsed.username and not parsed.password
+        # The local web app has no HTTPS. Only the fake provider ever returns to it.
+        local_web = (
+            fake_esign.enabled()
+            and parsed.scheme == "http"
+            and (parsed.scheme, parsed.netloc.lower()) == (origin.scheme, origin.netloc.lower())
+            and not parsed.fragment
+        )
+        valid = (secure_web or local_web or mobile) and not parsed.username and not parsed.password
     except ValueError:
         valid = False
     if not valid:

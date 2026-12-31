@@ -1,5 +1,5 @@
 import * as api from "./api";
-import type { DocKind, DocumentInfo } from "./types";
+import type { DocKind, DocumentInfo, Presign } from "./types";
 
 /** Matches files/policy.py. The server re-checks the real content type, so this is only an early, friendly check. */
 export const POLICY: Record<DocKind, { maxBytes: number; mimes: string[]; label: string }> = {
@@ -17,12 +17,18 @@ export function checkFile(kind: DocKind, file: File): string | null {
   return null;
 }
 
-/**
- * Presign, upload straight to storage, then confirm. Storage is a different origin and takes the signed fields only:
- * no cookies and no Authorization header, so this uses plain `fetch`, not the API client.
- */
+/** Presign, upload straight to storage, then confirm. */
 export async function uploadDocument(kind: DocKind, file: File): Promise<DocumentInfo> {
   const signed = await api.presign({ kind, filename: file.name, size: file.size, mime: file.type });
+  await postToStorage(signed, file);
+  return api.completeUpload(signed.document_id);
+}
+
+/**
+ * Storage is a different origin and takes the signed fields only: no cookies and no Authorization header, so this uses
+ * plain `fetch`, not the API client.
+ */
+export async function postToStorage(signed: Pick<Presign, "upload_url" | "fields">, file: File): Promise<void> {
   const form = new FormData();
   for (const [k, v] of Object.entries(signed.fields)) form.append(k, v);
   form.append("file", file); // the file field must come last
@@ -33,7 +39,6 @@ export async function uploadDocument(kind: DocKind, file: File): Promise<Documen
     throw new Error("The upload could not reach storage. Check your connection and try again.");
   }
   if (!res.ok) throw new Error("The upload was rejected by storage. Try again.");
-  return api.completeUpload(signed.document_id);
 }
 
 /** Resolves when the antivirus scan has finished (`clean`), rejects on `infected` / `error`, gives up after ~60 s. */

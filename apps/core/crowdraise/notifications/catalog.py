@@ -15,7 +15,7 @@ CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
     "deals": ("Deals", ("deal",)),
     "contracts_payments": (
         "Contracts & payments",
-        ("contract", "phase", "payment", "cooling_off", "transfer", "refund"),
+        ("contract", "legal", "phase", "payment", "cooling_off", "transfer", "refund"),
     ),
     "milestones_distributions": ("Milestones & distributions", ("milestone", "release", "pnl", "distribution")),
     "disputes": ("Disputes", ("dispute",)),
@@ -88,6 +88,8 @@ _add("contract.draft_ready", "Contract draft ready", _ALL, True)
 _add("contract.sent_for_signature", "Contract sent for signature", _ALL, True)
 _add("contract.changes_requested", "Contract changes requested", _ALL, True)
 _add("contract.signed", "Contract signed", _ALL, True)
+_add("contract.approved", "Contract version approved", "in_app,push")
+_add("legal.briefing_ready", "Your contract briefing is ready", "in_app")
 _add("contract.state_changed", "Contract status changed", "in_app,push")
 _add("contract.termination_requested", "Contract termination requested", "in_app,push")
 _add("contract.termination_expired", "Contract termination request expired", "in_app,push")

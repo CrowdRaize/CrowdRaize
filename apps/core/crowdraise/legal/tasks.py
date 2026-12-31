@@ -9,7 +9,7 @@ from crowdraise.contracts.models import Contract
 from crowdraise.contracts.transitions import Actor
 from crowdraise.files import storage
 from crowdraise.files.models import Document
-from crowdraise.legal import signing
+from crowdraise.legal import records, signing
 from crowdraise.legal.models import ESignEnvelope
 from crowdraise.platform.providers.errors import ProviderError, ProviderNotConfigured, ProviderUnavailable
 
@@ -49,6 +49,7 @@ def finalize(envelope_id: str) -> None:
                 actor=Actor.system(),
                 payload={"envelope_id": envelope.document_id, "signed_pdf_sha256": signed_pdf.sha256},
             )
+            records.create_for(envelope, signed_pdf)
             envelope.status = STATUS.COMPLETED
             envelope.save(update_fields=["status", "updated_at"])
             signing.notify_parties(contract, "contract.signed", "Both parties have signed the agreement.", envelope.pk)

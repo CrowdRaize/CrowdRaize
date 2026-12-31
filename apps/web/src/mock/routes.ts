@@ -1,6 +1,9 @@
+import type { Briefing, LegalAnswer, RiskReport } from "@/features/legal/types";
 import type { ContractClause, ContractDraftVersion, DisputeOutcome } from "@/features/contracts/types";
 import type { Party } from "@/features/deals/types";
 import type { IntegrationResource, Provider } from "@/features/integrations/types";
+import type { KnowledgeDoc } from "@/features/admin/kb/types";
+import type { ItemStatus, MentorMessage } from "@/features/mentor/types";
 import type { DocKind, IdType, ProfileValues, StepKey as OnboardingStepKey } from "@/features/onboarding/types";
 import type { PatchOp, VersionDetail } from "@/features/poc/types";
 import type { ArtifactKind, StepKey as PitchStepKey } from "@/features/startups/types";
@@ -13,11 +16,39 @@ import {
   day,
   meFor,
   page,
+  type MockContractState,
   type MockRole,
   type MockState,
 } from "./fixtures";
 
 export type MockResponse = { status: number; body: unknown };
+const MOCK_LEGAL_LABELS = {
+  ai_generated: true,
+  disclaimer: "This is an AI-generated informational draft, not legal advice. Consult a qualified lawyer before signing.",
+};
+const mockLegalReport = (qa: LegalAnswer[] = []): RiskReport => ({
+  id: "legal-1",
+  source: "current_terms",
+  jurisdiction_label: "US federal + Delaware",
+  summary: "One term needs attention before you agree.",
+  risks: [{ id: "lr-1", term_key: "liquidation_preference", clause_ref: null, severity: "high", explanation: "This decides who is paid first if the company is sold.", guidance: "Ask what each of you would receive if the company sold for less than it raised." }],
+  created_at: new Date().toISOString(),
+  ...MOCK_LEGAL_LABELS,
+  qa,
+});
+const mockLegalReports = new Map<string, RiskReport>();
+const MOCK_BRIEFING: Briefing = {
+  contract_version: 1,
+  protections: ["Money is held until a milestone is approved."],
+  obligations: ["Send the agreed updates on time."],
+  risks: ["A milestone can take longer than planned."],
+  deadlines: [],
+  scenarios: [{ if: "A milestone is late", then: "The next payment waits." }],
+  plain_text: `${MOCK_LEGAL_LABELS.disclaimer}\n\nMoney moves in steps. Each step needs a finished milestone.`,
+  created_at: day(-1),
+  disclaimer: MOCK_LEGAL_LABELS.disclaimer,
+};
+
 const ok = (body: unknown, status = 200): MockResponse => ({ status, body });
 const noContent = (): MockResponse => ({ status: 204, body: null });
 const err = (status: number, code: string, message: string): MockResponse => ({
@@ -44,6 +75,31 @@ const audit = (seq: number, action: string, target: string | null, tid: string |
   target_id: tid,
   data: {},
 });
+
+function mockStatement(c: MockContractState, party: Party) {
+  const paid = c.phases.filter((p) => p.status === "paid");
+  const releases = c.milestones.flatMap((x) => (x.release ? [{ ...x.release, seq: x.seq, at: x.decided_at ?? day(0) }] : []));
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const investor = party === "investor";
+  return {
+    contract_id: c.detail.id,
+    currency: "USD",
+    status: c.detail.status,
+    generated_at: new Date().toISOString(),
+    funded_minor: sum(paid.map((p) => p.amount_minor)),
+    held_balance_minor: c.held.balance_minor,
+    released_gross_minor: sum(releases.map((r) => r.gross_minor)),
+    fees: { investor_minor: investor ? sum(paid.map((p) => p.investor_fee_minor)) : null, founder_minor: sum(releases.map((r) => r.fee_minor)), investor_refunded_minor: investor ? 0 : null },
+    paid_out_minor: sum(releases.map((r) => r.net_minor)),
+    refunded_minor: 0,
+    distributions_minor: 0,
+    entries: page([
+      ...releases.map((r) => ({ entry_id: r.id, kind: "release", created_at: r.at, amount_minor: -r.gross_minor, ref_type: "release", ref_id: r.id, label: `Milestone ${r.seq} release` })).reverse(),
+      ...paid.map((p) => ({ entry_id: `pay-${p.seq}`, kind: "payment", created_at: p.paid_at ?? day(0), amount_minor: p.amount_minor, ref_type: "payment", ref_id: null, label: `Payment ${p.seq} received` })).reverse(),
+    ]),
+    final: false,
+  };
+}
 
 export function handleMockRequest(
   state: MockState,
@@ -309,6 +365,53 @@ export function handleMockRequest(
     });
   }
 
+  // Mentor. Answers come as plain JSON here; the real API streams them.
+  if (seg[0] === "mentor" && seg[1]) {
+    if (!state.startups[seg[1]]) return err(404, "not_found", "Not found.");
+    const mentor = (state.mentor[seg[1]] ??= { messages: [], items: [] });
+    if (m === "GET" && seg[2] === "history") return ok(page(mentor.messages));
+    if (m === "GET" && seg[2] === "action-items") return ok(page([...mentor.items]));
+    if (m === "PATCH" && seg[2] === "action-items") {
+      const index = mentor.items.findIndex((i) => i.id === seg[3]);
+      const item = mentor.items[index];
+      if (!item) return err(404, "not_found", "Not found.");
+      const status = body.status as ItemStatus;
+      if (item.status !== "open" && status !== "open" && status !== item.status) return err(409, "illegal_transition", "Reopen the item first.");
+      const now = new Date().toISOString();
+      const updated = { ...item, status, status_changed_at: now, completed_at: status === "done" ? now : null, age_days: status === "open" ? 0 : null };
+      mentor.items[index] = updated;
+      return ok(updated);
+    }
+    if (m === "POST" && seg[2] === "messages") {
+      const n = mentor.messages.length + 1;
+      const now = new Date().toISOString();
+      const text = "Write down one number that shows whether you are moving";
+      const outcome = "1 metric with a weekly target";
+      const known = mentor.items.find((i) => i.status === "open" && i.text === text);
+      const itemId = known?.id ?? `mi-${n}`;
+      const base: MentorMessage = { id: `mu-${n}`, role: "user", content: String(body.content), steps: [], route: null, confidence: null, citations: [], ai_generated: false, ai_model: "", ai_prompt_version: "", advisory_scope: null, created_at: now };
+      const message: MentorMessage = { ...base, id: `ma-${n}`, role: "assistant", content: "Pick one goal for the month and say no to the rest. A single number you check every week keeps the team honest.", steps: [{ text, measurable_outcome: outcome, item_id: itemId, linked_existing: !!known }], route: "none", confidence: 0, ai_generated: true, ai_model: "mock", ai_prompt_version: "mentor_answer@v3", advisory_scope: "information_only" };
+      if (!known) mentor.items = [{ id: itemId, text, measurable_outcome: outcome, status: "open", source_message: message.id, completed_at: null, created_at: now, status_changed_at: null, age_days: 0 }, ...mentor.items];
+      mentor.messages = [message, base, ...mentor.messages];
+      return ok({ user_message: base, message }, 201);
+    }
+  }
+
+  // Knowledge base (admin)
+  if (seg[0] === "admin" && seg[1] === "kb") {
+    if (m === "GET") return ok(page(state.knowledge.filter((d) => (!searchParams.get("status") || d.status === searchParams.get("status")) && (!searchParams.get("topic") || d.topic === searchParams.get("topic")))));
+    if (m === "POST") {
+      const now = new Date().toISOString();
+      const row: KnowledgeDoc = { id: `kb-${Date.now()}`, title: String(body.title), source: String(body.source), topic: body.topic as KnowledgeDoc["topic"], status: "indexed", failure_code: null, chunk_count: 3, curated: false, created_by: { id: "mock-admin", full_name: NAMES.admin }, created_at: now, indexed_at: now };
+      state.knowledge = [row, ...state.knowledge];
+      return ok(row, 201);
+    }
+    if (m === "DELETE") {
+      state.knowledge = state.knowledge.filter((d) => d.id !== seg[3]);
+      return noContent();
+    }
+  }
+
   // Matching / Discovery
   if (m === "GET" && path === "/matching/feed") {
     const excludeEngaged = searchParams.get("exclude_engaged") === "true";
@@ -405,6 +508,8 @@ export function handleMockRequest(
     state.documents[seg[2]] = doc;
     return ok(doc);
   }
+  if (m === "POST" && path === "/files/presign") return handleMockRequest(state, "POST", "/onboarding/documents", searchParams, rawBody);
+  if (m === "POST" && seg[0] === "files" && seg[2] === "complete") return handleMockRequest(state, "POST", `/onboarding/documents/${seg[1]}/complete`, searchParams);
   if (m === "GET" && seg[0] === "files" && seg.length === 2) {
     const doc = state.documents[seg[1]] ?? {
       id: seg[1],
@@ -1081,12 +1186,28 @@ export function handleMockRequest(
     return ok(state.deals[id].detail, 201);
   }
 
+  if (m === "GET" && seg[0] === "jobs") return ok({ id: seg[1], status: "succeeded", error: null });
+
   if (seg[0] === "deals" && seg.length >= 2) {
     const did = seg[1];
     const deal = state.deals[did];
     if (!deal) return err(404, "not_found", "Deal not found.");
 
     if (m === "GET" && seg.length === 2) return ok(deal.detail);
+    if (seg[2] === "legal") {
+      const own = `${did}:${state.role}`;
+      if (m === "GET") {
+        const report = mockLegalReports.get(own);
+        return report ? ok(report) : err(404, "no_risk_report", "You have not run a legal risk analysis for this deal yet.");
+      }
+      if (seg[4] === "questions") {
+        const row = { id: `lq-${Date.now()}`, question: String(body.question ?? ""), answer: "In demo mode every question gets this sample answer. Ask a lawyer about your own case.", created_at: new Date().toISOString() };
+        mockLegalReports.get(own)?.qa.unshift(row);
+        return ok({ ...row, ...MOCK_LEGAL_LABELS });
+      }
+      mockLegalReports.set(own, mockLegalReport(mockLegalReports.get(own)?.qa));
+      return ok({ job_id: `job-legal-${did}`, status: "queued" }, 202);
+    }
     if (m === "POST" && seg[2] === "abandon") {
       deal.detail.status = "abandoned";
       deal.detail.abandoned_by = party;
@@ -1565,6 +1686,11 @@ export function handleMockRequest(
     }
     if (m === "GET" && seg[2] === "versions") return ok(page(c.drafts));
     if (m === "GET" && seg[2] === "signatures") return ok(page(c.signatures));
+    if (m === "GET" && seg[2] === "briefing") return ok({ ...MOCK_BRIEFING, contract_version: c.drafts[0]?.version ?? 1 });
+    if (m === "GET" && seg[2] === "record") {
+      if (["DRAFT", "PENDING_SIGNATURES"].includes(c.detail.status)) return err(404, "not_found", "Not found.");
+      return ok({ contract_version: c.drafts[0]?.version ?? 1, signed_pdf_sha256: "0".repeat(64), signatures: c.signatures, created_at: day(-15) });
+    }
     if (m === "POST" && seg[2] === "send") {
       c.detail.status = "PENDING_SIGNATURES";
       c.detail.status_version += 1;
@@ -1590,6 +1716,8 @@ export function handleMockRequest(
     if (m === "GET" && seg[2] === "phases") return ok(page(c.phases));
     if (m === "GET" && seg[2] === "fees") return ok(c.fees);
     if (m === "GET" && seg[2] === "refunds") return ok(page(c.refunds));
+    if (m === "GET" && seg[2] === "milestones") return ok(page(["DRAFT", "PENDING_SIGNATURES"].includes(c.detail.status) ? [] : c.milestones));
+    if (m === "GET" && seg[2] === "statement") return ok(mockStatement(c, party));
     if (m === "POST" && seg[2] === "phases" && seg[4] === "funding-instructions") {
       const seq = Number(seg[3]);
       const phase = c.phases.find((p) => p.seq === seq) ?? c.phases[0];
@@ -1611,6 +1739,38 @@ export function handleMockRequest(
       });
     }
   }
+
+  // Milestones and payouts
+  if (m === "GET" && path === "/admin/milestones/escalated") {
+    const all = Object.values(state.contracts).flatMap((c) => c.milestones.filter((x) => x.status === "escalated").map((x) => ({ ...x, contract_id: c.detail.id, startup_name: c.detail.startup.name, escalated_at: day(-1) })));
+    return ok(page(all));
+  }
+  const milestoneId = seg[0] === "admin" ? seg[2] : seg[1];
+  if (m === "POST" && (seg[0] === "milestones" || path.startsWith("/admin/milestones/"))) {
+    const c = Object.values(state.contracts).find((x) => x.milestones.some((y) => y.id === milestoneId));
+    const ms = c?.milestones.find((x) => x.id === milestoneId);
+    if (!c || !ms) return err(404, "not_found", "Milestone not found.");
+    const action = seg[0] === "admin" ? String(body.decision) : seg[2];
+    if (!(action === "submit" ? ["pending", "rejected"] : ["submitted", "escalated"]).includes(ms.status)) return err(409, "invalid_status_transition", "This milestone cannot change that way.");
+    const now = new Date().toISOString();
+    if (action === "submit") {
+      const ids = (body.document_ids as string[] | undefined) ?? [];
+      const documents = ids.map((id) => ({ id, filename: state.documents[id]?.filename ?? "evidence.pdf", size_bytes: state.documents[id]?.size ?? 1024, content_type: state.documents[id]?.mime ?? "application/pdf" }));
+      Object.assign(ms, { status: "submitted", submitted_at: now, review_deadline_at: day(7), evidence: { text: String(body.text ?? ""), documents } });
+    } else {
+      Object.assign(ms, { status: action === "approve" ? "released" : "rejected", decided_at: now, decision_reason: String(body.reason ?? "") });
+    }
+    if (action === "approve") {
+      ms.release = { id: `rel-${ms.id}`, gross_minor: ms.release_amount_minor, fee_minor: ms.founder_fee_minor, net_minor: ms.net_to_founder_minor, status: "paid_out", waiting_reason: "", payout_status: "paid" };
+      Object.assign(ms, { released_amount_minor: ms.release_amount_minor, founder_fee_minor: 0, net_to_founder_minor: 0 });
+      c.held.balance_minor -= ms.release_amount_minor;
+    }
+    return ok(ms);
+  }
+  if (m === "GET" && path === "/payouts/account") return ok({ status: "active", bank_last4: "6789", onboarded_at: day(-20), hold_until: null });
+  if (m === "POST" && path === "/payouts/onboarding") return ok({ onboarding_url: "/settings/payouts?result=return", status: "active" });
+  if (m === "GET" && path === "/payouts") return ok(page([]));
+  if (m === "GET" && seg[0] === "files" && seg[2] === "download") return ok({ url: `/api/v1/mock-files/${seg[1]}`, expires_at: day(1) });
 
   return err(404, "not_mocked", `Mock mode has no data for ${m} ${path}.`);
 }

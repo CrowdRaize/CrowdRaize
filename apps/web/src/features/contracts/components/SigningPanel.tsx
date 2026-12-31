@@ -4,17 +4,17 @@ import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { AiGeneratedLabel } from "@/features/platform/components/AiGeneratedLabel";
+import { useLoadedConfig } from "@/features/platform/config-context";
+import { termLabel } from "@/features/deals/terms";
 import { formatWhen } from "@/features/platform/format";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { contractMessage } from "../errors";
-import { k } from "../hooks";
-import type { ContractClause, ContractDetail, ContractDraftVersion } from "../types";
+import { k, useDraft } from "../hooks";
+import type { ContractClause, ContractDetail, ContractDraftVersion, DraftResponse, Signature } from "../types";
 
 type Party = "founder" | "investor";
-type DraftResponse = { status: "none" } | ({ status: "ready" } & ContractDraftVersion);
-type Signature = { party: Party; status: string; signed_at: string | null };
-type Action = "draft" | "draft/regenerate" | "draft/approve" | "draft/request-changes" | "send" | "signing-url";
+type Action = "draft" | "draft/regenerate" | "draft/review" | "draft/approve" | "draft/request-changes" | "send" | "signing-url";
 
 const CATEGORY_OPTIONS = [
   ["parties", "Parties"],
@@ -81,12 +81,50 @@ function DraftStatusBanner({ current, contractStatus }: { current: ContractDraft
   );
 }
 
+function ReviewStatus({ current, held, busy, onRestart }: { current: ContractDraftVersion; held: boolean; busy: boolean; onRestart: () => void }) {
+  if (current.checks_complete === undefined) return null;
+  if (!current.checks_complete)
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-body-sm text-on-surface-muted" role="status">
+        <span>The AI review of this version is still running. You can send the contract once it finishes.</span>
+        <Button variant="ghost" className="w-auto" disabled={held || busy} loading={busy} onClick={onRestart}>
+          Start the review again
+        </Button>
+      </div>
+    );
+  const last = current.review_report?.rounds.at(-1);
+  if (!last) return null;
+  return (
+    <p className="text-body-sm text-on-surface-muted" role="status">
+      {last.issue_count === 0
+        ? "AI review: no problems found."
+        : `AI review: ${last.issue_count} issue(s) found${last.high_count ? `, ${last.high_count} high-risk` : ""}.`}
+    </p>
+  );
+}
+
+function NumberCheck({ current }: { current: ContractDraftVersion }) {
+  const check = current.numeric_check;
+  if (!check) return null;
+  if (!check.passed) {
+    const names = [...new Set(check.mismatches.map((row) => termLabel(row.term_key.replace(".sum", ""))))];
+    return <Alert tone="warning">{`The draft does not match the agreed terms: ${names.join(", ")}. Correct the clauses or regenerate the draft before approving.`}</Alert>;
+  }
+  return (
+    <p className="text-body-sm text-on-surface-muted">
+      Number check: all {check.checked_count} numbers match the agreed terms.
+      {check.unmatched.length > 0 && ` Also in the clauses but not in your deal: ${[...new Set(check.unmatched.map((row) => row.value))].join(", ")}.`}
+    </p>
+  );
+}
+
 export function SigningPanel({ contract, party }: { contract: ContractDetail; party: Party }) {
   const { id, status, on_hold: held } = contract;
   const base = `/contracts/${id}`;
   const drafting = status === "DRAFT";
   const signing = status === "PENDING_SIGNATURES";
   const qc = useQueryClient();
+  const { texts } = useLoadedConfig();
 
   const [showChanges, setShowChanges] = useState(false);
   const [changeReason, setChangeReason] = useState("");
@@ -97,11 +135,7 @@ export function SigningPanel({ contract, party }: { contract: ContractDetail; pa
   const [inspectVersion, setInspectVersion] = useState<ContractDraftVersion | null>(null);
   const pendingKey = useRef<{ action: Action; key: string } | null>(null);
 
-  const draft = useQuery({
-    queryKey: [...k.one(id), "draft"],
-    queryFn: () => api<DraftResponse>(`${base}/draft`),
-    refetchInterval: drafting ? 8_000 : false,
-  });
+  const draft = useDraft(id, drafting ? 8_000 : false);
 
   const versions = useQuery({
     queryKey: [...k.one(id), "versions"],
@@ -136,7 +170,7 @@ export function SigningPanel({ contract, party }: { contract: ContractDetail; pa
       const endpoint = operation === "draft/regenerate" ? "draft" : operation;
       const body =
         operation === "signing-url"
-          ? { return_url: window.location.origin + window.location.pathname }
+          ? { return_url: `${window.location.origin}/contracts/${id}/signing-complete` }
           : operation === "draft/regenerate"
             ? { regenerate: true }
             : current && (operation === "draft/approve" || operation === "draft/request-changes")
@@ -239,6 +273,8 @@ export function SigningPanel({ contract, party }: { contract: ContractDetail; pa
           )}
         </div>
       </div>
+
+      <p className="text-body-sm text-on-surface-muted">{current?.disclaimer ?? texts.legal_disclaimer}</p>
 
       {error && <Alert tone="error">{contractMessage(error)}</Alert>}
 
@@ -387,7 +423,7 @@ export function SigningPanel({ contract, party }: { contract: ContractDetail; pa
             <div className="flex flex-col gap-gutter-sm">
               {current.clauses.length > 0 ? (
                 current.clauses.map((clause) => (
-                  <article key={clause.id} className="rounded border border-outline-variant bg-surface p-gutter-md">
+                  <article key={clause.id} id={`clause-${clause.id}`} className="scroll-mt-gutter-lg rounded border border-outline-variant bg-surface p-gutter-md">
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-title text-title-sm text-on-surface">{clause.title}</h3>
                       <span className="rounded bg-surface-muted px-2 py-0.5 font-label text-label-sm capitalize text-on-surface-muted">
@@ -486,10 +522,18 @@ export function SigningPanel({ contract, party }: { contract: ContractDetail; pa
                 </p>
               )}
 
+              <NumberCheck current={current} />
+              <ReviewStatus
+                current={current}
+                held={held}
+                busy={action.isPending && action.variables === "draft/review"}
+                onRestart={() => action.mutate("draft/review")}
+              />
+
               <div className="flex flex-wrap gap-gutter-sm">
                 <Button
                   className="w-auto"
-                  disabled={held || !ready || approved || editing || action.isPending}
+                  disabled={held || !ready || approved || editing || action.isPending || current.numeric_check?.passed === false}
                   loading={action.isPending && action.variables === "draft/approve"}
                   onClick={() => action.mutate("draft/approve")}
                 >
@@ -499,7 +543,7 @@ export function SigningPanel({ contract, party }: { contract: ContractDetail; pa
                   <Button
                     variant="secondary"
                     className="w-auto"
-                    disabled={held || editing || action.isPending}
+                    disabled={held || editing || action.isPending || current.checks_complete === false}
                     loading={action.isPending && action.variables === "send"}
                     onClick={() => action.mutate("send")}
                   >

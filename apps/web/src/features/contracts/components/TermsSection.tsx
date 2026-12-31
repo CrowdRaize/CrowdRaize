@@ -6,8 +6,11 @@ import type { ContractDetail } from "../types";
 type Row = Record<string, unknown>;
 const rowsOf = (v: unknown): Row[] => (Array.isArray(v) ? (v as Row[]) : []);
 
-/** The confirmed deal terms the contract was built from (Stitch v2_14 sections 1 to 3). Money is minor units throughout. */
-export function TermsSection({ c }: { c: ContractDetail }) {
+/**
+ * The confirmed deal terms the contract was built from (Stitch v2_14 sections 1 to 3). Money is minor units throughout.
+ * Once the contract is signed, its live milestones replace the agreed list (`showMilestones` is false).
+ */
+export function TermsSection({ c, showMilestones }: { c: ContractDetail; showMilestones: boolean }) {
   const t = c.terms_snapshot;
   const phases = rowsOf(t.funding_phases);
   const milestones = rowsOf(t.milestones);
@@ -60,7 +63,7 @@ export function TermsSection({ c }: { c: ContractDetail }) {
         )}
       </section>
 
-      <section id="milestones" aria-labelledby="h-milestones" className="border-t border-outline-variant pt-gutter-md">
+      {showMilestones && <section id="milestones" aria-labelledby="h-milestones" className="border-t border-outline-variant pt-gutter-md">
         <h2 id="h-milestones" className="font-headline text-headline-sm">3. Milestones</h2>
         {milestones.length === 0 ? (
           <p className="mt-1 text-body-md text-on-surface-muted">No milestones are set on this contract.</p>
@@ -78,7 +81,7 @@ export function TermsSection({ c }: { c: ContractDetail }) {
             ))}
           </ol>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

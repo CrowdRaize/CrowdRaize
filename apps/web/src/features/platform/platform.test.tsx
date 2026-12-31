@@ -40,9 +40,9 @@ describe("format helpers", () => {
 
 describe("app shell", () => {
   it.each([
-    ["founder", ["Home", "Pitch Studio", "Deals", "Contracts", "Milestones", "Notifications", "Agent marketplace"]],
+    ["founder", ["Home", "Pitch Studio", "AI mentor", "Deals", "Contracts", "Milestones", "Payout account", "Notifications", "Agent marketplace"]],
     ["investor", ["Home", "Discover startups", "Deals", "Contracts", "Funding", "Milestone reviews", "Notifications", "Agent marketplace"]],
-    ["admin", ["Operations", "Identity reviews", "Compliance holds", "Payments and refunds", "System alerts", "Notifications"]],
+    ["admin", ["Operations", "Identity reviews", "Escalated milestones", "Compliance holds", "Payments and refunds", "Knowledge base", "System alerts", "Notifications"]],
   ] as const)("shows the %s navigation", async (role, labels) => {
     mockApi(signedIn(role));
     renderApp("/app");
@@ -227,9 +227,9 @@ describe("error pages and role guards", () => {
   });
 
   it("opens a placeholder module page for the right role", async () => {
-    mockApi(signedIn("investor"));
-    renderApp("/milestones");
-    expect(await screen.findByRole("heading", { name: /milestones/i })).toBeInTheDocument();
+    mockApi(signedIn("admin"));
+    renderApp("/admin/compliance");
+    expect(await screen.findByRole("heading", { name: /compliance holds/i })).toBeInTheDocument();
   });
 
   it("shows the 500 page with a reference when rendering crashes", async () => {

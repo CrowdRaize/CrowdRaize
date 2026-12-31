@@ -12,7 +12,7 @@ The Implementer updates this table after every feature (🟡 while working, ✅ 
 | 6 | MILE-F06 | Milestone reminders and overdue flags | ✅ | — (T41–T45) |
 | 7 | MILE-F07 | Contract completion | ✅ | — (T46–T50) |
 | 8 | MILE-F08 | Contract statement | ✅ | — (T51–T55) |
-| — | MILE-F09 | Web milestones panel and statement | FE | — |
+| — | MILE-F09 | Web milestones panel and statement | ✅ | `apps/web/src/features/milestones/milestones.test.tsx` (23); browser run on the local stack with fake payments |
 | 9 | MILE-F10 | Milestone and release dispute subjects and outcomes | ✅ | — (T56–T66) |
 | 10 | MILE-F11 | Payout account changes and release hold | ✅ | — (T67–T73) |
 | — | Tests | MILE test README | ✅ | 73/73 IDs (80 tests); 4 defects fixed (F03 ×2, F05, F06) |

@@ -35,6 +35,18 @@ export function contractMessage(e: unknown): string {
       return field ?? "Check each clause title and body and try again.";
     case "draft_version_conflict":
       return "A newer draft version was saved. Review the latest version before approving.";
+    case "review_pending":
+      return "The AI review of this draft has not finished yet. Try again in a minute.";
+    case "review_not_passed":
+      return "The AI review found problems in this draft. Edit the clauses or regenerate the draft.";
+    case "numeric_mismatch":
+      return "The contract text does not match the agreed numbers. Correct the clauses or regenerate the draft.";
+    case "template_diff":
+      return "This draft no longer matches its approved template. Regenerate the draft.";
+    case "unmapped_term":
+      return "The approved contract template has no place for some of your agreed terms. Reopen the deal to change them.";
+    case "missing_required_term":
+      return "The approved contract template needs a term you have not agreed on yet. Reopen the deal to add it.";
     case "pdf_integrity_failed":
       return "The draft PDF could not be verified. Regenerate the draft and try again.";
     case "ai_paused":

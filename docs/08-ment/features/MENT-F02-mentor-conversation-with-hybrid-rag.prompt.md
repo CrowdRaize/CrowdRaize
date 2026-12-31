@@ -135,21 +135,35 @@ flowchart LR
 - [ ] Manual check: the same request with `Accept: application/json` returns `201` with `user_message` and `message`; `GET …/history` shows both messages, newest first; repeating the request after `docker compose restart core` still shows them.
 - [ ] Manual check: a question unrelated to the knowledge base (for example about cooking) returns route `web` with the fake web result, or `none` when the fake web search is set to return nothing; the `none` answer states that it has no material.
 - [ ] Manual check: `content` empty or 2,001 characters → `400 validation_error` on `content`; an investor token → `403 forbidden_role`; another founder's token → `404 not_found`; an unknown startup id → `404 not_found`.
-- [ ] Manual check: with the AI service stopped, `POST` returns `503 ai_unavailable` and `GET history` shows no new messages.
+- [x] Manual check: with the AI service stopped, `POST` returns `503 ai_unavailable` and `GET history` shows no new messages.
 - [ ] Manual check: two quick concurrent `POST`s to the same thread → one succeeds, the other `409 turn_in_progress`.
-- [ ] `/api/v1/schema` lists both operations with examples.
+- [x] `/api/v1/schema` lists both operations with examples.
 
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each), including AI-service files
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built.
+
+**Files**
+- Core: `models.py` (`MentorThread`, `MentorMessage`), `services.py` (`ask`, `history`, `token_chunks`), `events.py`, `api/`; `platform/ai_client.py`.
+- AI service: `app/graphs/mentor.py`, `app/routers/mentor.py`, `prompts/mentor_answer/`, schema `mentor_reply.v1.json`, task registry entry.
+
+**Public interface**: `POST /api/v1/mentor/{startup_id}/messages` (SSE or JSON), `GET .../history`, AI `POST /v1/mentor/answer`, event `mentor.answered`.
+
+**Deviations**
+- Token budget of the answer task is 16,000. When a request is too large, the oldest history is dropped first, then the weakest source.
+- Citations are built with the existing `citations.build`.
+
+**Commands run and results** (2026-12-29; full details and the suite failures are in `tests/README.md` §10)
+- `ruff check` on `crowdraise/mentor` and `apps/ai`: clean. mypy: no errors in mentor or `apps/ai` (Core has 5 errors in `poc`, `legal` and `deals`).
+- `makemigrations --check`: no changes. All MENT tests pass (162 Core, 38 AI service).
+- `make test` as a whole is **not** green on this machine; none of the failures is in MENT code.
+- Unticked manual checks in Section 7 were not done by hand in full; the automated tests cover them.
+**Notes**: nothing is stored when the AI call fails. With the fake embedder set `RAG_CONFIDENCE_THRESHOLD=0.55`, otherwise most questions get route `none`.

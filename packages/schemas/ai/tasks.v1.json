@@ -166,5 +166,54 @@
     "advisory_scope": null,
     "max_output_tokens": 200,
     "streaming": false
+  },
+  "mentor_answer": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 2048,
+    "streaming": false
+  },
+  "mentor_memory": {
+    "tier": "classify",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 1500,
+    "streaming": false
+  },
+  "legal_risk": {
+    "tier": "long",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 4000,
+    "streaming": false
+  },
+  "legal_qa": {
+    "tier": "chat",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 1500,
+    "streaming": false
+  },
+  "contract_review": {
+    "tier": "long",
+    "budget_class": "essential",
+    "advisory_scope": null,
+    "max_output_tokens": 4000,
+    "streaming": false
+  },
+  "legal_briefing": {
+    "tier": "long",
+    "budget_class": "standard",
+    "advisory_scope": "information_only",
+    "max_output_tokens": 4000,
+    "streaming": false
+  },
+  "contract_free_text": {
+    "tier": "chat",
+    "budget_class": "essential",
+    "advisory_scope": null,
+    "max_output_tokens": 2000,
+    "streaming": false
   }
 }

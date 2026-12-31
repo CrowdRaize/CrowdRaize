@@ -74,14 +74,25 @@ flowchart LR
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built. Built on top of the drafting and BoldSign code that was already there. Its routes, clause editing and screens still work as before.
+
+**Files** (in `crowdraise/legal/`)
+- `records.py`, `manage.py verify_deal_records`, migration `0007` with the database trigger; model `DealRecord`.
+
+**Public interface**
+- `GET /contracts/{id}/record`, `GET /contracts/{id}/pdf?signed=true`.
+
+**Deviations**
+- The audit entry for a wrong file is `legal.deal_record_mismatch`.
+- Contracts signed before this change have no record. TRUNCATE is not blocked, so test databases can be emptied.
+
+**Results**
+- Real output for the whole module is in `tests/README.md` section 10.
+- The manual checks in section 7 are not ticked: they were not done by hand. The automated tests cover the behaviour described there, apart from the deviations above.

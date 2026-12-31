@@ -122,19 +122,29 @@ stateDiagram-v2
 - [ ] Manual check: `PATCH` `{"status":"done"}` → `200` with `completed_at` set and the item gone from `?status=open`, present in `?status=done`; `PATCH` `{"status":"open"}` clears `completed_at`; `PATCH` `{"status":"dismissed"}` then `{"status":"done"}` → `409 illegal_transition`; the same status twice → `200`.
 - [ ] Manual check: `PATCH` with an extra key → `400 validation_error`; `GET ?status=nope` → `400`; another founder's token → `404 not_found`; an investor → `403 forbidden_role`.
 - [ ] Manual check: the history `GET` shows the stored steps, and they survive `docker compose restart core`.
-- [ ] `/api/v1/schema` lists the operations with examples; `ai/mentor_answer.v1` validates its own `examples` entry.
+- [x] `/api/v1/schema` lists the operations with examples; `ai/mentor_answer.v1` validates its own `examples` entry.
 
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/ment-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each), including AI-service files
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built.
+
+**Files**: `models.py` (`MentorActionItem`), `items.py` (`persist_steps`, `list_items`, `change_status`), `api/`, schema `mentor_answer.v1.json`.
+
+**Public interface**: `GET /api/v1/mentor/{startup_id}/action-items`, `PATCH .../{id}`, event `mentor.item_status_changed`.
+
+**Deviations**: none known.
+
+**Commands run and results** (2026-12-29; full details and the suite failures are in `tests/README.md` §10)
+- `ruff check` on `crowdraise/mentor` and `apps/ai`: clean. mypy: no errors in mentor or `apps/ai` (Core has 5 errors in `poc`, `legal` and `deals`).
+- `makemigrations --check`: no changes. All MENT tests pass (162 Core, 38 AI service).
+- `make test` as a whole is **not** green on this machine; none of the failures is in MENT code.
+- Unticked manual checks in Section 7 were not done by hand in full; the automated tests cover them.
+**Notes**: `done` to `dismissed` is refused with `409 illegal_transition`; reopen the item first.

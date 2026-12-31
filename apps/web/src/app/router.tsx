@@ -18,10 +18,19 @@ import { ContractPage } from "@/features/contracts/pages/ContractPage";
 import { ContractsPage } from "@/features/contracts/pages/ContractsPage";
 import { DealRoomPage } from "@/features/deals/pages/DealRoomPage";
 import { DealsPage } from "@/features/deals/pages/DealsPage";
+import { KnowledgeBasePage } from "@/features/admin/kb/pages/KnowledgeBasePage";
 import { VerificationDetailPage } from "@/features/admin/verifications/pages/VerificationDetailPage";
 import { VerificationQueuePage } from "@/features/admin/verifications/pages/VerificationQueuePage";
 import { ComingSoonPage } from "@/features/platform/pages/ComingSoonPage";
 import { CrashPage, ForbiddenPage, NotFoundPage } from "@/features/platform/pages/ErrorPages";
+import { BriefingPage } from "@/features/legal/pages/BriefingPage";
+import { DraftPage } from "@/features/legal/pages/DraftPage";
+import { SigningCompletePage } from "@/features/legal/pages/SigningCompletePage";
+import { EscalatedMilestonesPage } from "@/features/milestones/pages/EscalatedMilestonesPage";
+import { MilestonesPage } from "@/features/milestones/pages/MilestonesPage";
+import { PayoutsPage } from "@/features/milestones/pages/PayoutsPage";
+import { MentorHomePage } from "@/features/mentor/pages/MentorHomePage";
+import { MentorPage } from "@/features/mentor/pages/MentorPage";
 import { NotificationsPage } from "@/features/platform/pages/NotificationsPage";
 import { PreferencesPage } from "@/features/platform/pages/PreferencesPage";
 import { ProfilePage } from "@/features/platform/pages/ProfilePage";
@@ -108,6 +117,9 @@ export const routes = [
                     children: [
                       { path: "/startups", element: <StartupsPage /> },
                       { path: "/startups/new", element: <NewStartupPage /> },
+                      { path: "/settings/payouts", element: <PayoutsPage /> },
+                      { path: "/mentor", element: <MentorHomePage /> },
+                      { path: "/mentor/:startupId", element: <MentorPage /> },
                       {
                         path: "/startups/:id",
                         element: <StartupLayout />,
@@ -136,7 +148,11 @@ export const routes = [
                     children: [
                       { path: "/deals", element: <DealsPage /> },
                       { path: "/deals/:id", element: <DealRoomPage /> },
+                      { path: "/contracts/:id/draft", element: <DraftPage /> },
+                      { path: "/contracts/:id/briefing", element: <BriefingPage /> },
+                      { path: "/contracts/:id/signing-complete", element: <SigningCompletePage /> },
                       { path: "/contracts/:id/funding", element: <FundingHubPage /> },
+                      { path: "/milestones", element: <MilestonesPage /> },
                       { path: "/funding", element: <FundingPage /> },
                       { path: "/startups/:id/progress", element: <StartupProgressPage /> },
                       { element: <RequireRole roles={["investor"]} />, children: [{ path: "/discover", element: <DiscoverPage /> }] },
@@ -145,6 +161,9 @@ export const routes = [
                   {
                     element: <RequireRole roles={["admin"]} />,
                     children: [
+                      { path: "/admin/kb", element: <KnowledgeBasePage /> },
+                      { path: "/admin/milestones", element: <EscalatedMilestonesPage /> },
+                      { path: "/admin/milestones/escalated", element: <EscalatedMilestonesPage /> },
                       { path: "/admin/verifications", element: <VerificationQueuePage /> },
                       { path: "/admin/verifications/:caseId", element: <VerificationDetailPage /> },
                     ],

@@ -101,14 +101,26 @@ flowchart LR
 ## 8. Definition of Done
 - [ ] Every item in Section 7 is checked
 - [ ] Full existing test suite passing (no regressions)
-- [ ] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
-- [ ] `progress.md` updated
-- [ ] Implementation Report (Section 9) filled with real command output
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] `architecture/legal-module.md` updated: this feature's node changed from ⬜ to ✅, new components/edges/data added
+- [x] `progress.md` updated
+- [x] Implementation Report (Section 9) filled with real command output
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Status:** built. Built on top of the drafting and BoldSign code that was already there. Its routes, clause editing and screens still work as before.
+
+**Files** (in `crowdraise/legal/`)
+- `verification.py`; `numeric_check`, `template_diff` and `sha256` on `ContractVersion`.
+
+**Public interface**
+- `verify_numbers(terms, content, clauses)`, `diff_text(expected, found)`. `drafts.verified_pdf` runs both again before every approval and before sending.
+
+**Deviations**
+- The check compares agreed numbers with the numbers in the text. It proves that each agreed number is present, not that it stands in the right clause. The AI review looks at the meaning.
+- Amounts and percentages in clauses that are not in the deal are listed as `unmatched` and do not block, because parties may add such clauses.
+- The template difference is one offset for the whole text, not a list per clause.
+
+**Results**
+- Real output for the whole module is in `tests/README.md` section 10.
+- The manual checks in section 7 are not ticked: they were not done by hand. The automated tests cover the behaviour described there, apart from the deviations above.

@@ -1,6 +1,6 @@
 # MILE module architecture (living document)
 
-The Implementer updates this file after every feature: change the feature's node from `⬜ planned` to `✅ built`, add components, edges and data that really exist, and correct anything that differs from the plan. MILE-F09 (web milestones panel and statement) is built by the frontend engineer (A-31) and shown for context only.
+The Implementer updates this file after every feature: change the feature's node from `⬜ planned` to `✅ built`, add components, edges and data that really exist, and correct anything that differs from the plan. MILE-F09 (web milestones panel and statement) is described in its own section at the end.
 
 ## Test pattern for this module
 
@@ -467,3 +467,18 @@ sequenceDiagram
 - Statement `fees` is an object `{investor_minor, founder_minor, investor_refunded_minor}` taken from `fees.collected` instead of one number (F08).
 - `Milestone.refunded_amount_minor` is added (F10). Without it, a partial dispute refund would still count as unreleased and a later approval would release the refunded money again.
 - `PayoutAccountChange.released_notified_at` is added (F11), so each change's `payout.released` is sent once and the sweep does not rescan old changes.
+
+## MILE-F09 as built (web)
+
+Code: `apps/web/src/features/milestones/`. No backend change was needed.
+
+| Route | Who | What |
+|---|---|---|
+| `/contracts/:id` (`?tab=milestones` scrolls to it) | parties, admins (read only) | Milestones section (status, fee, net, evidence, decisions, hold banner) and Statement section, once the contract is signed. Before that the agreed milestones are listed from the terms. |
+| `/milestones` | founder, investor | Milestones of all signed contracts, what needs you first |
+| `/settings/payouts` | founder | Payout account setup, hold banner and payouts; the provider returns here with `?result=return` or `refresh` |
+| `/admin/milestones`, `/admin/milestones/escalated` | admin with `contracts` | Escalated milestones and the decision (the second path is the one in the alert) |
+
+- Every POST sends an `Idempotency-Key`. It is reused only when the same request is repeated after a lost connection.
+- The milestone API sends no live event, so an approved milestone is polled every 5 s until its release finishes or waits for something.
+- **Not included:** raising a dispute on one milestone or release (`milestone` and `release` subjects). The web dispute form still covers the whole contract; ADMN-F20 owns the user dispute screens.

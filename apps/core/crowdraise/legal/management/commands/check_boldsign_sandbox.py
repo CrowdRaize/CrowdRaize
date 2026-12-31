@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from django.core.management.base import BaseCommand, CommandError
 
-from crowdraise.legal.boldsign import BoldSignPending
+from crowdraise.legal.boldsign import BoldSign, BoldSignPending
 from crowdraise.legal.documents import render_pdf
 from crowdraise.legal.signing import configured
 from crowdraise.platform.providers.errors import ProviderError, ProviderNotConfigured, ProviderUnavailable
@@ -23,6 +23,8 @@ class Command(BaseCommand):
     def handle(self, *args: Any, **options: Any) -> None:
         try:
             provider = configured("sandbox")
+            if not isinstance(provider, BoldSign):
+                raise CommandError("This command needs the real BoldSign sandbox.")
             provider.check_credentials()
             self.stdout.write(self.style.SUCCESS("BoldSign sandbox authentication succeeded."))
             document_id = options["document_id"]

@@ -90,15 +90,15 @@ Write these as `apps/core/crowdraise/mentor/tests/test_mentor_pipeline.py` (real
 
 ## 6. Definition of Done
 - [ ] All pipeline checks P01–P10 written and passing; full backend suite green
-- [ ] `architecture/ment-module.md` shows every backend node ✅ and matches the code
+- [x] `architecture/ment-module.md` shows every backend node ✅ and matches the code
 - [ ] `progress.md`: every backend row, the test README row and the module row ✅
 - [ ] Assumptions MENT-A1 … A13 in the architecture file reviewed and still accurate
-- [ ] No TODOs, hard-coded secrets or skipped tests left behind
+- [x] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 7. Module Report (left blank; the Implementer fills this in)
-- Final architecture and ER diagrams as built
-- Commands run and real results (`make test`, `make lint`, pipeline file)
-- Defects found by the pipeline checks and how they were fixed
-- Deviations from the module spec and the assumptions in the architecture file
-- Notes for the frontend engineer (SSE events, error codes, response fields, `reason` on KB endpoints) and for ADVS (names used from `rag.*`, `ai.call`)
-- Known limitations and follow-ups
+## 7. Module Report
+
+- **Architecture:** as in `ment-module.md`.
+- **Results:** P01–P08 are in `test_mentor_pipeline.py` and P09 is `test_ment_t43_openapi`; all pass. P10 (the whole suite) is not green on the machine used: 15 failures and 18 errors in Core outside MENT, listed in `tests/README.md` §10.
+- **Defects found and fixed, and deviations:** `tests/README.md` §10 and Section 9 of each feature file.
+- **Frontend:** built (MENT-F05). SSE events are `token`, `meta`, `done`; `done` carries the stored message with item ids. Adding and removing knowledge documents needs a `reason`.
+- **Limitations and follow-ups:** never run with a real model, embeddings or web search, so answer quality and the 0.75 confidence threshold are untested. Browser uploads need the site on an origin MinIO allows (`localhost:5173` in the dev stack).

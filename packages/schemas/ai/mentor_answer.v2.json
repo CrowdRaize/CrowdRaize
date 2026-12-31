@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mentor answer with steps that may reference open items",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "answer",
+    "steps",
+    "follow_up"
+  ],
+  "properties": {
+    "answer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "measurable_outcome",
+          "references_item"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "measurable_outcome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "references_item": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^I[0-9]{1,2}$"
+          }
+        }
+      }
+    },
+    "follow_up": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 400
+    }
+  },
+  "examples": [
+    {
+      "answer": "Talk to customers about what they did last time, not about what they might do.",
+      "steps": [
+        {
+          "text": "Interview 10 customers this week",
+          "measurable_outcome": "10 interviews logged by Friday",
+          "references_item": null
+        }
+      ],
+      "follow_up": null
+    }
+  ]
+}

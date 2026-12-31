@@ -49,6 +49,9 @@ export function StartupLayout() {
           <NavLink to={`/startups/${id}/view`} className={tab}>
             {["published", "funded", "closed"].includes(s.status) ? "Live preview" : "Review & publish"}
           </NavLink>
+          <NavLink to={`/mentor/${id}`} className={tab}>
+            AI mentor
+          </NavLink>
         </nav>
       </div>
       {s.status === "published" && (

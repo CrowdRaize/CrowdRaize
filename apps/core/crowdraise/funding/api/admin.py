@@ -44,7 +44,7 @@ class MoneyRetrySerializer(serializers.Serializer[dict[str, Any]]):
     label = serializers.CharField()  # type: ignore[assignment]  # shadows Field.label
     amount_minor = serializers.IntegerField(allow_null=True, help_text="Type this figure to confirm.")
     currency = serializers.CharField(allow_null=True)
-    error = serializers.CharField()
+    last_error = serializers.CharField(help_text="Why the last attempt failed (a code).")
     auto_retried = serializers.BooleanField()
     status = serializers.ChoiceField(choices=c.RETRY_STATUSES)
     created_at = serializers.DateTimeField()
@@ -74,7 +74,6 @@ _COLUMNS = (
     "ref_type",
     "ref_id",
     "contract_id",
-    "error",
     "auto_retried",
     "status",
     "created_at",
@@ -88,6 +87,7 @@ def _row(request: MoneyRetryRequest) -> dict[str, Any]:
     money = retries.amount_of(request)
     row: dict[str, Any] = {name: getattr(request, name) for name in _COLUMNS}
     row.update(
+        last_error=request.error,
         label=_LABELS.get(request.ref_type, request.ref_type),
         amount_minor=money[0] if money else None,
         currency=money[1] if money else None,

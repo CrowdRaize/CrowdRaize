@@ -151,6 +151,8 @@ def test_every_ref_type_is_listed_with_its_amount_and_confirmed(dcc: Any, boss: 
     assert row["ref_type"] == scenario.__name__ and row["status"] == "awaiting_confirmation"
     assert (row["amount_minor"], row["currency"]) == (expected, "USD")
     assert row["label"]
+    # A top-level `error` key means "this request failed" everywhere else in the API.
+    assert row["last_error"] and "error" not in row
 
     with dcc(execute=True):
         response = confirm(client, row["id"], expected)

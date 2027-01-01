@@ -42,6 +42,7 @@ ROUTES = [
     ("post", f"marketplace/listings/{ID}/reviews", False, None),
     ("patch", f"marketplace/reviews/{ID}", False, None),
     ("get", "marketplace/purchases", False, None),
+    ("get", f"marketplace/purchases/{ID}", False, None),
     ("get", f"marketplace/purchases/{ID}/download", False, None),
     ("get", f"marketplace/purchases/{ID}/runs", False, None),
     ("post", f"marketplace/purchases/{ID}/runs", True, None),

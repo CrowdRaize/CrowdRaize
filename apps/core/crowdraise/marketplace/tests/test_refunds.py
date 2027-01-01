@@ -208,3 +208,16 @@ def test_sweep_finds_lost_refunds(owned: Purchase, dcc: Any) -> None:
     assert settle(dcc, refunds.sweep_pending) == 1
     refund.refresh_from_db()
     assert refund.status == "succeeded"
+
+
+def test_purchase_detail(owned: Purchase, dcc: Any) -> None:
+    client = client_for(owned.buyer)
+    url = f"{PURCHASES}/{owned.pk}"
+    body = client.get(url).json()
+    assert (body["status"], body["has_access"], body["refund"], body["open_dispute_id"]) == ("paid", True, None, None)
+    assert body["inputs_schema"]["properties"] and body["description"] and "system_prompt" not in str(body)
+    error(client_for(owned.listing.seller).get(url), 404, "not_found")
+    fake_payments.fail_next("refund", times=2)
+    settle(dcc, ask, owned)
+    body = client.get(url).json()
+    assert (body["refund"]["status"], body["has_access"]) == ("pending", False)

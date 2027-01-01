@@ -6,7 +6,7 @@ from rest_framework import serializers
 
 from crowdraise.accounts.models import User
 from crowdraise.ledger.models import Posting
-from crowdraise.marketplace import buying, review, schema_subset, services
+from crowdraise.marketplace import browse, buying, refunds, review, schema_subset, services
 from crowdraise.marketplace import constants as c
 from crowdraise.marketplace.access import USABLE
 from crowdraise.marketplace.models import (
@@ -384,6 +384,37 @@ class PurchaseSerializer(CheckoutSerializer):
 
     def get_has_access(self, purchase: Purchase) -> bool:
         return purchase.status in USABLE and purchase.access_revoked_at is None
+
+
+class PurchaseDetailSerializer(PurchaseSerializer):
+    """What the page of one bought agent needs, from the version that was bought (and that runs)."""
+
+    description = serializers.CharField(source="listing_version.content.description", read_only=True)
+    inputs_schema = serializers.DictField(source="listing_version.content.inputs_schema", read_only=True)
+    outputs_schema = serializers.DictField(source="listing_version.content.outputs_schema", read_only=True)
+    per_run_fee_minor = serializers.SerializerMethodField(help_text="What the next run costs; 0 during the pilot.")
+    refund = serializers.SerializerMethodField(help_text="Null until a refund was asked for.")
+    open_dispute_id = serializers.SerializerMethodField()
+
+    class Meta(PurchaseSerializer.Meta):
+        fields = (
+            *PurchaseSerializer.Meta.fields,
+            "description", "inputs_schema", "outputs_schema", "per_run_fee_minor", "refund", "open_dispute_id",
+        )  # fmt: skip
+        read_only_fields = fields
+
+    def get_per_run_fee_minor(self, purchase: Purchase) -> int:
+        return purchase.listing_version.per_run_fee_minor if browse.charging_enabled() else 0
+
+    @extend_schema_field(serializers.DictField(allow_null=True))
+    def get_refund(self, purchase: Purchase) -> Any:
+        refund = purchase.refunds.first()
+        return None if refund is None else RefundSerializer(refund).data
+
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_open_dispute_id(self, purchase: Purchase) -> Any:
+        dispute = refunds.open_dispute(purchase)
+        return None if dispute is None else str(dispute.pk)
 
 
 class DownloadSerializer(serializers.Serializer[Any]):

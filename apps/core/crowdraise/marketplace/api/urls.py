@@ -11,6 +11,7 @@ urlpatterns = [
     path("marketplace/listings/<str:listing_id>/reviews", views.ReviewsView.as_view(), name="marketplace-reviews"),
     path("marketplace/reviews/<str:review_id>", views.ReviewView.as_view(), name="marketplace-review"),
     path("marketplace/seller/earnings", views.SellerEarningsView.as_view(), name="marketplace-seller-earnings"),
+    path("marketplace/purchases/<str:purchase_id>", views.PurchaseView.as_view(), name="marketplace-purchase"),
     path(
         "marketplace/purchases/<str:purchase_id>/refund",
         views.PurchaseRefundView.as_view(),

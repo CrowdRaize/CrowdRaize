@@ -439,6 +439,24 @@ class PurchasesView(ListAPIView[Purchase]):
         return super().get(request, *args, **kwargs)
 
 
+class PurchaseView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_purchase_detail",
+        responses={200: s.PurchaseDetailSerializer},
+        examples=[NOT_FOUND],
+        description="One of my agents, with the form of the version I bought. Poll it after a checkout until `status` "
+        "is `paid`.",
+    )
+    def get(self, request: Request, purchase_id: str) -> Response:
+        purchase = access.find(cast("User", request.user), purchase_id)
+        if purchase is None:
+            raise access.not_found()
+        return Response(s.PurchaseDetailSerializer(purchase).data)
+
+
 # --- MKT-F05: downloads -------------------------------------------------------------------------------------------
 
 

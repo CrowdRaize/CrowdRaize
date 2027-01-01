@@ -5,8 +5,9 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from crowdraise.accounts.models import User
+from crowdraise.marketplace import buying, review, schema_subset, services
 from crowdraise.marketplace import constants as c
-from crowdraise.marketplace import review, schema_subset, services
+from crowdraise.marketplace.access import USABLE
 from crowdraise.marketplace.models import (
     AgentListing,
     AgentListingVersion,
@@ -14,6 +15,7 @@ from crowdraise.marketplace.models import (
     Category,
     Delivery,
     HostedAgentDefinition,
+    Purchase,
 )
 
 # --- Input --------------------------------------------------------------------------------------------------------
@@ -240,3 +242,134 @@ class DecisionSerializer(StrictSerializer):
         min_value=1,
         help_text="The listing's `version` you reviewed. Send it, so a listing changed since then is not approved.",
     )
+
+
+# --- MKT-F03: browsing --------------------------------------------------------------------------------------------
+
+
+class ListingCardSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    category = serializers.CharField()
+    delivery = serializers.CharField()
+    price_minor = serializers.IntegerField()
+    per_run_fee_minor = serializers.IntegerField()
+    currency = serializers.CharField()
+    display = serializers.CharField(allow_null=True, help_text="Show this instead of the prices when it is set.")
+    rating_avg = serializers.DecimalField(max_digits=3, decimal_places=2)
+    rating_count = serializers.IntegerField()
+    run_count = serializers.IntegerField()
+    seller_name = serializers.CharField()
+
+
+class ListingPageSerializer(serializers.Serializer[Any]):
+    results = ListingCardSerializer(many=True)
+    next_cursor = serializers.CharField(allow_null=True)
+
+
+class SampleViewSerializer(serializers.Serializer[Any]):
+    text = serializers.CharField(allow_null=True)
+    image_url = serializers.CharField(allow_null=True, help_text="Works for 5 minutes.")
+
+
+class SellerProfileSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    headline = serializers.CharField()
+    listing_count = serializers.IntegerField()
+
+
+class ViewerSerializer(serializers.Serializer[Any]):
+    owns = serializers.BooleanField()
+    purchase_id = serializers.UUIDField(allow_null=True)
+    can_buy = serializers.BooleanField()
+    reason = serializers.CharField(
+        allow_null=True,
+        help_text="`own_listing`, `already_purchased`, `country_required`, `country_not_supported`, `state_required`.",
+    )
+
+
+class ReviewPageSerializer(serializers.Serializer[Any]):
+    results = serializers.ListField(child=serializers.DictField())
+    next_cursor = serializers.CharField(allow_null=True)
+
+
+class ListingDetailSerializer(ListingCardSerializer):
+    description = serializers.CharField()
+    inputs_schema = serializers.DictField()
+    outputs_schema = serializers.DictField()
+    samples = SampleViewSerializer(many=True)
+    version = serializers.IntegerField()
+    published_at = serializers.DateTimeField()
+    seller = SellerProfileSerializer()
+    reviews = ReviewPageSerializer()
+    viewer = ViewerSerializer()
+
+
+# --- MKT-F04 and F05: buying and downloading ----------------------------------------------------------------------
+
+
+class BuySerializer(StrictSerializer):
+    startup_id = serializers.UUIDField(required=False, allow_null=True, default=None)
+    method = serializers.ChoiceField(choices=buying.METHODS, required=False, default=buying.CARD)
+
+
+class CheckoutSerializer(serializers.ModelSerializer[Purchase]):
+    purchase_id = serializers.UUIDField(source="id", read_only=True)
+    checkout_url = serializers.SerializerMethodField(help_text="Null when nothing has to be paid.")
+
+    class Meta:
+        model = Purchase
+        fields: tuple[str, ...] = ("purchase_id", "status", "checkout_url")
+        read_only_fields: tuple[str, ...] = fields
+
+    def get_checkout_url(self, purchase: Purchase) -> str | None:
+        return purchase.checkout_url or None
+
+
+class PurchaseSerializer(CheckoutSerializer):
+    title = serializers.CharField(source="listing_version.content.title", read_only=True)
+    category = serializers.CharField(source="listing_version.content.category", read_only=True)
+    delivery = serializers.CharField(source="listing_version.content.delivery", read_only=True)
+    version = serializers.IntegerField(source="listing_version.version", read_only=True)
+    latest_version = serializers.IntegerField(
+        source="listing.published_version.version", read_only=True, allow_null=True, default=None
+    )
+    listing_id = serializers.UUIDField(read_only=True)
+    startup_id = serializers.UUIDField(read_only=True, allow_null=True)
+    has_access = serializers.SerializerMethodField()
+
+    class Meta(CheckoutSerializer.Meta):
+        fields = (
+            "id",
+            "listing_id",
+            "title",
+            "category",
+            "delivery",
+            "version",
+            "latest_version",
+            "startup_id",
+            "status",
+            "has_access",
+            "charged",
+            "amount_minor",
+            "currency",
+            "checkout_url",
+            "payment_started_at",
+            "paid_at",
+            "refundable_until",
+            "first_downloaded_at",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_has_access(self, purchase: Purchase) -> bool:
+        return purchase.status in USABLE and purchase.access_revoked_at is None
+
+
+class DownloadSerializer(serializers.Serializer[Any]):
+    url = serializers.CharField()
+    expires_at = serializers.DateTimeField()
+    filename = serializers.CharField()
+    sha256 = serializers.CharField()
+    version = serializers.IntegerField()

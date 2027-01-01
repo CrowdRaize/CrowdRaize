@@ -1,6 +1,8 @@
 from typing import ClassVar
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVectorField
 from django.db import models
 
 from crowdraise.marketplace import constants as c
@@ -48,6 +50,13 @@ class AgentListing(VersionedModel):
     status = models.CharField(max_length=16, choices=ListingStatus.choices, default=ListingStatus.DRAFT, db_index=True)
     review_reason = models.TextField(blank=True, default="")
     submitted_at = models.DateTimeField(null=True, blank=True)  # the last submission; orders the review queue
+    # What buyers search and sort by (MKT-F03), copied from the version on approval. The fields above are the seller's
+    # working copy and may differ.
+    live_category = models.CharField(max_length=20, blank=True, default="")
+    live_delivery = models.CharField(max_length=10, blank=True, default="")
+    live_price_minor = models.BigIntegerField(default=0)
+    first_published_at = models.DateTimeField(null=True, blank=True)
+    search_vector = SearchVectorField(null=True, editable=False)
     published_version = models.ForeignKey(
         "marketplace.AgentListingVersion", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
@@ -72,6 +81,29 @@ class AgentListing(VersionedModel):
                     per_run_fee_minor__lte=c.MAX_RUN_FEE_MINOR,
                 ),
                 name="marketplace_listing_run_fee_range",
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            GinIndex(fields=["search_vector"], name="mkt_listing_search"),
+            models.Index(
+                fields=["live_price_minor", "id"],
+                name="mkt_listing_price",
+                condition=models.Q(published_version__isnull=False),
+            ),
+            models.Index(
+                fields=["-rating_avg", "-rating_count", "-id"],
+                name="mkt_listing_rating",
+                condition=models.Q(published_version__isnull=False),
+            ),
+            models.Index(
+                fields=["-first_published_at", "-id"],
+                name="mkt_listing_newest",
+                condition=models.Q(published_version__isnull=False),
+            ),
+            models.Index(
+                fields=["-run_count", "-id"],
+                name="mkt_listing_popular",
+                condition=models.Q(published_version__isnull=False),
             ),
         ]
 
@@ -112,4 +144,62 @@ class AgentListingVersion(BaseModel):
     class Meta(BaseModel.Meta):
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.UniqueConstraint(fields=["listing", "version"], name="marketplace_listing_version_unique")
+        ]
+
+
+class PurchaseStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    PAID = "paid", "Paid"
+    DELIVERED = "delivered", "Delivered"
+    REFUNDED = "refunded", "Refunded"
+    EXPIRED = "expired", "Expired"
+
+
+class Purchase(BaseModel):
+    """One buyer's right to use a version they bought (MKT-F04). Only a verified payment, or a free checkout, makes it
+    `paid`. Reading it as the buyer goes through `access.require`."""
+
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="agent_purchases")
+    listing = models.ForeignKey(AgentListing, on_delete=models.PROTECT, related_name="purchases")
+    listing_version = models.ForeignKey(AgentListingVersion, on_delete=models.PROTECT, related_name="purchases")
+    startup = models.ForeignKey(
+        "startups.Startup", null=True, blank=True, on_delete=models.PROTECT, related_name="agent_purchases"
+    )
+    status = models.CharField(max_length=10, choices=PurchaseStatus.choices, default=PurchaseStatus.PENDING)
+    charged = models.BooleanField(default=False)  # False when nothing was asked: the pilot, or a free agent
+    amount_minor = models.BigIntegerField(default=0)  # fixed at checkout, like the version
+    fee_minor = models.BigIntegerField(default=0)
+    processing_cost_minor = models.BigIntegerField(default=0)
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+    method = models.CharField(max_length=10, blank=True, default="")
+    attempt = models.PositiveIntegerField(default=0)
+    payment_request_ref = models.CharField(max_length=100, blank=True, default="")
+    checkout_url = models.CharField(max_length=1000, blank=True, default="")
+    checkout_at = models.DateTimeField()  # the last checkout; an unpaid one expires a week later
+    payment_started_at = models.DateTimeField(null=True, blank=True)  # a bank debit on its way
+    charge_id = models.CharField(max_length=100, blank=True, default="", db_index=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    refundable_until = models.DateTimeField(null=True, blank=True)
+    access_revoked_at = models.DateTimeField(null=True, blank=True)
+    first_downloaded_at = models.DateTimeField(null=True, blank=True)  # MKT-F05
+    download_count = models.PositiveIntegerField(default=0)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["buyer", "listing", "startup"],
+                condition=~models.Q(status__in=["refunded", "expired"]),
+                nulls_distinct=False,  # no startup is one choice, not many
+                name="marketplace_purchase_one_active",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=PurchaseStatus.values), name="marketplace_purchase_status_valid"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount_minor__gte=0, fee_minor__gte=0, fee_minor__lte=models.F("amount_minor")),
+                name="marketplace_purchase_amounts",
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["status", "checkout_at"], name="mkt_purchase_pending"),
         ]

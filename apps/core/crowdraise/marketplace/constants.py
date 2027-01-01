@@ -18,6 +18,14 @@ RUN_TOKENS_MIN, RUN_TOKENS_MAX = 256, 8_000
 
 REASON_MIN, REASON_MAX = 10, 2_000  # an Admin's reason to reject or suspend
 
+QUERY_MAX = 100
+PILOT_DISPLAY = "free during the pilot"
+
+PAYMENT_KIND = "marketplace_purchase"
+PLATFORM_FEE_PCT = 10  # A-09: on the price and on every run fee, half up
+REFUND_WINDOW_DAYS = 14
+CHECKOUT_EXPIRY_DAYS = 7
+
 PACKAGE_KIND = "agent_package"
 IMAGE_KIND = "other"  # this kind also allows PDF, so the type is checked too
 IMAGE_MIMES = (PNG, JPEG)

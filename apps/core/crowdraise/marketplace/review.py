@@ -15,8 +15,8 @@ from crowdraise.audit.pii import assert_no_pii
 from crowdraise.auth.models import effective_permissions
 from crowdraise.auth.permissions import admin_profile_of
 from crowdraise.files.models import Document
+from crowdraise.marketplace import browse, services
 from crowdraise.marketplace import constants as c
-from crowdraise.marketplace import services
 from crowdraise.marketplace.models import AgentListing, AgentListingVersion, ListingStatus
 from crowdraise.notifications.services import notify
 from crowdraise.platform.errors import DomainError
@@ -157,6 +157,8 @@ def decide(
     listing.status = to
     listing.review_reason = text if decision in NEEDS_REASON else ""
     listing.save_with_version(listing.version, update_fields=["status", "review_reason", "published_version"])
+    if decision == APPROVE:
+        browse.copy_live_fields(listing)
     _tell_seller(listing, decision)
     audit.record(
         actor=actor,

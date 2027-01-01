@@ -5,6 +5,15 @@ from crowdraise.marketplace.api import views
 _LISTINGS = "marketplace/seller/listings"
 
 urlpatterns = [
+    path("marketplace/listings", views.ListingsView.as_view(), name="marketplace-listings"),
+    path("marketplace/listings/<str:listing_id>", views.ListingView.as_view(), name="marketplace-listing"),
+    path("marketplace/listings/<str:listing_id>/buy", views.BuyView.as_view(), name="marketplace-buy"),
+    path("marketplace/purchases", views.PurchasesView.as_view(), name="marketplace-purchases"),
+    path(
+        "marketplace/purchases/<str:purchase_id>/download",
+        views.PurchaseDownloadView.as_view(),
+        name="marketplace-purchase-download",
+    ),
     path(_LISTINGS, views.SellerListingsView.as_view(), name="marketplace-seller-listings"),
     path(f"{_LISTINGS}/<str:listing_id>", views.SellerListingView.as_view(), name="marketplace-seller-listing"),
     path(

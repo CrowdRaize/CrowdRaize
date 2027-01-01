@@ -1,4 +1,5 @@
 from typing import Any, cast
+from uuid import UUID
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiExample, OpenApiParameter
@@ -17,13 +18,14 @@ from crowdraise.auth.permissions import (
     IsActiveUser,
 )
 from crowdraise.auth.serializers import error_example
-from crowdraise.marketplace import review, services
+from crowdraise.marketplace import access, browse, buying, downloads, review, services
 from crowdraise.marketplace.api import serializers as s
-from crowdraise.marketplace.models import AgentListing, ListingStatus
+from crowdraise.marketplace.models import AgentListing, Category, Delivery, ListingStatus, Purchase, PurchaseStatus
 from crowdraise.onboarding.api.docs import schema
 from crowdraise.platform.errors import DomainError
 from crowdraise.platform.idempotency import idempotent
 from crowdraise.platform.pagination import CursorPagination
+from crowdraise.platform.throttling import GlobalUserThrottle, PaymentUserThrottle
 
 ENGINEER = HasRole(Role.ENGINEER)
 
@@ -286,3 +288,159 @@ class AdminListingDecisionView(APIView):
             version=data.get("version"),
         )
         return Response(s.AdminListingCardSerializer(listing).data)
+
+
+# --- MKT-F03: browsing --------------------------------------------------------------------------------------------
+
+BAD_FILTER = error_example(
+    "validation_error", "Invalid input.", {"fields": {"price_min": ["Must not be above price_max."]}}, "400"
+)
+BAD_CURSOR = error_example("invalid_cursor", "Invalid cursor.", {}, "400")
+_FILTERS = [
+    OpenApiParameter("q", str, description="Search text, up to 100 characters."),
+    OpenApiParameter("category", str, enum=list(Category.values)),
+    OpenApiParameter("delivery", str, enum=list(Delivery.values)),
+    OpenApiParameter("price_min", int, description="Minor units."),
+    OpenApiParameter("price_max", int, description="Minor units."),
+    OpenApiParameter("min_rating", float, description="0 to 5."),
+    OpenApiParameter(
+        "sort", str, enum=list(browse.SORTS), description="Default: relevance with `q`, otherwise `popular`."
+    ),
+    OpenApiParameter("cursor", str, description="`next_cursor` of the previous page."),
+    OpenApiParameter("limit", int, description="1 to 100, default 20."),
+]
+
+
+class ListingsView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_listings",
+        parameters=_FILTERS,
+        responses={200: s.ListingPageSerializer},
+        examples=[BAD_FILTER, BAD_CURSOR],
+        description="Agents on sale. `display` is set while nothing is charged; show it instead of the prices.",
+    )
+    def get(self, request: Request) -> Response:
+        return Response(s.ListingPageSerializer(browse.search(request.query_params)).data)
+
+
+class ListingView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_listing_detail",
+        responses={200: s.ListingDetailSerializer},
+        examples=[NOT_FOUND],
+        description="Everything a buyer needs, from the version on sale. `viewer` says if you own it or can buy it.",
+    )
+    def get(self, request: Request, listing_id: str) -> Response:
+        listing = browse.get_on_sale(listing_id)
+        return Response(s.ListingDetailSerializer(browse.detail(listing, cast("User", request.user))).data)
+
+
+# --- MKT-F04: buying ----------------------------------------------------------------------------------------------
+
+OWN_LISTING = error_example("own_listing", "You can't buy your own listing.", {}, "409")
+ALREADY_PURCHASED = error_example(
+    "already_purchased",
+    "You already have this agent.",
+    {"purchase_id": "0d9f2c1e-6b7a-4c3d-8e5f-1a2b3c4d5e6f"},
+    "409",
+)
+NOT_ELIGIBLE = error_example(
+    "country_not_supported",
+    "Investing and fundraising on CrowdRaise are currently available to US residents only.",
+    {"country": "FR", "supported_countries": ["US"]},
+    "403",
+)
+PAYMENTS_DOWN = error_example("provider_unavailable", "Payments are unavailable right now. Try again.", {}, "503")
+
+
+class BuyView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (PaymentUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_buy",
+        request=s.BuySerializer,
+        responses={200: s.CheckoutSerializer},
+        examples=[KEY_REQUIRED, NOT_ELIGIBLE, NOT_FOUND, OWN_LISTING, ALREADY_PURCHASED, PAYMENTS_DOWN],
+        description="Send the buyer to `checkout_url`. Access starts when the payment is confirmed (`status` becomes "
+        "`paid`), not when the buyer comes back. Without a payment the purchase is `paid` at once and `checkout_url` "
+        "is null. Buying again after a failed or abandoned payment continues the same purchase.",
+    )
+    @idempotent()
+    def post(self, request: Request, listing_id: str) -> Response:
+        body = s.BuySerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        purchase = buying.buy(cast("User", request.user), listing_id, **body.validated_data)
+        return Response(s.CheckoutSerializer(purchase).data)
+
+
+class PurchasesView(ListAPIView[Purchase]):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+    serializer_class = s.PurchaseSerializer
+    pagination_class = CursorPagination
+
+    def get_queryset(self) -> QuerySet[Purchase]:
+        rows = access.purchases_of(cast("User", self.request.user)).exclude(status=PurchaseStatus.EXPIRED)
+        raw = self.request.query_params.get("startup_id")
+        if not raw:
+            return rows
+        try:
+            return rows.filter(startup_id=UUID(raw))
+        except ValueError:
+            raise DomainError(
+                "validation_error", "Invalid input.", 400, {"fields": {"startup_id": ["Must be a valid UUID."]}}
+            ) from None
+
+    @schema(
+        operation_id="marketplace_purchases",
+        parameters=[OpenApiParameter("startup_id", UUID, description="Only agents bought for this startup.")],
+        responses={200: s.PurchaseSerializer(many=True)},
+        examples=[
+            error_example(
+                "validation_error", "Invalid input.", {"fields": {"startup_id": ["Must be a valid UUID."]}}, "400"
+            )
+        ],
+        description="My agents, newest first.",
+    )
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().get(request, *args, **kwargs)
+
+
+# --- MKT-F05: downloads -------------------------------------------------------------------------------------------
+
+
+class PurchaseDownloadView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_purchase_download",
+        parameters=[
+            OpenApiParameter(
+                "version", str, enum=["latest"], description="The newest version instead of the bought one."
+            )
+        ],
+        responses={200: s.DownloadSerializer},
+        examples=[
+            NOT_FOUND,
+            error_example("not_portable", "This agent runs on CrowdRaise and has no download.", {}, "409"),
+            error_example(
+                "file_not_available", "This file can't be downloaded right now. We're looking into it.", {}, "409"
+            ),
+        ],
+        description="A link that works for 5 minutes. Asking for a link counts as downloading the agent, which ends "
+        "the right to a refund.",
+    )
+    def get(self, request: Request, purchase_id: str) -> Response:
+        wanted = request.query_params.get("version") or ""
+        if wanted not in ("", "latest"):
+            raise DomainError("validation_error", "Invalid input.", 400, {"fields": {"version": ["Must be latest."]}})
+        link = downloads.download(cast("User", request.user), purchase_id, latest=wanted == "latest")
+        return Response(s.DownloadSerializer(link).data, headers={"Cache-Control": "no-store"})

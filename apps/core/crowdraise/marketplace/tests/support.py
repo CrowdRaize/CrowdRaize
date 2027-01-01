@@ -10,9 +10,13 @@ from crowdraise.accounts.models import Role, User, UserStatus
 from crowdraise.auth.tests.factories import AdminFactory, force_mfa
 from crowdraise.files.models import Document
 from crowdraise.marketplace import review, services
-from crowdraise.marketplace.models import AgentListing
+from crowdraise.marketplace.models import AgentListing, Purchase
+from crowdraise.onboarding.models import PersonalDetails
+from crowdraise.payments.testing import fake_payments
 
 URL = "/api/v1/marketplace/seller/listings"
+SHOP = "/api/v1/marketplace/listings"
+PURCHASES = "/api/v1/marketplace/purchases"
 ADMIN_URL = "/api/v1/admin/marketplace/listings"
 PROMPT = "You write short, factual launch posts for startups."
 INPUTS = {"type": "object", "properties": {"topic": {"type": "string", "maxLength": 200}}, "required": ["topic"]}
@@ -106,3 +110,56 @@ def publish(listing_id: Any) -> AgentListing:
     listing = AgentListing.objects.select_related("seller").get(pk=listing_id)
     services.submit_listing(listing.seller, listing_id)
     return review.decide(listing, review.APPROVE, actor=reviewer())
+
+
+def on_sale(seller: User | None = None, **changes: Any) -> AgentListing:
+    """A hosted listing that went through create, submit and approve."""
+    seller = seller or make_user()
+    listing = services.create_listing(seller, _validated(hosted_body(**changes)))
+    return publish(listing.pk)
+
+
+def portable_on_sale(seller: User | None = None, **changes: Any) -> AgentListing:
+    seller = seller or make_user()
+    listing = services.create_listing(seller, _validated(portable_body(document(seller), **changes)))
+    return publish(listing.pk)
+
+
+def _validated(body: dict[str, Any]) -> dict[str, Any]:
+    from crowdraise.marketplace.api.serializers import ListingInputSerializer
+
+    serializer = ListingInputSerializer(data=body)
+    serializer.is_valid(raise_exception=True)
+    data: dict[str, Any] = serializer.validated_data
+    return data
+
+
+def make_buyer(role: str = Role.FOUNDER) -> User:
+    """An active US user with a state, so money features are open."""
+    user = make_user(role)
+    user.country = "US"
+    user.save(update_fields=["country"])
+    PersonalDetails.objects.update_or_create(user=user, defaults={"state": "CA"})
+    return user
+
+
+def buy(user: User, listing: Any, key: str = "", **body: Any) -> Any:
+    return client_for(user).post(
+        f"{SHOP}/{getattr(listing, 'pk', listing)}/buy",
+        body,
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key or uuid.uuid4().hex,
+    )
+
+
+def bought(user: User, listing: AgentListing, dcc: Any, **body: Any) -> Purchase:
+    """A purchase that is paid: through the fake processor when it costs something."""
+    response = buy(user, listing, **body)
+    assert response.status_code == 200, response.content
+    purchase = Purchase.objects.get(pk=response.json()["purchase_id"])
+    if purchase.payment_request_ref:
+        with dcc(execute=True):
+            assert fake_payments.simulate_success(purchase.payment_request_ref).delivered_status == 200
+        purchase.refresh_from_db()
+    assert purchase.status == "paid"
+    return purchase

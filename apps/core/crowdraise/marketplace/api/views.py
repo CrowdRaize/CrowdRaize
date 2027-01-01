@@ -18,9 +18,18 @@ from crowdraise.auth.permissions import (
     IsActiveUser,
 )
 from crowdraise.auth.serializers import error_example
-from crowdraise.marketplace import access, browse, buying, downloads, review, services
+from crowdraise.ledger.models import Posting
+from crowdraise.marketplace import access, browse, buying, credits, downloads, review, runs, services
 from crowdraise.marketplace.api import serializers as s
-from crowdraise.marketplace.models import AgentListing, Category, Delivery, ListingStatus, Purchase, PurchaseStatus
+from crowdraise.marketplace.models import (
+    AgentListing,
+    AgentRun,
+    Category,
+    Delivery,
+    ListingStatus,
+    Purchase,
+    PurchaseStatus,
+)
 from crowdraise.onboarding.api.docs import schema
 from crowdraise.platform.errors import DomainError
 from crowdraise.platform.idempotency import idempotent
@@ -444,3 +453,153 @@ class PurchaseDownloadView(APIView):
             raise DomainError("validation_error", "Invalid input.", 400, {"fields": {"version": ["Must be latest."]}})
         link = downloads.download(cast("User", request.user), purchase_id, latest=wanted == "latest")
         return Response(s.DownloadSerializer(link).data, headers={"Cache-Control": "no-store"})
+
+
+# --- MKT-F06: credits ---------------------------------------------------------------------------------------------
+
+CHARGING_DISABLED = error_example(
+    "charging_disabled", "Credits are not sold during the pilot. Runs are free.", {}, "409"
+)
+NO_CREDITS = error_example(
+    "insufficient_credits",
+    "You don't have enough credits. Top up and try again.",
+    {"available_minor": 50, "needed_minor": 100, "currency": "USD"},
+    "402",
+)
+
+
+class CreditsView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_credits",
+        responses={200: s.CreditsSerializer},
+        description="What is left to spend. A returned payment can make the balance negative.",
+    )
+    def get(self, request: Request) -> Response:
+        return Response(s.CreditsSerializer(credits.overview(cast("User", request.user))).data)
+
+
+class CreditHistoryView(ListAPIView[Posting]):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+    serializer_class = s.CreditHistorySerializer
+    pagination_class = CursorPagination
+
+    def get_queryset(self) -> QuerySet[Posting]:
+        return credits.history(cast("User", self.request.user))
+
+    @schema(
+        operation_id="marketplace_credits_history",
+        responses={200: s.CreditHistorySerializer(many=True)},
+        description="Every change of the balance, newest first.",
+    )
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().get(request, *args, **kwargs)
+
+
+class CreditTopUpView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (PaymentUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_credits_top_up",
+        request=s.TopUpInputSerializer,
+        responses={200: s.TopUpSerializer},
+        examples=[KEY_REQUIRED, NOT_ELIGIBLE, CHARGING_DISABLED, PAYMENTS_DOWN],
+        description="Send the user to `checkout_url`. The credits arrive when the payment is confirmed. They can't be "
+        "paid out or given to somebody else.",
+    )
+    @idempotent()
+    def post(self, request: Request) -> Response:
+        body = s.TopUpInputSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        return Response(s.TopUpSerializer(credits.top_up(cast("User", request.user), **body.validated_data)).data)
+
+
+# --- MKT-F07: hosted runs -----------------------------------------------------------------------------------------
+
+RUN_QUOTA = error_example(
+    "run_quota_exceeded",
+    "You have reached the limit of runs for now.",
+    {"scope": "purchase_day", "limit": 50, "resets_at": "2027-01-03T00:00:00Z", "retry_after": 3600},
+    "429",
+)
+
+
+class PurchaseRunsView(ListAPIView[AgentRun]):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+    serializer_class = s.RunRowSerializer
+    pagination_class = CursorPagination
+
+    def get_queryset(self) -> QuerySet[AgentRun]:
+        user = cast("User", self.request.user)
+        try:
+            pk = UUID(str(self.kwargs["purchase_id"]))
+        except ValueError:
+            raise access.not_found() from None
+        if not access.purchases_of(user).filter(pk=pk).exists():
+            raise access.not_found()
+        return runs.runs_of(user).filter(purchase_id=pk)
+
+    @schema(
+        operation_id="marketplace_runs",
+        responses={200: s.RunRowSerializer(many=True)},
+        examples=[NOT_FOUND],
+        description="Runs of one purchase, newest first, without inputs and outputs.",
+    )
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().get(request, *args, **kwargs)
+
+    @schema(
+        operation_id="marketplace_run_create",
+        request=s.RunInputSerializer,
+        responses={202: s.RunStartedSerializer},
+        examples=[
+            KEY_REQUIRED,
+            error_example(
+                "validation_error", "Invalid input.", {"fields": {"topic": ["This field is required."]}}, "400"
+            ),
+            NO_CREDITS,
+            NOT_FOUND,
+            error_example("not_hosted", "This agent is a download. It doesn't run on CrowdRaise.", {}, "409"),
+            error_example("listing_suspended", "This agent is suspended.", {}, "409"),
+            error_example(
+                "run_limit_concurrent",
+                "Two runs of this agent are still going. Wait for one to finish.",
+                {"limit": 2},
+                "409",
+            ),
+            RUN_QUOTA,
+            error_example(
+                "ai_paused_budget",
+                "Agents are paused because the monthly AI budget is nearly used up.",
+                {"until": "2027-02-01T00:00:00Z"},
+                "503",
+            ),
+        ],
+        description="Starts the agent in the background; follow the job, then read the run. The fee is taken only when "
+        "the run succeeds.",
+    )
+    @idempotent()
+    def post(self, request: Request, purchase_id: str) -> Response:
+        body = s.RunInputSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        run = runs.start(cast("User", request.user), purchase_id, body.validated_data["inputs"])
+        return Response(s.RunStartedSerializer(run).data, status=202)
+
+
+class RunView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_run_detail",
+        responses={200: s.RunSerializer},
+        examples=[NOT_FOUND],
+        description="One run with its inputs and outputs. Only the buyer can read it.",
+    )
+    def get(self, request: Request, run_id: str) -> Response:
+        return Response(s.RunSerializer(runs.get_run(cast("User", request.user), run_id)).data)

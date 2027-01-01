@@ -26,6 +26,14 @@ PLATFORM_FEE_PCT = 10  # A-09: on the price and on every run fee, half up
 REFUND_WINDOW_DAYS = 14
 CHECKOUT_EXPIRY_DAYS = 7
 
+CREDIT_KIND = "marketplace_credit"
+MIN_TOP_UP_MINOR, MAX_TOP_UP_MINOR = 500, 100_000
+
+RUN_TASK, RUN_PATH, RUN_JOB = "marketplace_agent_run", "/v1/graphs/marketplace-agent", "marketplace.run"
+RUN_INPUT_MAX = 20_000  # characters of all inputs together
+RUN_CONCURRENT_MAX = 2  # per purchase
+RUN_TOKEN_BUDGET = 60_000  # prompt and tool results of one step; the output limit is the seller's
+
 PACKAGE_KIND = "agent_package"
 IMAGE_KIND = "other"  # this kind also allows PDF, so the type is checked too
 IMAGE_MIMES = (PNG, JPEG)

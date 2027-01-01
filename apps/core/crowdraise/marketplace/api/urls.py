@@ -14,6 +14,11 @@ urlpatterns = [
         views.PurchaseDownloadView.as_view(),
         name="marketplace-purchase-download",
     ),
+    path("marketplace/purchases/<str:purchase_id>/runs", views.PurchaseRunsView.as_view(), name="marketplace-runs"),
+    path("marketplace/runs/<str:run_id>", views.RunView.as_view(), name="marketplace-run"),
+    path("marketplace/credits", views.CreditsView.as_view(), name="marketplace-credits"),
+    path("marketplace/credits/history", views.CreditHistoryView.as_view(), name="marketplace-credits-history"),
+    path("marketplace/credits/top-up", views.CreditTopUpView.as_view(), name="marketplace-credits-top-up"),
     path(_LISTINGS, views.SellerListingsView.as_view(), name="marketplace-seller-listings"),
     path(f"{_LISTINGS}/<str:listing_id>", views.SellerListingView.as_view(), name="marketplace-seller-listing"),
     path(

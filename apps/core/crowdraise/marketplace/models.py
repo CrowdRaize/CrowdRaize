@@ -203,3 +203,106 @@ class Purchase(BaseModel):
         indexes: ClassVar[list[models.Index]] = [
             models.Index(fields=["status", "checkout_at"], name="mkt_purchase_pending"),
         ]
+
+
+class CreditAccount(BaseModel):
+    """A row to lock before spending (MKT-A14). It has no balance: that is the sum of the postings."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="credit_accounts")
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["user", "currency"], name="marketplace_credit_account_unique"),
+        ]
+
+
+class TopUpStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    PAID = "paid", "Paid"
+    FAILED = "failed", "Failed"
+    EXPIRED = "expired", "Expired"
+    REVERSED = "reversed", "Reversed"
+
+
+class CreditTopUp(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="credit_top_ups")
+    amount_minor = models.BigIntegerField()
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+    status = models.CharField(max_length=10, choices=TopUpStatus.choices, default=TopUpStatus.PENDING)
+    processing_cost_minor = models.BigIntegerField(default=0)
+    payment_request_ref = models.CharField(max_length=100, blank=True, default="")
+    checkout_url = models.CharField(max_length=1000, blank=True, default="")
+    charge_id = models.CharField(max_length=100, blank=True, default="", db_index=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(condition=models.Q(amount_minor__gt=0), name="marketplace_top_up_positive"),
+        ]
+
+
+class ReservationStatus(models.TextChoices):
+    HELD = "held", "Held"
+    CAPTURED = "captured", "Captured"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+class CreditReservation(BaseModel):
+    """Credits set aside for something that may still fail (MKT-A15)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="credit_reservations")
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+    amount_minor = models.BigIntegerField()
+    ref_type = models.CharField(max_length=40)
+    ref_id = models.UUIDField()
+    status = models.CharField(max_length=10, choices=ReservationStatus.choices, default=ReservationStatus.HELD)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["ref_type", "ref_id"], name="marketplace_reservation_one_per_ref"),
+            models.CheckConstraint(condition=models.Q(amount_minor__gt=0), name="marketplace_reservation_positive"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["user", "currency"], condition=models.Q(status="held"), name="mkt_reservation_held"),
+        ]
+
+
+class RunStatus(models.TextChoices):
+    QUEUED = "queued", "Queued"
+    RUNNING = "running", "Running"
+    SUCCEEDED = "succeeded", "Succeeded"
+    FAILED = "failed", "Failed"
+
+
+class ChargeStatus(models.TextChoices):
+    NOT_CHARGED = "not_charged", "Not charged"
+    CHARGED = "charged", "Charged"
+    REFUNDED = "refunded", "Refunded"
+
+
+class AgentRun(BaseModel):
+    """One run of a hosted agent (MKT-F07). Inputs and outputs are the buyer's: never log or show them to others."""
+
+    purchase = models.ForeignKey(Purchase, on_delete=models.PROTECT, related_name="runs")
+    listing_version = models.ForeignKey(AgentListingVersion, on_delete=models.PROTECT, related_name="runs")
+    job_id = models.UUIDField(null=True, blank=True)
+    inputs = models.JSONField()
+    outputs = models.JSONField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=RunStatus.choices, default=RunStatus.QUEUED)
+    fee_minor = models.BigIntegerField(default=0)  # 0 when this run is free; fixed when it is queued
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+    charge_status = models.CharField(max_length=12, choices=ChargeStatus.choices, default=ChargeStatus.NOT_CHARGED)
+    reservation = models.OneToOneField(
+        CreditReservation, null=True, blank=True, on_delete=models.PROTECT, related_name="run"
+    )
+    error_code = models.CharField(max_length=60, blank=True, default="")
+    usage = models.JSONField(default=dict, blank=True)  # {"input_tokens", "output_tokens"}
+    model = models.CharField(max_length=100, blank=True, default="")
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(BaseModel.Meta):
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["purchase", "-created_at"], name="mkt_run_purchase"),
+        ]

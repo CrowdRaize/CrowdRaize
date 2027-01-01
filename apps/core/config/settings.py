@@ -401,6 +401,13 @@ MILESTONE_REVIEW_DAYS = env.int("MILESTONE_REVIEW_DAYS", default=7)
 # --- Agent marketplace (MKT-F01) ---
 # The lowest price of a paid listing in minor units (MKT-A5): below it, card costs can exceed the 10% fee.
 MKT_MIN_PRICE_MINOR = env.int("MKT_MIN_PRICE_MINOR", default=500)
+# What one PoC credit costs, in minor units, per kind (MKT-F06, MKT-Q2).
+POC_CREDIT_PRICES_MINOR = {"poc_spec_generation": 100, "poc_ai_edit": 100, "poc_upgrade": 100} | env.json(
+    "POC_CREDIT_PRICES_MINOR", default={}
+)
+# Hosted agent runs (MKT-F07): per purchase and UTC day; in the pilot also per user and month.
+MKT_DAILY_RUN_CAP = env.int("MKT_DAILY_RUN_CAP", default=50)
+MKT_PILOT_MONTHLY_RUNS = env.int("MKT_PILOT_MONTHLY_RUNS", default=100)
 
 EVALS_DIR = env.str("EVALS_DIR", default=str(BASE_DIR.parent / "ai" / "evals"))
 

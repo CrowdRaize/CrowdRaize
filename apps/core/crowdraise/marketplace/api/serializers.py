@@ -1,10 +1,11 @@
-from typing import Any
+from typing import Any, ClassVar
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from crowdraise.accounts.models import User
+from crowdraise.ledger.models import Posting
 from crowdraise.marketplace import buying, review, schema_subset, services
 from crowdraise.marketplace import constants as c
 from crowdraise.marketplace.access import USABLE
@@ -12,7 +13,9 @@ from crowdraise.marketplace.models import (
     AgentListing,
     AgentListingVersion,
     AgentPackage,
+    AgentRun,
     Category,
+    CreditTopUp,
     Delivery,
     HostedAgentDefinition,
     Purchase,
@@ -373,3 +376,112 @@ class DownloadSerializer(serializers.Serializer[Any]):
     filename = serializers.CharField()
     sha256 = serializers.CharField()
     version = serializers.IntegerField()
+
+
+# --- MKT-F06: credits ---------------------------------------------------------------------------------------------
+
+
+class BalanceSerializer(serializers.Serializer[Any]):
+    currency = serializers.CharField()
+    amount_minor = serializers.IntegerField()
+    reserved_minor = serializers.IntegerField(help_text="Held by runs that are still going.")
+    available_minor = serializers.IntegerField()
+
+
+class CreditsSerializer(serializers.Serializer[Any]):
+    balances = BalanceSerializer(many=True)
+    charging_enabled = serializers.BooleanField(help_text="False during the pilot: nothing is sold or spent.")
+
+
+class TopUpInputSerializer(serializers.Serializer[Any]):
+    amount_minor = serializers.IntegerField(min_value=c.MIN_TOP_UP_MINOR, max_value=c.MAX_TOP_UP_MINOR)
+    currency = serializers.ChoiceField(choices=[c.CURRENCY], default=c.CURRENCY)
+
+
+class TopUpSerializer(serializers.ModelSerializer[CreditTopUp]):
+    top_up_id = serializers.UUIDField(source="id", read_only=True)
+
+    class Meta:
+        model = CreditTopUp
+        fields = ("top_up_id", "checkout_url")
+        read_only_fields = fields
+
+
+class CreditHistorySerializer(serializers.ModelSerializer[Posting]):
+    TYPES: ClassVar[dict[str, str]] = {"credit_top_up": "top_up", "agent_run": "agent_run", "poc_site": "poc"}
+
+    type = serializers.SerializerMethodField(help_text="top_up, agent_run or poc.")
+    is_reversal = serializers.SerializerMethodField(help_text="True when an earlier line was undone.")
+    reference_id = serializers.UUIDField(source="entry.ref_id", read_only=True)
+
+    class Meta:
+        model = Posting
+        fields = ("id", "type", "is_reversal", "amount_minor", "reference_id", "created_at")
+        read_only_fields = fields
+
+    def get_type(self, row: Posting) -> str:
+        return self.TYPES.get(row.entry.ref_type, "other")
+
+    def get_is_reversal(self, row: Posting) -> bool:
+        return row.entry.reverses_id is not None
+
+
+# --- MKT-F07: hosted runs -----------------------------------------------------------------------------------------
+
+
+class ErrorSerializer(serializers.Serializer[Any]):
+    code = serializers.CharField()
+    message = serializers.CharField()
+
+
+class RunInputSerializer(serializers.Serializer[Any]):
+    inputs = serializers.DictField(help_text="Values for the listing's `inputs_schema`.")
+
+
+class RunStartedSerializer(serializers.ModelSerializer[AgentRun]):
+    run_id = serializers.UUIDField(source="id", read_only=True)
+
+    class Meta:
+        model = AgentRun
+        fields: tuple[str, ...] = ("run_id", "job_id")
+        read_only_fields: tuple[str, ...] = fields
+
+
+class RunRowSerializer(serializers.ModelSerializer[AgentRun]):
+    version = serializers.IntegerField(source="listing_version.version", read_only=True)
+    error = serializers.SerializerMethodField(help_text="`{code, message}` of a failed run, else null.")
+
+    class Meta:
+        model = AgentRun
+        fields: tuple[str, ...] = (
+            "id",
+            "purchase_id",
+            "job_id",
+            "version",
+            "status",
+            "fee_minor",
+            "currency",
+            "charge_status",
+            "error",
+            "created_at",
+            "started_at",
+            "finished_at",
+        )
+        read_only_fields: tuple[str, ...] = fields
+
+    @extend_schema_field(ErrorSerializer(allow_null=True))
+    def get_error(self, run: AgentRun) -> dict[str, str] | None:
+        from crowdraise.marketplace.runs import ERRORS
+
+        return {"code": run.error_code, "message": ERRORS[run.error_code]} if run.error_code else None
+
+
+class RunSerializer(RunRowSerializer):
+    ai_generated = serializers.SerializerMethodField()
+
+    class Meta(RunRowSerializer.Meta):
+        fields = (*RunRowSerializer.Meta.fields, "inputs", "outputs", "ai_generated")
+        read_only_fields = fields
+
+    def get_ai_generated(self, run: AgentRun) -> bool:
+        return run.outputs is not None

@@ -163,3 +163,13 @@ def bought(user: User, listing: AgentListing, dcc: Any, **body: Any) -> Purchase
         purchase.refresh_from_db()
     assert purchase.status == "paid"
     return purchase
+
+
+def give_credits(user: User, amount_minor: int) -> None:
+    """Credits as a paid top-up would post them."""
+    from crowdraise import ledger
+    from crowdraise.marketplace import buying, credits
+
+    clearing = buying.platform_account("provider_clearing", "USD")
+    lines = [(clearing, -amount_minor), (credits.account(user.pk), amount_minor)]
+    ledger.post("credit_topup", ("credit_top_up", uuid.uuid4()), lines, f"test:{uuid.uuid4()}")

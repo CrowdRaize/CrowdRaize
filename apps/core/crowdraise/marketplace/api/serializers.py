@@ -18,7 +18,9 @@ from crowdraise.marketplace.models import (
     CreditTopUp,
     Delivery,
     HostedAgentDefinition,
+    MarketplaceRefund,
     Purchase,
+    Review,
 )
 
 # --- Input --------------------------------------------------------------------------------------------------------
@@ -292,8 +294,20 @@ class ViewerSerializer(serializers.Serializer[Any]):
     )
 
 
+class ReviewSerializer(serializers.ModelSerializer[Review]):
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Review
+        fields = ("id", "rating", "text", "author", "created_at", "edited_at")
+        read_only_fields = fields
+
+    def get_author(self, review: Review) -> str:
+        return review.buyer.full_name or "A buyer"
+
+
 class ReviewPageSerializer(serializers.Serializer[Any]):
-    results = serializers.ListField(child=serializers.DictField())
+    results = ReviewSerializer(many=True)
     next_cursor = serializers.CharField(allow_null=True)
 
 
@@ -341,6 +355,7 @@ class PurchaseSerializer(CheckoutSerializer):
     listing_id = serializers.UUIDField(read_only=True)
     startup_id = serializers.UUIDField(read_only=True, allow_null=True)
     has_access = serializers.SerializerMethodField()
+    review_id = serializers.UUIDField(source="review.pk", read_only=True, allow_null=True, default=None)
 
     class Meta(CheckoutSerializer.Meta):
         fields = (
@@ -362,6 +377,7 @@ class PurchaseSerializer(CheckoutSerializer):
             "paid_at",
             "refundable_until",
             "first_downloaded_at",
+            "review_id",
             "created_at",
         )
         read_only_fields = fields
@@ -485,3 +501,79 @@ class RunSerializer(RunRowSerializer):
 
     def get_ai_generated(self, run: AgentRun) -> bool:
         return run.outputs is not None
+
+
+# --- MKT-F08: reviews ---------------------------------------------------------------------------------------------
+
+
+class RatingField(serializers.IntegerField):
+    def to_internal_value(self, data: Any) -> int:
+        if isinstance(data, bool) or not isinstance(data, int):  # 4.0 and "4" are refused too
+            raise serializers.ValidationError("A whole number from 1 to 5.")
+        value: int = super().to_internal_value(data)
+        return value
+
+
+class ReviewPatchSerializer(StrictSerializer):
+    rating = RatingField(min_value=1, max_value=5, required=False)
+    text = serializers.CharField(max_length=c.REVIEW_TEXT_MAX, allow_blank=True, required=False)
+
+
+class ReviewInputSerializer(StrictSerializer):
+    purchase_id = serializers.UUIDField()
+    rating = RatingField(min_value=1, max_value=5)
+    text = serializers.CharField(max_length=c.REVIEW_TEXT_MAX, allow_blank=True, required=False, default="")
+
+
+# --- MKT-F09: seller earnings -------------------------------------------------------------------------------------
+
+
+class FiguresSerializer(serializers.Serializer[Any]):
+    currency = serializers.CharField()
+    gross_minor = serializers.IntegerField(help_text="What buyers paid for agents and runs.")
+    fees_minor = serializers.IntegerField(help_text="CrowdRaise's share of it, without refunded sales.")
+    refunded_minor = serializers.IntegerField(help_text="What went back to buyers.")
+    net_minor = serializers.IntegerField(help_text="Gross without refunds and fees.")
+
+
+class EarningsTotalSerializer(FiguresSerializer):
+    paid_out_minor = serializers.IntegerField()
+    held_minor = serializers.IntegerField(help_text="Kept back while a buyer disputes a purchase.")
+    pending_minor = serializers.IntegerField(
+        help_text="Still to be paid. Negative after a refund of a sale that was already paid out."
+    )
+
+
+class ListingEarningsSerializer(FiguresSerializer):
+    listing_id = serializers.UUIDField()
+    title = serializers.CharField()
+    run_count = serializers.IntegerField()
+
+
+class EarningsSerializer(serializers.Serializer[Any]):
+    totals = EarningsTotalSerializer(many=True)
+    listings = ListingEarningsSerializer(many=True)
+    next_payout_at = serializers.DateTimeField()
+    min_payout_minor = serializers.IntegerField(help_text="Less than this waits for a later week.")
+
+
+# --- MKT-F10: refunds ---------------------------------------------------------------------------------------------
+
+
+class RefundInputSerializer(StrictSerializer):
+    reason = serializers.CharField(max_length=c.HIDE_REASON_MAX)
+
+
+class RefundSerializer(serializers.ModelSerializer[MarketplaceRefund]):
+    refund_id = serializers.UUIDField(source="pk", read_only=True)
+    status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = MarketplaceRefund
+        fields = ("refund_id", "purchase_id", "status", "amount_minor", "currency", "created_at", "completed_at")
+        read_only_fields = fields
+
+    @extend_schema_field(serializers.ChoiceField(choices=["pending", "succeeded"]))
+    def get_status(self, refund: MarketplaceRefund) -> str:
+        """A failed refund is still owed: an admin sends it again, so the buyer sees it as pending."""
+        return "succeeded" if refund.status == "succeeded" else "pending"

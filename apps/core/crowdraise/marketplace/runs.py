@@ -263,7 +263,9 @@ def _succeed(run_id: Any, output: dict[str, Any], usage: dict[str, Any], model: 
     if run.status != RunStatus.RUNNING:  # the sweeper gave up on it, and the fee was returned
         raise DomainError("run_finished", "This run is over. Start a new one.", 409)
     purchase = run.purchase
-    if run.reservation is not None:
+    if run.reservation is not None and purchase.access_revoked_at is not None:
+        credits.cancel(run.reservation)  # refunded while it ran (MKT-F10): nobody pays for it
+    elif run.reservation is not None:
         fee, currency = buying.platform_fee(run.fee_minor), run.currency
         lines = [
             (ledger.account("marketplace_payable", ("user", purchase.listing.seller_id), currency), run.fee_minor - fee)

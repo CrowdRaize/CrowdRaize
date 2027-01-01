@@ -334,6 +334,5 @@ def detail(listing: AgentListing, user: User) -> dict[str, Any]:
         "version": version.version,
         "published_at": version.published_at,
         "seller": _seller(listing.seller),
-        "reviews": {"results": [], "next_cursor": None},
         "viewer": viewer(listing, user),
     }

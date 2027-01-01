@@ -8,6 +8,14 @@ urlpatterns = [
     path("marketplace/listings", views.ListingsView.as_view(), name="marketplace-listings"),
     path("marketplace/listings/<str:listing_id>", views.ListingView.as_view(), name="marketplace-listing"),
     path("marketplace/listings/<str:listing_id>/buy", views.BuyView.as_view(), name="marketplace-buy"),
+    path("marketplace/listings/<str:listing_id>/reviews", views.ReviewsView.as_view(), name="marketplace-reviews"),
+    path("marketplace/reviews/<str:review_id>", views.ReviewView.as_view(), name="marketplace-review"),
+    path("marketplace/seller/earnings", views.SellerEarningsView.as_view(), name="marketplace-seller-earnings"),
+    path(
+        "marketplace/purchases/<str:purchase_id>/refund",
+        views.PurchaseRefundView.as_view(),
+        name="marketplace-purchase-refund",
+    ),
     path("marketplace/purchases", views.PurchasesView.as_view(), name="marketplace-purchases"),
     path(
         "marketplace/purchases/<str:purchase_id>/download",

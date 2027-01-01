@@ -173,3 +173,33 @@ def give_credits(user: User, amount_minor: int) -> None:
     clearing = buying.platform_account("provider_clearing", "USD")
     lines = [(clearing, -amount_minor), (credits.account(user.pk), amount_minor)]
     ledger.post("credit_topup", ("credit_top_up", uuid.uuid4()), lines, f"test:{uuid.uuid4()}")
+
+
+def onboard(user: User, dcc: Any) -> None:
+    """A seller (or buyer) with an active payout account."""
+    from crowdraise.funding.tests.support import drain
+    from crowdraise.milestones import payouts
+
+    if user.country != "US":
+        user.country = "US"
+        user.save(update_fields=["country"])
+        PersonalDetails.objects.update_or_create(user=user, defaults={"state": "CA"})
+    with dcc(execute=True):
+        payouts.start_onboarding(user)
+    drain(dcc)
+
+
+def settle(dcc: Any, fn: Any, *args: Any, **kwargs: Any) -> Any:
+    """Call `fn`, then run what it queued: tasks on commit and events."""
+    from crowdraise.funding.tests.support import drain
+
+    with dcc(execute=True):
+        result = fn(*args, **kwargs)
+    drain(dcc)
+    return result
+
+
+def provider_calls(method: str) -> list[dict[str, Any]]:
+    from crowdraise.payments.state import FakeState
+
+    return [call["kwargs"] for call in FakeState().items("calls") if call["method"] == method]

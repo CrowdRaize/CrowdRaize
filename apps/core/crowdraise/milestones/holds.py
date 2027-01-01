@@ -103,7 +103,7 @@ def record_change(
 
 
 def _tell_investors(change: PayoutAccountChange, founder: User, hold_until: datetime | None) -> list[str]:
-    if founder.role == Role.INVESTOR:  # DIST-F06: an investor's own bank change concerns only that investor
+    if founder.role != Role.FOUNDER:  # DIST-F06, MKT-F09: this bank change concerns only its owner
         notify(
             founder.pk,
             "payout_account.changed",

@@ -408,6 +408,8 @@ POC_CREDIT_PRICES_MINOR = {"poc_spec_generation": 100, "poc_ai_edit": 100, "poc_
 # Hosted agent runs (MKT-F07): per purchase and UTC day; in the pilot also per user and month.
 MKT_DAILY_RUN_CAP = env.int("MKT_DAILY_RUN_CAP", default=50)
 MKT_PILOT_MONTHLY_RUNS = env.int("MKT_PILOT_MONTHLY_RUNS", default=100)
+# Sellers are paid once a week when at least this much is due (MKT-F09).
+MKT_MIN_PAYOUT_MINOR = env.int("MKT_MIN_PAYOUT_MINOR", default=1_000)
 
 EVALS_DIR = env.str("EVALS_DIR", default=str(BASE_DIR.parent / "ai" / "evals"))
 

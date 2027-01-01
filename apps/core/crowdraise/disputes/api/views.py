@@ -115,7 +115,9 @@ class Raise(APIView):
     @idempotent()
     def post(self, request: Request) -> Response:
         user = cast(User, request.user)
-        if user.role not in (Role.FOUNDER, Role.INVESTOR):
+        # Anybody can buy an agent, so anybody can dispute a purchase (MKT-A30); the subject checks who the buyer is.
+        about_purchase = isinstance(request.data, dict) and request.data.get("subject_type") == "purchase"
+        if user.role not in (Role.FOUNDER, Role.INVESTOR) and not about_purchase:
             raise DomainError("forbidden_role", "Only parties may raise disputes.", 403)
         body = RaiseInput(data=request.data)
         body.is_valid(raise_exception=True)

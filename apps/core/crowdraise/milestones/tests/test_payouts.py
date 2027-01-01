@@ -32,8 +32,8 @@ def test_mile_t21_onboarding_twice(dcc):
 
 
 def test_mile_t22_onboarding_refused(dcc, stranger):
-    # Founders and, since DIST-F06, investors may onboard; nobody else.
-    User.objects.filter(pk=stranger.pk).update(role="engineer")
+    # Founders, investors (DIST-F06) and engineers (MKT-F09) may onboard; nobody else.
+    User.objects.filter(pk=stranger.pk).update(role="admin")
     stranger.refresh_from_db()
     assert _code(post(dcc, stranger, "/payouts/onboarding")) == (403, "forbidden_role")
     abroad = make_founder()

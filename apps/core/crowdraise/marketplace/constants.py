@@ -34,6 +34,13 @@ RUN_INPUT_MAX = 20_000  # characters of all inputs together
 RUN_CONCURRENT_MAX = 2  # per purchase
 RUN_TOKEN_BUDGET = 60_000  # prompt and tool results of one step; the output limit is the seller's
 
+REVIEW_TEXT_MAX = 2_000
+HIDE_REASON_MIN, HIDE_REASON_MAX = 10, 500
+
+REF_PAYOUT, REF_REFUND = "seller_payout", "marketplace_refund"  # ref types of ledger entries and money retries
+AUTO_ATTEMPTS = 2  # the first try and one automatic retry (A-23)
+ADMIN_AREA = "marketplace"
+
 PACKAGE_KIND = "agent_package"
 IMAGE_KIND = "other"  # this kind also allows PDF, so the type is checked too
 IMAGE_MIMES = (PNG, JPEG)

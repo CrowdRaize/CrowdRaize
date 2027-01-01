@@ -19,7 +19,19 @@ from crowdraise.auth.permissions import (
 )
 from crowdraise.auth.serializers import error_example
 from crowdraise.ledger.models import Posting
-from crowdraise.marketplace import access, browse, buying, credits, downloads, review, runs, services
+from crowdraise.marketplace import (
+    access,
+    browse,
+    buying,
+    credits,
+    downloads,
+    refunds,
+    review,
+    reviews,
+    runs,
+    seller_payouts,
+    services,
+)
 from crowdraise.marketplace.api import serializers as s
 from crowdraise.marketplace.models import (
     AgentListing,
@@ -29,6 +41,7 @@ from crowdraise.marketplace.models import (
     ListingStatus,
     Purchase,
     PurchaseStatus,
+    Review,
 )
 from crowdraise.onboarding.api.docs import schema
 from crowdraise.platform.errors import DomainError
@@ -347,7 +360,11 @@ class ListingView(APIView):
     )
     def get(self, request: Request, listing_id: str) -> Response:
         listing = browse.get_on_sale(listing_id)
-        return Response(s.ListingDetailSerializer(browse.detail(listing, cast("User", request.user))).data)
+        paginator = CursorPagination()
+        page = paginator.paginate_queryset(reviews.visible(listing), request, view=self) or []
+        first_page = paginator.get_paginated_response(page).data
+        detail = {**browse.detail(listing, cast("User", request.user)), "reviews": first_page}
+        return Response(s.ListingDetailSerializer(detail).data)
 
 
 # --- MKT-F04: buying ----------------------------------------------------------------------------------------------
@@ -603,3 +620,131 @@ class RunView(APIView):
     )
     def get(self, request: Request, run_id: str) -> Response:
         return Response(s.RunSerializer(runs.get_run(cast("User", request.user), run_id)).data)
+
+
+# --- MKT-F08: reviews ---------------------------------------------------------------------------------------------
+
+BAD_RATING = error_example(
+    "validation_error", "Invalid input.", {"fields": {"rating": ["A whole number from 1 to 5."]}}, "400"
+)
+
+
+class ReviewsView(ListAPIView[Review]):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+    serializer_class = s.ReviewSerializer
+    pagination_class = CursorPagination
+
+    def get_queryset(self) -> QuerySet[Review]:
+        return reviews.visible(browse.get_on_sale(self.kwargs["listing_id"]))
+
+    @schema(
+        operation_id="marketplace_reviews",
+        responses={200: s.ReviewSerializer(many=True)},
+        examples=[NOT_FOUND],
+        description="Reviews by buyers who used the agent, newest first.",
+    )
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().get(request, *args, **kwargs)
+
+    @schema(
+        operation_id="marketplace_review_create",
+        request=s.ReviewInputSerializer,
+        responses={201: s.ReviewSerializer},
+        examples=[
+            BAD_RATING,
+            error_example("review_not_allowed", "You can review an agent after you have used it.", {}, "403"),
+            NOT_FOUND,
+            error_example(
+                "already_reviewed",
+                "You already reviewed this agent.",
+                {"review_id": "0d9f2c1e-6b7a-4c3d-8e5f-1a2b3c4d5e6f"},
+                "409",
+            ),
+        ],
+        description="One review for each purchase, after a download or a successful run. `text` is plain text.",
+    )
+    def post(self, request: Request, listing_id: str) -> Response:
+        body = s.ReviewInputSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        row = reviews.create(cast("User", request.user), listing_id, **body.validated_data)
+        return Response(s.ReviewSerializer(row).data, status=201)
+
+
+class ReviewView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_review_update",
+        request=s.ReviewPatchSerializer,
+        responses={200: s.ReviewSerializer},
+        examples=[
+            BAD_RATING,
+            NOT_FOUND,
+            error_example("review_hidden", "This review was hidden by a moderator and can't be changed.", {}, "409"),
+        ],
+        description="Change your own review.",
+    )
+    def patch(self, request: Request, review_id: str) -> Response:
+        body = s.ReviewPatchSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        return Response(
+            s.ReviewSerializer(reviews.update(cast("User", request.user), review_id, **body.validated_data)).data
+        )
+
+
+# --- MKT-F09: seller earnings -------------------------------------------------------------------------------------
+
+
+class SellerEarningsView(APIView):
+    permission_classes = (IsActiveUser, ENGINEER)
+    throttle_classes = (GlobalUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_seller_earnings",
+        responses={200: s.EarningsSerializer},
+        examples=[FORBIDDEN],
+        description="What my agents earned. Payouts go out on Mondays to the account from `/payouts/onboarding`.",
+    )
+    def get(self, request: Request) -> Response:
+        return Response(s.EarningsSerializer(seller_payouts.earnings(cast("User", request.user))).data)
+
+
+# --- MKT-F10: refunds ---------------------------------------------------------------------------------------------
+
+
+class PurchaseRefundView(APIView):
+    permission_classes = (IsActiveUser,)
+    throttle_classes = (PaymentUserThrottle,)
+
+    @schema(
+        operation_id="marketplace_purchase_refund",
+        request=s.RefundInputSerializer,
+        responses={200: s.RefundSerializer},
+        examples=[
+            KEY_REQUIRED,
+            NOT_FOUND,
+            error_example(
+                "refund_not_allowed",
+                "You downloaded this agent, so it can't be refunded.",
+                {"reason": "downloaded"},
+                "409",
+            ),
+            error_example(
+                "dispute_open",
+                "CrowdRaise is reviewing your dispute first.",
+                {"dispute_id": "0d9f2c1e-6b7a-4c3d-8e5f-1a2b3c4d5e6f"},
+                "409",
+            ),
+            error_example("purchase_refunded", "This purchase was already refunded.", {}, "409"),
+        ],
+        description="Full refund within 14 days of an agent you haven't used. Access ends at once, also while the "
+        "money is still `pending`. `reason` in the error is `window`, `downloaded`, `used` or `active_run`.",
+    )
+    @idempotent()
+    def post(self, request: Request, purchase_id: str) -> Response:
+        body = s.RefundInputSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        refund = refunds.request_refund(cast("User", request.user), purchase_id, body.validated_data["reason"])
+        return Response(s.RefundSerializer(refund).data)

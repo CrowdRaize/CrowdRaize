@@ -1,4 +1,4 @@
-"""Payout accounts (founders and investors) and bank payouts (MILE-F04/F05, DIST-F06, spec §8 M8.3).
+"""Payout accounts (founders, investors and engineers who sell agents) and bank payouts (MILE-F04/F05, DIST-F06, spec §8 M8.3).
 
 Onboarding happens on the provider's hosted pages; the provider verifies the bank account. CrowdRaise stores only
 the bank's last four digits and the provider's references. `sync` is shared by the onboarding endpoint and the
@@ -55,13 +55,13 @@ def _last4(value: str | None) -> str:
 
 
 def _account_kind(user: User) -> str:
-    return "investor" if user.role == Role.INVESTOR else c.PAYOUT_ACCOUNT_KIND
+    return {Role.INVESTOR.value: "investor", Role.ENGINEER.value: "seller"}.get(user.role, c.PAYOUT_ACCOUNT_KIND)
 
 
 def start_onboarding(user: User) -> str:
     """Create (once) the user's connected account and return the provider's hosted onboarding link."""
-    if user.role not in (Role.FOUNDER, Role.INVESTOR):
-        raise DomainError("forbidden_role", "Only founders and investors can set up a payout account.", 403)
+    if user.role not in (Role.FOUNDER, Role.INVESTOR, Role.ENGINEER):  # MKT-F09: engineers sell agents
+        raise DomainError("forbidden_role", "Your account type can't set up a payout account.", 403)
     assert_financial_eligible(user)
     account = PayoutAccount.objects.filter(user=user).first()
     if account is None:

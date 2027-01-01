@@ -17,7 +17,15 @@ def not_found() -> DomainError:
 
 
 def purchases_of(user: User) -> QuerySet[Purchase]:
-    return Purchase.objects.filter(buyer=user).select_related("listing__published_version", "listing_version")
+    return Purchase.objects.filter(buyer=user).select_related("listing__published_version", "listing_version", "review")
+
+
+def find(user: User, purchase_id: Any) -> Purchase | None:
+    """The buyer's own purchase in any status."""
+    try:
+        return purchases_of(user).filter(pk=UUID(str(purchase_id))).first()
+    except ValueError:
+        return None
 
 
 def require(user: User, purchase_id: Any, *, lock: bool = False) -> Purchase:

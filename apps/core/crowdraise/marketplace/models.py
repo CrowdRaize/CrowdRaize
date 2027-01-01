@@ -306,3 +306,122 @@ class AgentRun(BaseModel):
         indexes: ClassVar[list[models.Index]] = [
             models.Index(fields=["purchase", "-created_at"], name="mkt_run_purchase"),
         ]
+
+
+class Review(BaseModel):
+    """One buyer's rating of a purchase they used (MKT-F08). A hidden one counts for nothing (MKT-F13)."""
+
+    listing = models.ForeignKey(AgentListing, on_delete=models.PROTECT, related_name="reviews")
+    purchase = models.OneToOneField(Purchase, on_delete=models.PROTECT, related_name="review")
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="agent_reviews")
+    rating = models.PositiveSmallIntegerField()
+    text = models.TextField(blank=True, default="")
+    edited_at = models.DateTimeField(null=True, blank=True)
+    hidden_at = models.DateTimeField(null=True, blank=True)
+    hidden_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    hidden_reason = models.CharField(max_length=c.HIDE_REASON_MAX, blank=True, default="")
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(condition=models.Q(rating__gte=1, rating__lte=5), name="marketplace_review_rating"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["listing", "-created_at"], name="mkt_review_listing"),
+        ]
+
+
+class SellerAccount(BaseModel):
+    """A row to lock while a payout is fixed (MKT-F09). The balance is the postings on `marketplace_payable`."""
+
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="seller_accounts")
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["seller", "currency"], name="marketplace_seller_account_unique"),
+        ]
+
+
+class SellerPayoutStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    TRANSFERRED = "transferred", "Transferred"
+    FAILED = "failed", "Failed"
+
+
+class SellerPayout(BaseModel):
+    """A week's earnings on their way to the seller: first a transfer, then MILE's bank payout (MKT-F09)."""
+
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="seller_payouts")
+    period_start = models.DateField()  # the Monday of the week it was made in
+    amount_minor = models.BigIntegerField()
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+    status = models.CharField(max_length=12, choices=SellerPayoutStatus.choices, default=SellerPayoutStatus.PENDING)
+    transfer_ref = models.CharField(max_length=100, blank=True, default="")
+    attempts = models.PositiveSmallIntegerField(default=0)
+    key_version = models.PositiveSmallIntegerField(default=0)  # bumped after a definite provider failure
+    last_error = models.CharField(max_length=200, blank=True, default="")
+    transferred_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["seller", "currency", "period_start"], name="marketplace_seller_payout_one_per_week"
+            ),
+            models.CheckConstraint(condition=models.Q(amount_minor__gt=0), name="marketplace_seller_payout_positive"),
+        ]
+
+
+class RefundStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    SUCCEEDED = "succeeded", "Succeeded"
+    FAILED = "failed", "Failed"  # an Admin confirms the next try through a MoneyRetryRequest
+
+
+class RefundCause(models.TextChoices):
+    BUYER_REQUEST = "buyer_request", "Buyer request"
+    DISPUTE = "dispute", "Dispute"
+    ADMIN = "admin", "Admin"
+
+
+class MarketplaceRefund(BaseModel):
+    """The full price going back to the buyer (MKT-F10). Access has ended before this row exists."""
+
+    purchase = models.ForeignKey(Purchase, on_delete=models.PROTECT, related_name="refunds")
+    amount_minor = models.BigIntegerField()  # 0 for a free purchase
+    currency = models.CharField(max_length=3, default=c.CURRENCY)
+    status = models.CharField(max_length=10, choices=RefundStatus.choices, default=RefundStatus.PENDING)
+    cause = models.CharField(max_length=14, choices=RefundCause.choices)
+    reason = models.TextField(blank=True, default="")
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    provider_ref = models.CharField(max_length=100, blank=True, default="", db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    key_version = models.PositiveSmallIntegerField(default=0)
+    last_error = models.CharField(max_length=200, blank=True, default="")
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(BaseModel.Meta):
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["purchase"], condition=~models.Q(status="failed"), name="marketplace_refund_one_per_purchase"
+            ),
+        ]
+
+
+class DecisionStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    APPLIED = "applied", "Applied"
+
+
+class PurchaseDecision(BaseModel):
+    """What an Admin decided on a purchase dispute (MKT-F13); one per dispute, so a repeat changes nothing."""
+
+    dispute = models.OneToOneField("disputes.Dispute", on_delete=models.PROTECT, related_name="purchase_decision")
+    purchase = models.ForeignKey(Purchase, on_delete=models.PROTECT, related_name="decisions")
+    outcome = models.CharField(max_length=20)
+    status = models.CharField(max_length=10, choices=DecisionStatus.choices, default=DecisionStatus.PENDING)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    reason = models.TextField()

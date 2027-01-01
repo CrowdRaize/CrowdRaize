@@ -1,9 +1,9 @@
-import { Bell, BookOpen, Bot, ClipboardCheck, Compass, Banknote, FileText, FilePenLine, Flag, Handshake, LayoutDashboard, Landmark, Lightbulb, Siren, ShieldAlert, UserCheck, Wallet, type LucideIcon } from "lucide-react";
+import { Bell, BookOpen, Bot, ClipboardCheck, Compass, Banknote, FileText, FilePenLine, Flag, Handshake, LayoutDashboard, Landmark, Lightbulb, Siren, ShieldAlert, ShieldCheck, Store, UserCheck, Wallet, type LucideIcon } from "lucide-react";
 import type { Role } from "@/stores/auth";
 
 export type NavItem = { label: string; to: string; icon: LucideIcon; roles: Role[] };
 
-// Labels follow the Stitch sidebars (v2_03 founder, v2_04 investor, v2_05 admin). Engineer has no Stitch screen yet.
+// Labels follow the Stitch sidebars (v2_03 founder, v2_04 investor, v2_05 admin). Engineer has no Stitch screen.
 const home = (label: string, roles: Role[]): NavItem => ({ label, to: "/app", icon: LayoutDashboard, roles });
 
 export const NAV: NavItem[] = [
@@ -17,10 +17,13 @@ export const NAV: NavItem[] = [
   { label: "Contracts", to: "/contracts", icon: FileText, roles: ["founder", "investor"] },
   { label: "Funding", to: "/funding", icon: Landmark, roles: ["investor"] },
   { label: "Milestones", to: "/milestones", icon: Flag, roles: ["founder"] },
-  { label: "Payout account", to: "/settings/payouts", icon: Banknote, roles: ["founder"] },
+  { label: "Agents I sell", to: "/seller/listings", icon: Store, roles: ["engineer"] },
+  { label: "Earnings", to: "/seller/earnings", icon: Wallet, roles: ["engineer"] },
+  { label: "Payout account", to: "/settings/payouts", icon: Banknote, roles: ["founder", "engineer"] },
   { label: "Milestone reviews", to: "/milestones", icon: ClipboardCheck, roles: ["investor"] },
   { label: "Identity reviews", to: "/admin/verifications", icon: UserCheck, roles: ["admin"] },
   { label: "Escalated milestones", to: "/admin/milestones", icon: ClipboardCheck, roles: ["admin"] },
+  { label: "Agent reviews", to: "/admin/marketplace", icon: ShieldCheck, roles: ["admin"] },
   { label: "Compliance holds", to: "/admin/compliance", icon: ShieldAlert, roles: ["admin"] },
   { label: "Payments and refunds", to: "/admin/payments", icon: Wallet, roles: ["admin"] },
   { label: "Knowledge base", to: "/admin/kb", icon: BookOpen, roles: ["admin"] },
@@ -33,7 +36,7 @@ export const NAV: NavItem[] = [
 export const navFor = (role: Role) => NAV.filter((i) => i.roles.includes(role));
 
 /** Paths that are in the navigation but not built yet; they render the "coming soon" page, limited to their roles. */
-export const PLACEHOLDER_PATHS = [...new Set(NAV.map((i) => i.to))].filter((p) => !["/app", "/notifications", "/startups", "/deals", "/contracts", "/funding", "/milestones", "/settings/payouts", "/admin/milestones", "/discover", "/mentor", "/admin/kb", "/admin/verifications"].includes(p));
+export const PLACEHOLDER_PATHS = [...new Set(NAV.map((i) => i.to))].filter((p) => !["/app", "/notifications", "/startups", "/deals", "/contracts", "/funding", "/milestones", "/settings/payouts", "/admin/milestones", "/discover", "/mentor", "/admin/kb", "/admin/verifications", "/marketplace", "/seller/listings", "/seller/earnings", "/admin/marketplace"].includes(p));
 export const rolesForPath = (path: string) => [...new Set(NAV.filter((i) => i.to === path).flatMap((i) => i.roles))];
 export const titleForPath = (path: string) => NAV.find((i) => i.to === path)?.label ?? "Workspace";
 

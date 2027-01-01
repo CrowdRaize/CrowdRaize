@@ -20,6 +20,9 @@ import {
   type MockRole,
   type MockState,
 } from "./fixtures";
+import { createMarket, marketplaceRoute, type MockMarket } from "./marketplace";
+
+const markets = new WeakMap<MockState, MockMarket>();
 
 export type MockResponse = { status: number; body: unknown };
 const MOCK_LEGAL_LABELS = {
@@ -112,6 +115,11 @@ export function handleMockRequest(
   const body = parseBody(rawBody);
   const party: Party = state.role === "founder" ? "founder" : "investor";
   const seg = path.split("/").filter(Boolean);
+
+  const market = markets.get(state) ?? createMarket();
+  markets.set(state, market);
+  const sold = marketplaceRoute(market, m, path, searchParams, body);
+  if (sold) return sold;
 
   // Mock upload & file serving callbacks
   if (m === "POST" && seg[0] === "mock-upload") return ok({ ok: true });

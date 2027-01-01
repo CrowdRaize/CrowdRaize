@@ -15,7 +15,7 @@ def notify(
     services.notify(user_id, event_type, body=body, payload=payload, path=path, dedupe_key=dedupe_key)
 
 
-def register_push_targets(fn: Any) -> None:
+def register_push_targets(fn: Any, *, on_unregistered: Any = None) -> None:
     from crowdraise.notifications import services
 
-    services.register_push_targets(fn)
+    services.register_push_targets(fn, on_unregistered=on_unregistered)

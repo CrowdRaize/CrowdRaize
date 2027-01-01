@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     "crowdraise.jobs",
     "crowdraise.files",
     "crowdraise.notifications",
+    "crowdraise.mobile",
     "crowdraise.onboarding",
     "crowdraise.startups",
     "crowdraise.deals",
@@ -289,6 +290,16 @@ SMTP_PORT = env.int("SMTP_PORT", default=1025)
 FCM_PROJECT_ID = env.str("FCM_PROJECT_ID", default="")
 FCM_SERVICE_ACCOUNT_JSON = env.str("FCM_SERVICE_ACCOUNT_JSON", default="")
 
+# Mobile app (MOB-F01): versions below the minimum are blocked, versions below the latest are asked to update.
+MOBILE_MIN_VERSION = env.str("MOBILE_MIN_VERSION", default="1.0.0")
+MOBILE_LATEST_VERSION = env.str("MOBILE_LATEST_VERSION", default="1.0.0")
+MOBILE_STORE_URL_ANDROID = env.str("MOBILE_STORE_URL_ANDROID", default="")
+MOBILE_STORE_URL_IOS = env.str("MOBILE_STORE_URL_IOS", default="")
+MOBILE_FEATURE_FLAGS: dict[str, bool] = env.json("MOBILE_FEATURE_FLAGS", default={})
+# The app opens links from the API only on these hosts and on those of the web app and the file storage (on AWS, add the
+# bucket's host). ".example.com" covers its subdomains.
+MOBILE_LINK_HOSTS: list[str] = env.list("MOBILE_LINK_HOSTS", default=[".stripe.com", ".boldsign.com"])
+
 # --- Seed data (PLAT-F19) ---
 # `manage.py seed` refuses to run unless DEBUG is on or this is true.
 ALLOW_SEED = env.bool("ALLOW_SEED", default=False)
@@ -326,7 +337,12 @@ LINKEDIN_CLIENT_ID = env.str("LINKEDIN_CLIENT_ID", default="")
 LINKEDIN_CLIENT_SECRET = env.str("LINKEDIN_CLIENT_SECRET", default="")
 AUTH_OAUTH_REDIRECT_URIS = env.list(
     "AUTH_OAUTH_REDIRECT_URIS",
-    default=["http://localhost:5173/auth/callback/google", "http://localhost:5173/auth/callback/linkedin"],
+    default=[
+        "http://localhost:5173/auth/callback/google",
+        "http://localhost:5173/auth/callback/linkedin",
+        # MOB-F03: an app link of the web host, so `https` outside development.
+        "http://localhost:3000/auth/mobile-callback",
+    ],
 )
 AUTH_SIGNUP_TOKEN_TTL_MINUTES = env.int("AUTH_SIGNUP_TOKEN_TTL_MINUTES", default=15)
 

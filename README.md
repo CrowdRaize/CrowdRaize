@@ -244,7 +244,7 @@ The AI service is reachable only inside the Docker network.
 Web checks, from `apps/web`: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 The full test suite needs `make up` and a `uv sync` in `apps/ai`, `apps/realtime` and `apps/poc-runtime`.
-One test still fails on `main` because there is no CI workflow yet, and `make lint` reports existing errors.
+`make lint` still reports existing errors, so the `lint` job in CI fails until they are fixed.
 
 <details>
 <summary><b>Browser uploads and bucket CORS</b></summary>

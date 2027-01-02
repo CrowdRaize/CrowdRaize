@@ -1,6 +1,6 @@
 # MKT module architecture (living document)
 
-The Implementer updates this file after every feature: change the feature's node from `⬜ planned` to `✅ built`, add components, edges and data that really exist, and correct anything that differs from the plan. MKT-F11 and MKT-F12 (web screens) are built by the frontend engineer and shown for context only.
+The Implementer updates this file after every feature: change the feature's node from `⬜ planned` to `✅ built`, add components, edges and data that really exist, and correct anything that differs from the plan. MKT-F11 and MKT-F12 (web screens) have no feature file.
 
 ## Test pattern for this module
 Feature files do **not** ask for new automated tests (A-33). After MKT-F13 the Implementer receives `tests/README.md`, which writes and runs every MKT test. Then `mkt.module.prompt.md` runs the pipeline checks.
@@ -93,18 +93,18 @@ flowchart TB
   subgraph MKT["crowdraise.marketplace"]
     F01[F01 seller listings ✅ built]
     F02[F02 admin review 🟡 built]
-    F03[F03 browse + detail ⬜ planned]
-    F04[F04 purchases ⬜ planned]
-    F05[F05 download ⬜ planned]
-    F06[F06 credits ⬜ planned]
-    F07[F07 hosted runs ⬜ planned]
-    F08[F08 reviews ⬜ planned]
-    F09[F09 seller payouts ⬜ planned]
-    F10[F10 refunds ⬜ planned]
-    F13[F13 purchase disputes ⬜ planned]
+    F03[F03 browse + detail 🟡 built]
+    F04[F04 purchases 🟡 built]
+    F05[F05 download 🟡 built]
+    F06[F06 credits 🟡 built]
+    F07[F07 hosted runs 🟡 built]
+    F08[F08 reviews 🟡 built]
+    F09[F09 seller payouts 🟡 built]
+    F10[F10 refunds 🟡 built]
+    F13[F13 purchase disputes 🟡 built]
   end
-  RUN[AI service: agent runner ⬜ planned]
-  WEB[F11, F12 web - frontend engineer]
+  RUN[AI service: agent runner 🟡 built]
+  WEB[F11, F12 web 🟡 built]
   ADMN[ADMN]
   PLAT --> F01 --> F02 --> F03 --> F04
   F04 --> F05
@@ -121,7 +121,7 @@ flowchart TB
   WEB -.REST.-> F03
 ```
 
-## Data model (planned)
+## Data model
 
 ```mermaid
 erDiagram
@@ -210,6 +210,56 @@ A refused submit or unpublish is 409 `invalid_status_transition`; a refused dele
 | `suspend` | `published` | `suspended` | 10 to 2,000 characters |
 | `reinstate` | `suspended` | `published`, same version | optional |
 
+## MKT-F03 to F13 as built
+
+| File | What it does |
+|---|---|
+| `browse.py` | What is on sale, search, filters, detail |
+| `buying.py`, `access.py` | Checkout, payment webhooks, and who may use a purchase |
+| `downloads.py` | Links to portable agents |
+| `credits.py` | Prepaid credits: reserve, capture, cancel, top up |
+| `runs.py`, `jobs.py` | Hosted runs; the AI service does the work |
+| `reviews.py` | Reviews, rating, moderation |
+| `seller_payouts.py` | Earnings and the weekly payout |
+| `refunds.py` | Every refund, for every cause |
+| `decisions.py` | The dispute subject `purchase` and its outcomes |
+
+- **Lock order:** purchase, then refund, credit account, reservation, run. Listing last (rating). Seller account before seller payout.
+- **Nothing is charged** while `CHARGING_ENABLED` is off: purchases and runs are free. Money already owed is still paid out.
+- **Money comes from postings.** Rows such as `SellerPayout` only say what was asked of the provider.
+- **After a failure** every money step is tried once more by itself. Then an Admin confirms each further try (`MoneyRetryRequest`, ref types `seller_payout` and `marketplace_refund`).
+- **ADMN** imports from `crowdraise.marketplace` only.
+- **Added for the web:** `GET /marketplace/purchases/{id}`, one purchase for its buyer with the input form, the refund and the open dispute. The plan had only the list.
+
+### Web screens as built (F11, F12)
+
+The spec leaves these to the frontend engineer (A-31). They were built here because the handover list asks for the engineer dashboard.
+
+| Route | Who | What |
+|---|---|---|
+| `/marketplace`, `/marketplace/:id` | active users | search, filters, detail, buy |
+| `/marketplace/purchases`, `/marketplace/purchases/:id` | buyers | download, run, review, refund, dispute |
+| `/marketplace/credits` | buyers | balance, top-up, history |
+| `/app` | engineers | their dashboard: listings, earnings, what needs attention |
+| `/seller/listings`, `/seller/earnings` | engineers | listings editor, earnings; the payout account is at `/settings/payouts` |
+| `/admin/marketplace` | Admins with `marketplace` | the review queue |
+
+Code: `apps/web/src/features/marketplace/`. The demo data for `npm run dev` without a server is in `src/mock/marketplace.ts`.
+
+### Checks of F03 to F13
+
+| Check | Result |
+|---|---|
+| Whole Core suite, Linux container, 2 January 2027 | 2,393 passed, 6 failed. One was ours (an outdated route list) and is fixed. |
+| The other 5, none of them about MKT | 3 have time limits that this computer misses (`test_pipeline_p06`, `test_plat_f20_cached_read_is_fast`, `test_auth_t51`). 2 cannot work in the container (`test_onbd_t51` needs storage on localhost, `test_pitch_t88` needs `.github`). |
+| AI service suite | 478 passed |
+| Web | 329 tests passed; type check, lint and build are clean |
+| Live run on real Postgres, Redis, storage, worker and AI service, with the fake payment provider and the fake model | Passed: browse, free and paid purchase, download with matching checksum, top-up, run charged, review, refund refused after use, refund of an unused purchase, dispute and decision, no payout without an account. `ledger_check` balances. |
+
+The purchase detail endpoint was added after the whole run; its tests pass on their own.
+
+Not checked: a real payment provider, and a real model as the agent.
+
 ## Ledger entries
 
 | Moment | Kind | Lines |
@@ -222,7 +272,7 @@ A refused submit or unpublish is 409 `invalid_status_transition`; a refused dele
 | Seller paid | `transfer_out` | `marketplace_payable(seller) −x`, `provider_clearing +x` |
 | Refund | `reversal` | the reverse of the purchase entry |
 
-## Tasks, settings and AI (planned)
+## Tasks, settings and AI
 
 | Item | Feature |
 |---|---|

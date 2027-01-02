@@ -83,9 +83,17 @@ sequenceDiagram
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `refunds.py`, notification type `purchase.refunded`, `tests/test_refunds.py`.
+
+**Interface:** `marketplace_purchase_refund`; for other modules `marketplace.refund_purchase(...)`. Don't call it inside a transaction.
+
+**Choices the feature file leaves open**
+- Asking again returns the refund that exists. The buyer sees `pending` also when it waits for an Admin, because the money is still owed.
+- If the buyer's bank takes the payment back while a refund waits, the refund ends without paying a second time.
+- The daily beat picks up refunds whose worker died.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T76–T83.

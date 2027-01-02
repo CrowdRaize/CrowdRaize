@@ -479,7 +479,7 @@ def test_mkt_f01_openapi_lists_the_seven_operations(api: Any) -> None:
     operations = {
         operation["operationId"]: operation
         for path, methods in schema["paths"].items()
-        if "/marketplace/seller/" in path
+        if "/marketplace/seller/listings" in path
         for operation in methods.values()
     }
     names = ("list", "create", "retrieve", "update", "delete", "submit", "unpublish")

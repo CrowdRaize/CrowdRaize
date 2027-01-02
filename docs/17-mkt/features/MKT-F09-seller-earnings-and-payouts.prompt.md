@@ -82,9 +82,18 @@ flowchart LR
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `seller_payouts.py`, the Monday beat, `MKT_MIN_PAYOUT_MINOR`, `tests/test_seller_payouts.py`. In MILE: engineers may call `payouts_onboarding` and `payouts_account`; their account kind is `seller`; a bank change is told to them only.
+
+**Interface:** `marketplace_seller_earnings`.
+
+**Choices the feature file leaves open**
+- A payout that failed stays one debt: its amount is left out of later weeks until an Admin sends it.
+- A payout that is blocked between planning and sending stays `pending`, and the next weekly run tries it again.
+- `held_minor` is the seller's share of disputed purchases, also when it was paid out before. `pending_minor` can be negative.
+- One seller's error does not stop the others.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T67–T75.

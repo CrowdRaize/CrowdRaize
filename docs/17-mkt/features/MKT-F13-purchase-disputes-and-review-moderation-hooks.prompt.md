@@ -87,9 +87,18 @@ flowchart TD
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `decisions.py`, `hide` and `restore` in `reviews.py`, the exports in `marketplace/__init__.py`, `tests/test_disputes.py`. In CNTR: any active user may raise a dispute about a purchase, and the `marketplace` Admins are told too.
+
+**Interface for ADMN:** `marketplace.decide_purchase_dispute`, `hide_review`, `restore_review`, `review_for_report`.
+
+**Choices the feature file leaves open**
+- The dispute's own status is left to ADMN.
+- While the refund waits for the provider the call raises `OutcomePending`. Then `dispute.outcome_applied` or `dispute.outcome_failed` follows.
+- A decision needs a reason of 10 to 2,000 characters, because it also closes the payout hold.
+- `tests/test_contracts_f05.py` expected `purchase` to be unavailable; it now expects 404 for an id that is no purchase.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T84–T92.

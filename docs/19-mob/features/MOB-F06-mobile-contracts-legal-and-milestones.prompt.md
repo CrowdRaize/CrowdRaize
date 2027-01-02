@@ -96,9 +96,15 @@ sequenceDiagram
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `lib/features/contracts/`.
+
+**As built:** contract with overview, documents, payments, milestones and disputes; signing in an in-app browser, then up to 60 seconds of checking; evidence with up to 10 files, each retried alone; approve and send back; raise a dispute.
+
+**Deviations**
+- LEGAL now has the briefing, so it is shown. The app says "not ready yet" on 404 instead of using a flag (MOB-A19).
+- **Answering a dispute is not possible.** `GET /disputes`, `/respond` and `/evidence` do not exist yet (ADMN-F06). The screen says so.
+- A termination request is answered on the web.
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T54–T67, written together with it.

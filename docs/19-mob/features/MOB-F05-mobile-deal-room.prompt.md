@@ -83,9 +83,12 @@ stateDiagram-v2
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `lib/features/deals/`.
+
+**As built:** chat ordered by `seq`, gap filling after a reconnect, unsent messages that can be sent again without doubling, terms with confirmation, the advisor.
+
+**Deviation:** phases, milestones and counter-offers are shown, and edited on the web. They are tables that need a wide screen.
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T42–T53, written together with it.

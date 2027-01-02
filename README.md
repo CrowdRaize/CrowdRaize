@@ -81,7 +81,7 @@ flowchart TB
 | 16 | [Investor assistant](docs/16-asst) | ✅ 4/4 | ⬜ | Evaluated with a scripted model only |
 | 17 | [Marketplace](docs/17-mkt) | 🟡 2/11 | ⬜ | Listings and admin review |
 | 18 | [Admin and disputes](docs/18-admn) | 🟡 0/15 | ⬜ | Payout holds and money retries partly built |
-| 19 | [Mobile (Flutter)](docs/19-mob) | ⬜ 0/7 | — | |
+| 19 | [Mobile (Flutter)](docs/19-mob) | 🟡 7/7 | ⬜ | Built; iOS, real push and dispute answers open |
 
 ### Before a real-money pilot
 

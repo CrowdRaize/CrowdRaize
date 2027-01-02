@@ -80,9 +80,12 @@ sequenceDiagram
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `lib/features/dashboard/`, `notifications/`, `lib/core/storage/dashboard_cache.dart`.
+
+**As built:** founder and investor dashboards, pull to refresh, the last dashboard offline with its age, notifications list. Engineers start on their notifications.
+
+**Deviation:** the one cached dashboard is a JSON file in the app's private folder, not `hive` or `sqflite`. It is removed on sign-out and never read for another user.
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T35–T41, written together with it.

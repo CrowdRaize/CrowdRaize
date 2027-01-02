@@ -83,9 +83,16 @@ flowchart TB
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `apps/mobile/` with both platforms, `lib/core/` (API client, session, realtime, uploads, theme, shared widgets), `lib/app/` (router, start-up), `Makefile` targets `test-mobile` and `mobile-run`, `apps/mobile/README.md`.
+
+**As built:** one refresh at a time for any number of 401 answers; the next refresh token is saved before the first is forgotten. A money action keeps its `Idempotency-Key` until the server gives a final answer. Photos lose their place and time before the upload.
+
+**Deviations**
+- Models are extension types over the JSON, not `freezed` classes: nothing to generate, and a missing field has one clear default.
+- iOS minimum is 15, because the Firebase packages need it. The plan says 14 (MOB-A7, MOB-Q2).
+- `make lint` does not include the app, because most people who run it have no Flutter. `make test-mobile` runs the analyzer.
+- iOS has one scheme. The flavours must be added in Xcode on a Mac.
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T13–T22, written together with it.

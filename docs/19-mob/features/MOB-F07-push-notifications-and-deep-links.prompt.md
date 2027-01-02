@@ -82,9 +82,14 @@ flowchart TD
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `lib/features/push/`, `MainActivity.kt` (channels), `deploy/` (app-link files with placeholders).
+
+**As built:** permission is asked after the first dashboard; a banner while the app is open, except in the room it is about; taps from the background and from a closed app; links kept for 10 minutes for the same user. A link only opens a screen, and only to a known address.
+
+**Deviation:** no `flutter_local_notifications`. It needs an Android SDK that the current build tools cannot use, and the system and an in-app banner cover its job.
+
+**Not verified:** a real push. It needs the owner's Firebase project (MOB-Q1).
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T68–T76, written together with it.

@@ -67,7 +67,7 @@ Rows marked **(owner)** should be confirmed by the project owner.
 | Dashboards | DASH | F04 |
 | Deals, terms, agent | NEGO | F05 |
 | Contracts, disputes | CNTR, ADMN | F06 |
-| PDF, signing; briefing (**not built yet**) | LEGAL | F06 |
+| PDF, signing; briefing | LEGAL | F06 |
 | Phases, instructions, fees, held payment | FUND | F06 |
 | Milestones, statement | MILE | F06 |
 
@@ -78,15 +78,15 @@ If a name differs when you build, adapt the call site and record it in your repo
 ```mermaid
 flowchart TB
   subgraph APP["apps/mobile (Flutter)"]
-    F02[F02 scaffold, API client, realtime ⬜ planned]
-    F03[F03 sign-in, onboarding, settings ⬜ planned]
-    F04[F04 dashboards + cache ⬜ planned]
-    F05[F05 deal room ⬜ planned]
-    F06[F06 contracts, milestones, disputes ⬜ planned]
-    F07[F07 push + deep links ⬜ planned]
+    F02[F02 scaffold, API client, realtime 🟡 built]
+    F03[F03 sign-in, onboarding, settings 🟡 built]
+    F04[F04 dashboards + cache 🟡 built]
+    F05[F05 deal room 🟡 built]
+    F06[F06 contracts, milestones, disputes 🟡 built]
+    F07[F07 push + deep links 🟡 built]
   end
   subgraph CORE["Core"]
-    F01[F01 mobile: config, devices, links ⬜ planned]
+    F01[F01 mobile: config, devices, links 🟡 built]
     API[existing REST API]
     NOTE[PLAT notifications]
   end
@@ -101,7 +101,7 @@ flowchart TB
   NOTE --> FCM --> F07
 ```
 
-## Data model (planned)
+## Data model
 
 ```mermaid
 erDiagram
@@ -109,6 +109,7 @@ erDiagram
   DEVICE {
     uuid id PK
     uuid user_id
+    string session_id
     string platform "android|ios"
     bytes fcm_token "encrypted"
     string token_hash UK
@@ -140,3 +141,19 @@ On the device: the refresh token (secure storage), one dashboard JSON per user, 
 | `crowdraise://disputes/{id}` | dispute (added to `module.md`'s list because of rule 10) |
 | `crowdraise://onboarding`, `crowdraise://settings` | onboarding status, settings (added, because existing notifications point there) |
 | `crowdraise://notifications` and everything unknown | notifications |
+
+## As built
+
+| Layer | Where | Rule |
+|---|---|---|
+| Server access | `lib/core/api/` | The only place that talks HTTP. Every error becomes an `ApiException` with a text for people. |
+| Session | `lib/core/auth/` | Refresh token in secure storage, access token in memory. |
+| Realtime | `lib/core/realtime/` | A socket only says that something changed or adds a message. The API stays the truth. |
+| Screens | `lib/features/*/presentation/` | Money and permissions are shown as the API sends them. |
+
+- `redirectFor(session, path)` in `lib/app/router.dart` is the only place that decides who may open which screen.
+- Every link, from a push or a browser, passes `DeepLinkParser`. Unknown links open the notifications.
+- Pages on other sites open only when their host is on the list of `GET /mobile/config`.
+- `MainActivity.kt` blocks screenshots on private screens and creates the push channels.
+
+**Differences from the plan** are listed in Section 9 of each feature file. The main ones: iOS 15 instead of 14, disputes cannot be answered yet, and tables of terms are edited on the web.

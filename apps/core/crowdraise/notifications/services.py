@@ -13,7 +13,9 @@ from crowdraise import events
 from crowdraise.accounts.models import User, UserStatus
 from crowdraise.audit.pii import assert_no_pii
 from crowdraise.notifications.catalog import CATALOG, EMAIL, IN_APP, PUSH, EventSpec
+from crowdraise.notifications.links import to_app_link
 from crowdraise.notifications.models import Notification, NotificationDelivery, NotificationPreference
+from crowdraise.notifications.providers_push import UNREGISTERED
 from crowdraise.platform import providers, rt
 from crowdraise.platform.providers import ProviderError, ProviderUnavailable
 
@@ -26,12 +28,13 @@ MAX_ATTEMPTS = 3
 RETRY_COUNTDOWNS = (60, 300)  # after attempt 1 and attempt 2; attempt 3 failing marks the delivery failed
 
 PushTargets = Callable[[UUID], list[str]]
-_push_targets: list[PushTargets] = []
+OnUnregistered = Callable[[list[str]], None]
+_push_targets: list[tuple[PushTargets, OnUnregistered | None]] = []
 
 
-def register_push_targets(fn: PushTargets) -> None:
-    """MOB-F01 registers the function that returns a user's device tokens. Until then there are none."""
-    _push_targets.append(fn)
+def register_push_targets(fn: PushTargets, *, on_unregistered: OnUnregistered | None = None) -> None:
+    """`fn` returns a user's device tokens; `on_unregistered` gets the ones that the provider says are dead."""
+    _push_targets.append((fn, on_unregistered))
 
 
 def clear_push_targets() -> None:
@@ -104,7 +107,13 @@ def fan_out(data: dict[str, Any]) -> list[str]:
             user=user,
             channel=channel,
             dedupe_key=key,
-            defaults={"type": event_type, "title": spec.title, "body": data["body"], "path": data["path"]},
+            defaults={
+                "type": event_type,
+                "title": spec.title,
+                "body": data["body"],
+                "path": data["path"],
+                "payload": data["payload"],
+            },
         )
         if created:
             scheduled.append(str(delivery.pk))
@@ -159,6 +168,29 @@ def render_email(delivery: NotificationDelivery) -> tuple[str, str]:
     )
 
 
+def _push(delivery: NotificationDelivery) -> list[str]:
+    """Send to the user's devices. Returns the ids of the messages that were accepted."""
+    targets = [(fn(delivery.user_id), forget) for fn, forget in _push_targets]
+    tokens = [token for group, _ in targets for token in group]
+    if not tokens:
+        return []
+    data = {
+        "path": delivery.path,
+        "type": delivery.type,
+        "link": to_app_link(delivery.path, delivery.type, delivery.payload),
+    }
+    # The app marks it as read when it is opened from the push. There is none when the user turned the list off.
+    shown = Notification.objects.filter(user_id=delivery.user_id, dedupe_key=delivery.dedupe_key).first()
+    if shown is not None:
+        data["notification_id"] = str(shown.pk)
+    results = providers.get("push").send(tokens, delivery.title, delivery.body, data)
+    dead = {r.token for r in results if r.error == UNREGISTERED}
+    for group, forget in targets:
+        if forget and (gone := [token for token in group if token in dead]):
+            forget(gone)
+    return [r.message_id for r in results if r.message_id is not None]
+
+
 def deliver(delivery_id: str, *, retries_so_far: int) -> None:
     """Send one delivery. Raises `DeliveryRetry` when it should be tried again later."""
     retry_in: int | None = None
@@ -178,13 +210,12 @@ def deliver(delivery_id: str, *, retries_so_far: int) -> None:
                 text, html = render_email(delivery)
                 ref = providers.get("email").send(delivery.user.email, delivery.title, text, html)
             else:
-                tokens = [t for fn in _push_targets for t in fn(delivery.user_id)]
-                if not tokens:
+                sent = _push(delivery)
+                if not sent:
                     delivery.status = NotificationDelivery.Status.SKIPPED
                     delivery.save(update_fields=["status", "attempts", "updated_at"])
                     return
-                data = {"path": delivery.path, "type": delivery.type}
-                ref = ",".join(providers.get("push").send(tokens, delivery.title, delivery.body, data))
+                ref = ",".join(sent)
         except (ProviderError, ProviderUnavailable) as exc:
             delivery.last_error = f"{type(exc).__name__}: {exc}"[:500]
             if retries_so_far < len(RETRY_COUNTDOWNS):

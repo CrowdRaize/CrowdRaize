@@ -173,7 +173,13 @@ def test_plat_f16_t05_push_with_targets(user: User) -> None:
     send(user.pk, "deal.created", path="/deals/4")
     [push] = pushes()
     assert push["tokens"] == ["tok1"] and push["title"] == "New deal started"
-    assert push["data"] == {"path": "/deals/4", "type": "deal.created"}
+    listed = Notification.objects.get(user=user)
+    assert push["data"] == {
+        "path": "/deals/4",
+        "type": "deal.created",
+        "link": "crowdraise://notifications",  # not a real deal id
+        "notification_id": str(listed.pk),
+    }
     assert NotificationDelivery.objects.get(user=user, channel="push").status == "sent"
 
 

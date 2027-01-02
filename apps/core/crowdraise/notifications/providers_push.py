@@ -2,31 +2,67 @@
 
 import json
 import time
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
 import jwt
+import structlog
 from django.conf import settings
 
 from crowdraise.platform import providers
 from crowdraise.platform.providers import ProviderError
 
+logger = structlog.get_logger(__name__)
+
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 
 
+UNREGISTERED = "unregistered"  # the app was removed or the token replaced: never send to it again
+REJECTED = "rejected"
+
+# The app creates these Android channels (`MainActivity.kt`), so users can switch each kind in the phone's settings.
+_CHANNELS = {
+    "messages": ("deal",),
+    "money": ("phase", "payment", "refund", "transfer", "release", "payout", "payout_account", "distribution"),
+    "contracts": ("contract", "cooling_off", "milestone", "dispute", "pnl"),
+}
+_CHANNEL_BY_PREFIX = {prefix: channel for channel, prefixes in _CHANNELS.items() for prefix in prefixes}
+
+
+def android_channel(event_type: str) -> str:
+    return _CHANNEL_BY_PREFIX.get(event_type.split(".", 1)[0], "general")
+
+
+@dataclass(frozen=True)
+class PushResult:
+    token: str
+    message_id: str | None = None
+    error: str | None = None
+
+
 class PushProvider:
-    def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[str]:
-        """Send to every device token; returns one provider message id per token."""
+    def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[PushResult]:
+        """Send to every device token; returns one result per token. Raises when the service itself is down."""
         raise NotImplementedError
 
 
 class FakePush(PushProvider):
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.failing: dict[str, str] = {}
 
-    def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[str]:
+    def fail_token(self, token: str, error: str = UNREGISTERED) -> None:
+        self.failing[token] = error
+
+    def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[PushResult]:
         self.calls.append(("send", {"tokens": list(tokens), "title": title, "body": body, "data": data}))
-        return [f"fake-push-{i}" for i, _ in enumerate(tokens)]
+        return [
+            PushResult(token, error=self.failing[token])
+            if token in self.failing
+            else PushResult(token, message_id=f"fake-push-{i}")
+            for i, token in enumerate(tokens)
+        ]
 
 
 class FcmPush(PushProvider):
@@ -75,12 +111,17 @@ class FcmPush(PushProvider):
             raise ProviderError("FCM authentication failed") from exc
         return self._access[0]
 
-    def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[str]:
+    def send(self, tokens: list[str], title: str, body: str, data: dict[str, str]) -> list[PushResult]:
         access = self._token()
         url = f"https://fcm.googleapis.com/v1/projects/{settings.FCM_PROJECT_ID}/messages:send"
-        ids: list[str] = []
+        results: list[PushResult] = []
+        content = {
+            "notification": {"title": title, "body": body},
+            "data": data,
+            "android": {"notification": {"channel_id": android_channel(data.get("type", ""))}},
+        }
         for token in tokens:
-            message = {"message": {"token": token, "notification": {"title": title, "body": body}, "data": data}}
+            message = {"message": {"token": token, **content}}
             try:
                 response = self._http.post(url, headers={"Authorization": f"Bearer {access}"}, json=message)
             except httpx.HTTPError as exc:
@@ -88,9 +129,28 @@ class FcmPush(PushProvider):
             if response.status_code >= 500 or response.status_code == 429:
                 raise ProviderError(f"FCM answered {response.status_code}")
             if response.status_code < 300:
-                ids.append(str(response.json().get("name", "")))
-            # A 4xx for one token (unregistered device) must not fail the whole delivery.
-        return ids
+                results.append(PushResult(token, message_id=str(response.json().get("name", ""))))
+                continue
+            # A 4xx for one token must not fail the whole delivery.
+            error = UNREGISTERED if _is_dead_token(response) else REJECTED
+            if error == REJECTED:
+                logger.warning("notifications.push_rejected", status=response.status_code)
+            results.append(PushResult(token, error=error))
+        return results
+
+
+def _is_dead_token(response: httpx.Response) -> bool:
+    """FCM's `UNREGISTERED`, or a 400 that names the token. A 400 for anything else is a mistake in our message, and
+    must not cost every user their devices."""
+    try:
+        details = response.json()["error"].get("details", [])
+        return any(
+            detail.get("errorCode") == "UNREGISTERED"
+            or any(v.get("field") == "message.token" for v in detail.get("fieldViolations", []))
+            for detail in details
+        )
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
 
 
 def register_provider() -> None:

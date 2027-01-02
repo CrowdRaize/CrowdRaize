@@ -166,8 +166,42 @@ Acceptance criteria covered: login to contract on both platforms T77 (plus the m
 - [ ] The smoke run in Section 10 was done and its output pasted below
 - [ ] `make lint` clean; the integration run passed on one Android emulator and one iOS simulator; the manual check on one real device per platform is recorded, or listed as open with the reason
 
-## 12. Report (left blank; the Implementer fills this in)
-- Test counts per file and the real summary line of the suite
-- Defects found and the smallest fixes applied, per feature
-- Deviations from the feature files as built
-- Smoke-run output
+## 12. Report (2 January 2027)
+
+| Check | Result |
+|---|---|
+| Flutter tests and analyzer | 120 passed, 0 failed; no analyzer findings |
+| Android builds | Debug (`dev`) and release (`prod`, arm64, 21.1 MB, signed with the debug key) both build |
+| By hand on an Android emulator, against a real Core, worker, realtime gateway, Postgres, Redis and storage | Passed: blocked old version, wrong password, sign-in, both dashboards, live chat both ways, terms, agent tab, contract and payments by link, milestone approval by the investor, evidence with a photo by the founder, unknown link, start without a network, sign-out and a second user on the same phone |
+| Whole Core suite, Linux container | 2,250 passed, 14 failed, 29 errors, on a computer short of memory and with service environments missing in the container |
+| Those 43 again, with the services added | 30 passed, 8 failed, 5 errors |
+
+The 13 that still fail:
+
+- 5 errors: the AI service or `poc-runtime` did not start in time (`test_advs_t135`, `test_p01`, `p04`, `p07`, `p10`).
+- 5 time limits missed on the overloaded computer: `test_pipeline_p06`, `test_plat_f20`, `test_plat_f19_speed`, `test_auth_t51`, `test_cntr_p01`.
+- 2 cannot work in the container: `test_onbd_t51` needs storage on localhost, `test_pitch_t88` needs `.github`.
+- 1 fails for everybody since 2 January 2027: `test_onbd_t28` travels to 1 February 2027, which is no longer 30 days away.
+
+None of them touches MOB, but the suite was not green here, so nothing is marked ✅.
+
+Open:
+
+- **T66:** blocked. There is no endpoint to answer a dispute or add evidence to it (ADMN-F06).
+- **T77, T78:** done by hand on an Android emulator, not written as integration tests. No real phone, no iOS.
+- **T79:** no real push; it needs the owner's Firebase project and APNs key.
+- **T80:** the check of the test answers against the API schema is not written.
+- **T82:** Android only. iOS needs a Mac.
+
+### Defects found by the smoke run, all fixed
+
+| Defect | Fix |
+|---|---|
+| After a new sign-in, the dashboard of the previous person stayed on screen until the new one arrived. | One dashboard state per user; two tests, for another role and for the same role |
+| Push start waited for itself and never finished | Registration runs on its own |
+| A link to another tab of the open contract did nothing | The page follows its address |
+| No live chat: the gateway refuses connections without a known `Origin` | The app sends the origin of `web_url` |
+| The app's version was below the server's minimum | `1.0.0+1` |
+| The offline notice was shown twice | Shown once |
+
+On the slow test computer the first photo upload ran into the 30-second limit and the scan into its one-minute limit. Both times the app said so, and "Try again" worked.

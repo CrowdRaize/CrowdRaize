@@ -25,6 +25,7 @@ from crowdraise.marketplace.api.urls import urlpatterns as marketplace_api
 from crowdraise.matching.api.urls import urlpatterns as matching_api
 from crowdraise.mentor.api.urls import urlpatterns as mentor_api
 from crowdraise.milestones.api.urls import urlpatterns as milestones_api
+from crowdraise.mobile.api.urls import urlpatterns as mobile_api
 from crowdraise.notifications.urls import urlpatterns as notifications_api
 from crowdraise.onboarding.api.urls import urlpatterns as onboarding_api
 from crowdraise.payments.api.urls import urlpatterns as payments_dev_api
@@ -41,6 +42,7 @@ api_v1: list[URLPattern | URLResolver] = [
     *jobs_api,
     *files_api,
     *notifications_api,
+    *mobile_api,
     *onboarding_api,
     *matching_api,
     *startups_api,

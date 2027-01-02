@@ -86,9 +86,14 @@ flowchart TD
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `lib/features/auth/`, `onboarding/`, `settings/`.
+
+**As built:** sign-in, register, social sign-in with PKCE through an `https` app link, status page with the next step, ID upload, theme, notification settings, sign out here and everywhere, forced and soft update.
+
+**Deviations**
+- ID photos may be 8 MB, as on the server. The plan says 10 MB.
+- A social button only shows when its client id is part of the build.
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T23–T34, written together with it.

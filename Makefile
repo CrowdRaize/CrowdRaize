@@ -7,7 +7,7 @@ PY_APPS      := apps/core apps/ai apps/realtime apps/poc-runtime
 SERVICES     := postgres redis chroma clamav minio mailpit
 APP_SERVICES := core worker beat ai realtime poc-runtime
 
-.PHONY: seed seed-kb migrate up up-app down logs ps worker beat test test-core test-ai test-rt test-poc-runtime test-ai-live rag-eval rag-eval-live assistant-eval qa-docs qa-poc qa-live lint fmt check-env env-file security s3-cors
+.PHONY: seed seed-kb migrate up up-app down logs ps worker beat test test-core test-ai test-rt test-poc-runtime test-ai-live test-mobile mobile-run rag-eval rag-eval-live assistant-eval qa-docs qa-poc qa-live lint fmt check-env env-file security s3-cors
 
 .PHONY: smoke-core-docker
 
@@ -78,6 +78,16 @@ test-ai:
 
 test-rt:
 	cd apps/realtime && uv run pytest -q
+
+## The phone app. Needs Flutter (apps/mobile/README.md), so `make test` does not run it.
+test-mobile:
+	cd apps/mobile && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
+
+## The dev app on the connected phone or emulator. `adb reverse` lets it reach this computer as localhost.
+mobile-run:
+	adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8002 tcp:8002 && adb reverse tcp:9000 tcp:9000
+	cd apps/mobile && flutter run --flavor dev --dart-define=FLAVOR=dev \
+		--dart-define=API_BASE_URL=http://localhost:8000 --dart-define=RT_URL=ws://localhost:8002
 
 test-poc-runtime: env-file
 	cd apps/poc-runtime && uv run --env-file ../../$(ENV_FILE) env -u DATABASE_URL pytest -q

@@ -51,6 +51,7 @@ class NotificationDelivery(BaseModel):
     title = models.CharField(max_length=200)
     body = models.TextField()
     path = models.CharField(max_length=300, blank=True)
+    payload = models.JSONField(default=dict)  # for the app link of a push
 
     class Meta(BaseModel.Meta):
         constraints: ClassVar[list[models.BaseConstraint]] = [

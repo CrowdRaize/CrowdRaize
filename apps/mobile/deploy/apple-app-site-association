@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_WITH_THE_TEAM_ID.com.crowdraise.app"],
+        "components": [
+          { "/": "/auth/mobile-callback" },
+          { "/": "/deals/*" },
+          { "/": "/contracts/*" },
+          { "/": "/disputes/*" }
+        ]
+      }
+    ]
+  }
+}

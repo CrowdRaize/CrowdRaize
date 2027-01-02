@@ -101,9 +101,14 @@ sequenceDiagram
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `apps/core/crowdraise/mobile/` (config, devices, app version header), `notifications/links.py` (web path to app link), `notifications/providers_push.py` (one result per device, and the Android channel).
+
+**As built:** `GET /mobile/config`, `POST`, `GET` and `DELETE /mobile/devices`. A push carries `path`, `type`, `link` and, when the notification is in the list, `notification_id`.
+
+**Beyond the plan**
+- `Device.session_id` ties a phone to its sign-in, so ending that session also stops its pushes.
+- FCM messages name an Android channel: `messages`, `money`, `contracts` or `general`. The app creates the same four.
+
+**Checks:** see Section 12 of `tests/README.md`. Tests of this feature: T01–T12, written together with it.

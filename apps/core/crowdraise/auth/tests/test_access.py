@@ -35,6 +35,7 @@ NOT_ACTIVE = [
 
 # Every route that may be called without a token. Social sign-in, MFA and the admin invitation arrive with F06 and F11.
 PUBLIC_ROUTES = {
+    "mobile-config",  # the app asks whether it is too old before anyone signs in
     "health-live",
     "health-ready",
     "config",

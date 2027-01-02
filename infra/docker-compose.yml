@@ -246,7 +246,11 @@ services:
     command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
     environment: *core-env
     healthcheck:
-      disable: true # the image's HTTP health check does not apply; beat has no endpoint
+      # Beat has no endpoint. `up --wait` needs some check, so this one asks whether beat is the running process.
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'config beat'"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     deploy:
       replicas: 1
     depends_on:

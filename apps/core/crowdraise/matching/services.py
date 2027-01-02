@@ -46,6 +46,10 @@ _UPDATE_FIELDS = [
 ]
 
 
+# What `StartupFacts` is made of.
+_FACT_FIELDS = ("pk", "industry", "stage", "funding_ask_minor", "currency")
+
+
 def active_investors() -> QuerySet[User]:
     """Return all active investor users."""
     return User.objects.filter(role=Role.INVESTOR, status=UserStatus.ACTIVE)
@@ -233,8 +237,8 @@ def ensure_fresh_for_investor(investor: User, startup_ids: list[UUID] | None = N
     max_inline: int = getattr(settings, "MATCH_INLINE_RECOMPUTE_MAX", 2000)
 
     if startup_ids is None:
-        startups = list(qs[: max_inline + 1])
-        if len(startups) > max_inline:
+        rows = list(qs.values_list(*_FACT_FIELDS, named=True)[: max_inline + 1])
+        if len(rows) > max_inline:
             scorable_count = scorable_startups().count()
             fresh_count = MatchScore.objects.filter(
                 investor=investor,
@@ -249,28 +253,29 @@ def ensure_fresh_for_investor(investor: User, startup_ids: list[UUID] | None = N
             return True
     else:
         _ = total_scorable
-        startups = list(qs)
-    if not startups:
+        rows = list(qs.values_list(*_FACT_FIELDS, named=True))
+    if not rows:
         return True
 
+    # This runs on every feed request, so it reads only the scored fields and hashes equal facts once. Full startups
+    # are loaded only for the stale ones.
     existing = {
-        row.startup_id: row
-        for row in MatchScore.objects.filter(investor=investor, startup_id__in=[s.pk for s in startups])
+        startup_id: hashes
+        for startup_id, *hashes in MatchScore.objects.filter(
+            investor=investor, startup_id__in=[row.pk for row in rows]
+        ).values_list("startup_id", "prefs_hash", "startup_hash", "weights_version")
     }
-    stale: list[Startup] = []
-    for s in startups:
-        row = existing.get(s.pk)
-        s_hash = startup_hash(StartupFacts.from_startup(s))
-        if (
-            row is None
-            or row.prefs_hash != p_hash
-            or row.startup_hash != s_hash
-            or row.weights_version != MATCH_WEIGHTS_VERSION
-        ):
-            stale.append(s)
+    hash_of: dict[StartupFacts, str] = {}
+    stale: list[UUID] = []
+    for row in rows:
+        facts = StartupFacts.from_startup(row)
+        if facts not in hash_of:
+            hash_of[facts] = startup_hash(facts)
+        if existing.get(row.pk) != [p_hash, hash_of[facts], MATCH_WEIGHTS_VERSION]:
+            stale.append(row.pk)
 
     if stale:
-        upsert_scores((investor, prefs, s) for s in stale)
+        upsert_scores((investor, prefs, startup) for startup in qs.filter(pk__in=stale))
     return True
 
 

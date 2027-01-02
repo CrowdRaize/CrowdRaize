@@ -1,6 +1,7 @@
 # mypy: ignore-errors
 """ADVS-F04: asking a question (ADVS-T88..T97, T99..T101)."""
 
+from types import SimpleNamespace
 from unittest import mock
 
 import pytest
@@ -24,7 +25,6 @@ from crowdraise.audit.models import AuditLog
 from crowdraise.matching.tests.factories import make_startup
 from crowdraise.platform import ai, ai_quota
 from crowdraise.platform.ai_budget import AiPaused
-from crowdraise.platform.ai_client import FakeAIClient
 from crowdraise.platform.providers import ProviderError
 
 pytestmark = pytest.mark.django_db
@@ -165,14 +165,23 @@ def test_advs_t95_a_stream_that_ends_too_early(user, session, fake_ai):
 @pytest.mark.parametrize("read", [0, 1])
 def test_advs_t96_the_client_goes_away(user, session, monkeypatch, read):
     closed = []
+    held = []  # keeps every layer of the stream alive, so only explicit closing can end it
 
-    def stream(self, path, json, **_):
+    def events(*_, **__):
         try:
             yield from answer_events("It ", "costs ", "40.")
         finally:
             closed.append(True)
 
-    monkeypatch.setattr(FakeAIClient, "stream", stream)
+    def holding(make):
+        def made(*args, **kwargs):
+            held.append(make(*args, **kwargs))
+            return held[-1]
+
+        return made
+
+    monkeypatch.setattr(ai.providers, "get", lambda name: SimpleNamespace(stream=holding(events)))
+    monkeypatch.setattr(ai, "call_stream", holding(ai.call_stream))
     # What Django iterates, and closes when the client disconnects.
     body = views._Frames(services.send_message(user, session, "What does it cost?"))
     frames = iter(body)

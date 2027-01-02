@@ -92,24 +92,27 @@ def answer(
 
 
 def _parse(events: Iterator[dict[str, Any]]) -> Iterator[RagEvent]:
-    for event in events:
-        name = event.get("event")
-        if name == "token":
-            yield RagToken(str(event.get("text", "")))
-        elif name == "meta":
-            extra = {k: v for k, v in event.items() if k not in ("event", "route", "confidence", "citations")}
-            yield RagMeta(event["route"], event["confidence"], event["citations"], extra)
-        elif name == "done":
-            yield RagDone(
-                str(event.get("model") or ""),
-                str(event.get("prompt_id", "")),
-                str(event.get("prompt_version", "")),
-                dict(event.get("usage") or {}),
-                bool(event.get("ai_generated", True)),
-                str(event.get("advisory_scope", "information_only")),
-            )
-        elif name == "error":
-            raise DomainError("ai_unavailable", ai.AI_UNAVAILABLE_MESSAGE, 503)
+    try:
+        for event in events:
+            name = event.get("event")
+            if name == "token":
+                yield RagToken(str(event.get("text", "")))
+            elif name == "meta":
+                extra = {k: v for k, v in event.items() if k not in ("event", "route", "confidence", "citations")}
+                yield RagMeta(event["route"], event["confidence"], event["citations"], extra)
+            elif name == "done":
+                yield RagDone(
+                    str(event.get("model") or ""),
+                    str(event.get("prompt_id", "")),
+                    str(event.get("prompt_version", "")),
+                    dict(event.get("usage") or {}),
+                    bool(event.get("ai_generated", True)),
+                    str(event.get("advisory_scope", "information_only")),
+                )
+            elif name == "error":
+                raise DomainError("ai_unavailable", ai.AI_UNAVAILABLE_MESSAGE, 503)
+    finally:
+        ai.close_stream(events)
 
 
 def answer_text(user: Any, startup: Any, mode: str, question: str, history: Sequence[dict[str, str]] = ()) -> RagAnswer:

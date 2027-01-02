@@ -3,11 +3,13 @@
 """ONBD-T24 .. T31 (ONBD-F03): the AI onboarding interview."""
 
 import json
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 import time_machine
 from django.db import IntegrityError, connection, transaction
+from django.utils import timezone
 
 from crowdraise.accounts.models import Role
 from crowdraise.onboarding import interview as interview_service
@@ -138,7 +140,7 @@ def test_onbd_t28_completion_finish_and_stale() -> None:
     stale_user = api(user_in(role=Role.ENGINEER))
     script()
     started = say(stale_user, "hello").json()
-    with time_machine.travel("2027-02-01", tick=False):
+    with time_machine.travel(timezone.now() + timedelta(days=31), tick=False):
         assert interview_service.abandon_stale() == 1
         assert interview_service.abandon_stale() == 0
     assert OnboardingInterview.objects.get(pk=started["interview_id"]).status == "abandoned"

@@ -83,10 +83,11 @@ test-rt:
 test-mobile:
 	cd apps/mobile && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
 
+## The dev app on the connected phone or emulator. `adb reverse` lets it reach this computer as localhost.
 mobile-run:
+	adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8002 tcp:8002 && adb reverse tcp:9000 tcp:9000
 	cd apps/mobile && flutter run --flavor dev --dart-define=FLAVOR=dev \
-		--dart-define=API_BASE_URL=$${MOBILE_API_BASE_URL:-http://10.0.2.2:8000} \
-		--dart-define=RT_URL=$${MOBILE_RT_URL:-ws://10.0.2.2:8002}
+		--dart-define=API_BASE_URL=http://localhost:8000 --dart-define=RT_URL=ws://localhost:8002
 
 test-poc-runtime: env-file
 	cd apps/poc-runtime && uv run --env-file ../../$(ENV_FILE) env -u DATABASE_URL pytest -q

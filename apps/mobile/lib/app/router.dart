@@ -149,12 +149,7 @@ class HomeFrame extends ConsumerWidget {
     final shown = tabsFor(ref.watch(meProvider));
     final selected = shown.indexOf(shell.currentIndex);
     return Scaffold(
-      body: Column(
-        children: [
-          if (shell.currentIndex == 0) const SafeArea(bottom: false, child: OfflineBanner()),
-          Expanded(child: shell),
-        ],
-      ),
+      body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: (i) => shell.goBranch(shown[i], initialLocation: shown[i] == shell.currentIndex),

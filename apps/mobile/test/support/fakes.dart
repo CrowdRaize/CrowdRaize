@@ -164,7 +164,9 @@ class FakeSocket extends Fake implements WebSocketChannel {
 
 class FakeSockets {
   final all = <FakeSocket>[];
-  WebSocketChannel connect(Uri uri, List<String> protocols) {
+  String? origin;
+  WebSocketChannel connect(Uri uri, List<String> protocols, String from) {
+    origin = from;
     final socket = FakeSocket(uri.path.replaceFirst('/ws/', ''), protocols.last);
     all.add(socket);
     return socket;
@@ -304,7 +306,14 @@ class Harness {
         tokenStoreProvider.overrideWithValue(tokens),
         cacheProvider.overrideWithValue(cache),
         apiProvider.overrideWithValue(api),
-        realtimeProvider.overrideWithValue(RealtimeClient(api, connector: sockets.connect, random: Random(1))),
+        realtimeProvider.overrideWithValue(
+          RealtimeClient(
+            api,
+            webUrl: () async => 'https://app.crowdraise.test',
+            connector: sockets.connect,
+            random: Random(1),
+          ),
+        ),
         onlineProvider.overrideWith(FakeOnline.new),
         pushGatewayProvider.overrideWithValue(push),
         incomingLinksProvider.overrideWithValue(links.stream),

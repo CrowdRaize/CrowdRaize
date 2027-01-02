@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api/api_client.dart';
 import 'auth/session.dart';
 import 'config/app_config.dart';
+import 'config/mobile_config.dart';
 import 'realtime/realtime_client.dart';
 import 'storage/dashboard_cache.dart';
 import 'storage/token_store.dart';
@@ -33,7 +34,15 @@ final apiProvider = Provider<ApiClient>(
   ),
 );
 
-final realtimeProvider = Provider<RealtimeClient>((ref) => RealtimeClient(ref.watch(apiProvider)));
+final realtimeProvider = Provider<RealtimeClient>(
+  (ref) => RealtimeClient(
+    ref.watch(apiProvider),
+    webUrl: () async {
+      if (ref.read(mobileConfigProvider).hasError) ref.invalidate(mobileConfigProvider); // it was offline: ask again
+      return (await ref.read(mobileConfigProvider.future)).webUrl;
+    },
+  ),
+);
 
 /// The API for data of the signed-in user. Every provider that loads such data uses it, so nothing that one user loaded
 /// is ever shown to the next one.

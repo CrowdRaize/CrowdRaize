@@ -10,13 +10,18 @@ The Flutter app for founders and investors: dashboard, deal room, contracts, pay
 ## Start it against the local stack
 
 ```
+adb reverse tcp:8000 tcp:8000   # API
+adb reverse tcp:8002 tcp:8002   # realtime
+adb reverse tcp:9000 tcp:9000   # files
 flutter run --flavor dev \
   --dart-define=FLAVOR=dev \
-  --dart-define=API_BASE_URL=http://10.0.2.2:8000 \
-  --dart-define=RT_URL=ws://10.0.2.2:8002
+  --dart-define=API_BASE_URL=http://localhost:8000 \
+  --dart-define=RT_URL=ws://localhost:8002
 ```
 
-`10.0.2.2` is your computer as the Android emulator sees it. The iOS simulator uses `localhost`. On a real phone use your computer's address in the same network.
+`adb reverse` lets the emulator, or a phone on a USB cable, reach your computer as `localhost`. Repeat it after the phone restarts. The iOS simulator does not need it. Is another program using port 8000? Then start Core on another port and change only the last number: `adb reverse tcp:8000 tcp:18000`.
+
+The realtime service only accepts the web app's address as origin, and the app sends `FRONTEND_BASE_URL`. So that address must be in `RT_ALLOWED_ORIGINS`.
 
 | Setting | Meaning |
 |---|---|

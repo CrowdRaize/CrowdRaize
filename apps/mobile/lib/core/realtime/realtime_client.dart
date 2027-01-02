@@ -12,15 +12,21 @@ import '../api/json.dart';
 
 enum LinkState { connecting, open, waiting, closed }
 
-typedef SocketConnector = WebSocketChannel Function(Uri uri, List<String> protocols);
+typedef SocketConnector = WebSocketChannel Function(Uri uri, List<String> protocols, String origin);
 
 /// Opens channels of the realtime service (`apps/realtime/app/ws.py`).
 class RealtimeClient {
-  RealtimeClient(this.api, {SocketConnector? connector, Random? random})
-    : _connector = connector ?? ((uri, protocols) => IOWebSocketChannel.connect(uri, protocols: protocols)),
+  RealtimeClient(this.api, {required this.webUrl, SocketConnector? connector, Random? random})
+    : _connector =
+          connector ??
+          ((uri, protocols, origin) =>
+              IOWebSocketChannel.connect(uri, protocols: protocols, headers: {'Origin': origin})),
       _random = random ?? Random();
 
   final ApiClient api;
+
+  /// The address of the web app. The service only accepts sockets that name it as their origin.
+  final Future<String> Function() webUrl;
   final SocketConnector _connector;
   final Random _random;
   final _open = <RealtimeConnection>{};
@@ -66,7 +72,11 @@ class RealtimeConnection {
       final token = _client.api.accessToken ?? await _client.api.refresh();
       if (_stopped) return;
       if (token == null) return _end();
-      final socket = _client._connector(Uri.parse('${_client.api.config.rtUrl}/ws/$channel'), ['bearer', token]);
+      final origin = Uri.parse(await _client.webUrl()).origin;
+      final socket = _client._connector(Uri.parse('${_client.api.config.rtUrl}/ws/$channel'), [
+        'bearer',
+        token,
+      ], origin);
       await socket.ready;
       if (_stopped) {
         unawaited(socket.sink.close());
@@ -74,7 +84,7 @@ class RealtimeConnection {
       }
       _socket = socket;
       _subscription = socket.stream.listen(_receive, onError: (_) {}, onDone: () => unawaited(_lost(socket.closeCode)));
-    } on Exception {
+    } on Object {
       if (!_stopped) _later();
     } finally {
       _connecting = false;

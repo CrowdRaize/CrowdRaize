@@ -19,7 +19,12 @@ void main() {
     sockets = FakeSockets();
     final api = ApiClient(config: testConfig, tokens: MemoryTokens('r'), dio: Dio()..httpClientAdapter = server)
       ..accessToken = 'access-old';
-    client = RealtimeClient(api, connector: sockets.connect, random: Random(1));
+    client = RealtimeClient(
+      api,
+      webUrl: () async => 'https://app.crowdraise.test/x',
+      connector: sockets.connect,
+      random: Random(1),
+    );
   });
 
   test(
@@ -37,6 +42,7 @@ void main() {
       ]);
       expect(events, ['message.new']);
       expect(sockets.all.single.token, 'access-old');
+      expect(sockets.origin, 'https://app.crowdraise.test');
     }),
   );
 

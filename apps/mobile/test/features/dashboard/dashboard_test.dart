@@ -61,6 +61,7 @@ void main() {
     await app.start(tester, user: founder);
     app.goOffline();
     await settle(tester);
+    expect(find.textContaining('You can read, but not change'), findsOneWidget);
     expect(find.textContaining('Last updated Dec 24, 2026'), findsOneWidget);
     expect(find.text(r'$250,000.00'), findsWidgets);
     expect(find.textContaining('offline'), findsWidgets);

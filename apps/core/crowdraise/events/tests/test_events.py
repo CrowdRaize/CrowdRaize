@@ -320,6 +320,8 @@ def test_plat_f07_t15_beat_schedule() -> None:
         "milestones.process_reminders",  # MILE-F06
         "milestones.evaluate_completions",  # MILE-F07
         "matching.reconcile_scores",
+        "marketplace.expire_pending",  # MKT-F04
+        "marketplace.pay_sellers",  # MKT-F09
         "legal.reconcile_envelopes",
     }
     by_task = {entry["task"]: entry["schedule"] for entry in schedule.values()}

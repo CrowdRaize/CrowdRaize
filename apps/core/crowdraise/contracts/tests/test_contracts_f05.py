@@ -116,7 +116,8 @@ def test_cntr_f05_windows_and_subject_rollback(monkeypatch: pytest.MonkeyPatch) 
         return send(c.founder, "/disputes", subject_type=subject, subject_id=str(c.pk))
 
     assert submit("contract").json()["error"]["code"] == "dispute_window_closed"
-    # MILE-F10 registers `milestone`; `purchase` stays unregistered until MKT.
+    assert submit("purchase").status_code == 404  # MKT-F13 registers it; a contract is no purchase
+    monkeypatch.setattr(registry, "_subjects", {k: v for k, v in registry._subjects.items() if k != "purchase"})
     assert submit("purchase").json()["error"]["code"] == "subject_type_unavailable"
     monkeypatch.setattr(registry, "_subjects", registry._subjects.copy())
     registry._subjects.pop("payout", None)  # DIST-F04 registers it; this test plugs in its own

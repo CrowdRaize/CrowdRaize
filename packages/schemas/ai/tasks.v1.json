@@ -229,5 +229,12 @@
     "advisory_scope": "information_only",
     "max_output_tokens": 1200,
     "streaming": true
+  },
+  "marketplace_agent_run": {
+    "tier": "chat",
+    "budget_class": "reducible",
+    "advisory_scope": null,
+    "max_output_tokens": 8000,
+    "streaming": false
   }
 }

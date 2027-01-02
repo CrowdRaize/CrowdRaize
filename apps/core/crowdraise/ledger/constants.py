@@ -24,6 +24,8 @@ ENTRY_KINDS = (
     "transfer_out",
     "reversal",
     "adjustment",
+    "credit_topup",  # MKT-F06
+    "credit_spend",  # MKT-F06 and F07
 )
 # Model label → owner_type, for `ledger.account(kind, <model instance>)`.
 OWNER_TYPE_BY_MODEL = {"accounts.user": "user", "startups.startup": "startup", "contracts.contract": "contract"}

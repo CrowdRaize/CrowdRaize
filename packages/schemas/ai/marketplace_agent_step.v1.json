@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "one step of a hosted marketplace agent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action"],
+  "properties": {
+    "action": {"enum": ["tool", "final"]},
+    "tool": {"type": ["string", "null"], "maxLength": 64},
+    "args": {"type": ["object", "null"]},
+    "output": {"type": ["object", "null"]}
+  },
+  "allOf": [
+    {"if": {"properties": {"action": {"const": "tool"}}}, "then": {"required": ["tool", "args"], "properties": {"tool": {"type": "string"}, "args": {"type": "object"}}}},
+    {"if": {"properties": {"action": {"const": "final"}}}, "then": {"required": ["output"], "properties": {"output": {"type": "object"}}}}
+  ]
+}

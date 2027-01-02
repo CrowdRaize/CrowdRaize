@@ -145,4 +145,14 @@ describe("mock API handler", () => {
     expect((await call(admin, "POST", `/admin/milestones/${late.id}/decision`, { decision: "reject", reason: "Evidence is missing." })).data.status).toBe("rejected");
     expect((await call(admin, "GET", "/admin/milestones/escalated")).data.results).toHaveLength(0);
   });
+
+  it("supports buying, running and selling agents", async () => {
+    const h = createMockHandler("engineer");
+    expect((await call(h, "GET", "/marketplace/listings?delivery=portable")).data.results).toHaveLength(1);
+    const { purchase_id } = (await call(h, "POST", "/marketplace/listings/ag-1/buy", { startup_id: null })).data;
+    const { run_id } = (await call(h, "POST", `/marketplace/purchases/${purchase_id}/runs`, { inputs: {} })).data;
+    expect((await call(h, "GET", `/marketplace/runs/${run_id}`)).data.status).toBe("succeeded");
+    expect((await call(h, "POST", "/marketplace/seller/listings/ag-4/submit")).data.status).toBe("pending_review");
+    expect((await call(h, "GET", "/admin/marketplace/listings")).data.results[0].id).toBe("ag-4");
+  });
 });

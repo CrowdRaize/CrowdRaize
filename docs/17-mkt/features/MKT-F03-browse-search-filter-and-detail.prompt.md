@@ -72,9 +72,17 @@ flowchart LR
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files** (in `apps/core/crowdraise/marketplace/`): `browse.py` (search, filters, sort, cursor, detail, `viewer`), migration `0005_backfill_live_fields.py`, `tests/test_browse.py`.
+
+**Interface:** `marketplace_listings`, `marketplace_listing_detail`. `browse.on_sale()` and `browse.get_on_sale(id)` are the only definition of "on sale"; use them, don't filter by status.
+
+**Choices the feature file leaves open**
+- Search reads the version on sale, never the seller's unpublished edit. The fields it needs are copied to the listing at approval.
+- `viewer` says what the signed-in user can do and why not, so the web app doesn't repeat the rules.
+- The detail never contains the system prompt, the package or an Admin's reason.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T15–T20.

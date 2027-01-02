@@ -152,6 +152,8 @@ _add(
     "Listing decision|Purchase completed|Run completed|Run failed|Payout sent",
     "in_app,email",
 )
+_add("purchase.refunded", "Purchase refunded", "in_app,email")  # MKT-F10
+_add("marketplace.package_unavailable", "Agent package unavailable", "in_app,email")  # MKT-F05
 _add(
     "payout.held|payout.released|payout.corrected",
     "Payout on hold|Payout released|Payout corrected",

@@ -103,9 +103,19 @@ sequenceDiagram
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** Core: `runs.py`, `jobs.py`, `events.py`, `tests/test_runs.py`. AI service: `app/graphs/marketplace_agent.py`, prompts `marketplace_agent/v1.md` and `marketplace_tool/v1.md`, schema `marketplace_agent_step.v1.json`, task `marketplace_agent_run`.
+
+**Interface:** `marketplace_run_create` (202), `marketplace_runs`, `marketplace_run_detail`; AI route `/v1/graphs/marketplace-agent`.
+
+**Choices the feature file leaves open**
+- The fee is reserved at the start and taken only on success. A refused or failed run costs the buyer nothing.
+- The AI route answers 200 also when the agent failed, with an `error`, so that used tokens are counted.
+- An answer that repeats 100 characters of the seller's prompt in a row is refused.
+- The daily cap counts per buyer. A run does not use the buyer's own daily AI quota.
+- A run that ends after its purchase was refunded is free.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T47–T60 (T56–T58 in `apps/ai/tests/test_marketplace_runner.py`).

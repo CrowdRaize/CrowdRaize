@@ -99,9 +99,18 @@ sequenceDiagram
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `buying.py`, `access.py`, migration `0004_buying.py`, the payment kind in `apps.py`, the daily beat `marketplace.expire_pending`, `tests/test_purchases.py`.
+
+**Interface:** `marketplace_buy`, `marketplace_purchases`. `access.require(user, purchase_id, lock=)` is the only check of who may use a purchase.
+
+**Choices the feature file leaves open**
+- Access starts with the verified webhook, never with the browser coming back.
+- A late success after the purchase expired, or a second payment, goes to the unmatched queue instead of giving access twice.
+- A returned payment reverses both entries (sale and processing cost) and ends the access.
+- A founder can buy the same agent once for each startup.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T21–T32.

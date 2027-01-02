@@ -68,9 +68,16 @@ flowchart LR
 - [ ] Implementation Report (Section 9) filled with real command output
 - [ ] No TODOs, hard-coded secrets or skipped tests left behind
 
-## 9. Implementation Report (left blank; the Implementer fills this in)
-- Files created/modified (with one-line purpose each)
-- Public interface as actually built (signatures/routes), including any deviations from Section 4 and why
-- Commands run and real results (`make lint`, `make test` summary line, manual checks)
-- Notes for the next engineer: how to call and extend this feature, pitfalls
-- Known limitations and follow-ups
+## 9. Implementation Report
+
+**Files:** `downloads.py`, notification type `marketplace.package_unavailable`, tests in `tests/test_purchases.py`.
+
+**Interface:** `marketplace_purchase_download`, with `?version=latest` for a newer version.
+
+**Choices the feature file leaves open**
+- Handing out the link counts as the download and ends the right to a refund, because the transfer itself can't be seen.
+- A package that is missing or not clean gives 409 `file_not_available` and alerts the marketplace Admins once per version.
+
+**Deviation:** the tests of this feature are written now, as for F01 and F02.
+
+**Checks:** see "Checks of F03 to F13" in `architecture/mkt-module.md`. T-numbers of this feature: T33–T36.

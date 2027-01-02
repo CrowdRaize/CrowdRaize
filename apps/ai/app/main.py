@@ -10,6 +10,7 @@ from app.config import Settings
 from app.errors import install_error_handlers
 from app.gateway.routes import router as llm_router
 from app.gateway.service import Gateway
+from app.graphs.routes import marketplace_router
 from app.graphs.routes import router as graphs_router
 from app.logging import configure_logging
 from app.mcp.routes import router as mcp_router
@@ -39,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(llm_router)
     app.include_router(graphs_router)
+    app.include_router(marketplace_router)
     app.include_router(mcp_router)
     app.include_router(embeddings_router)
     app.include_router(rag_index_router)

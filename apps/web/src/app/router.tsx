@@ -29,6 +29,13 @@ import { SigningCompletePage } from "@/features/legal/pages/SigningCompletePage"
 import { EscalatedMilestonesPage } from "@/features/milestones/pages/EscalatedMilestonesPage";
 import { MilestonesPage } from "@/features/milestones/pages/MilestonesPage";
 import { PayoutsPage } from "@/features/milestones/pages/PayoutsPage";
+import { ReviewListingPage, ReviewQueuePage } from "@/features/marketplace/pages/AdminPages";
+import { CreditsPage } from "@/features/marketplace/pages/CreditsPage";
+import { ListingPage } from "@/features/marketplace/pages/ListingPage";
+import { MarketplacePage } from "@/features/marketplace/pages/MarketplacePage";
+import { MyAgentsPage } from "@/features/marketplace/pages/MyAgentsPage";
+import { PurchasePage } from "@/features/marketplace/pages/PurchasePage";
+import { EarningsPage, NewListingPage, SellerListingPage, SellerListingsPage } from "@/features/marketplace/pages/SellerPages";
 import { MentorHomePage } from "@/features/mentor/pages/MentorHomePage";
 import { MentorPage } from "@/features/mentor/pages/MentorPage";
 import { NotificationsPage } from "@/features/platform/pages/NotificationsPage";
@@ -117,7 +124,6 @@ export const routes = [
                     children: [
                       { path: "/startups", element: <StartupsPage /> },
                       { path: "/startups/new", element: <NewStartupPage /> },
-                      { path: "/settings/payouts", element: <PayoutsPage /> },
                       { path: "/mentor", element: <MentorHomePage /> },
                       { path: "/mentor/:startupId", element: <MentorPage /> },
                       {
@@ -134,6 +140,28 @@ export const routes = [
                           { path: "view", element: <PreviewTab /> },
                         ],
                       },
+                    ],
+                  },
+                  { element: <RequireRole roles={["founder", "engineer"]} />, children: [{ path: "/settings/payouts", element: <PayoutsPage /> }] },
+                  {
+                    element: <RequireRole roles={["founder", "investor", "engineer"]} />,
+                    children: [
+                      { path: "/marketplace", element: <MarketplacePage /> },
+                      { path: "/marketplace/purchases", element: <MyAgentsPage /> },
+                      { path: "/marketplace/purchases/:id", element: <PurchasePage /> },
+                      { path: "/marketplace/purchases/:id/runs/:runId", element: <PurchasePage /> },
+                      { path: "/marketplace/credits", element: <CreditsPage /> },
+                      { path: "/marketplace/:id", element: <ListingPage /> },
+                    ],
+                  },
+                  {
+                    element: <RequireRole roles={["engineer"]} />,
+                    children: [
+                      { path: "/seller", element: <Navigate to="/app" replace /> },
+                      { path: "/seller/listings", element: <SellerListingsPage /> },
+                      { path: "/seller/listings/new", element: <NewListingPage /> },
+                      { path: "/seller/listings/:id", element: <SellerListingPage /> },
+                      { path: "/seller/earnings", element: <EarningsPage /> },
                     ],
                   },
                   {
@@ -162,6 +190,8 @@ export const routes = [
                     element: <RequireRole roles={["admin"]} />,
                     children: [
                       { path: "/admin/kb", element: <KnowledgeBasePage /> },
+                      { path: "/admin/marketplace", element: <ReviewQueuePage /> },
+                      { path: "/admin/marketplace/listings/:id", element: <ReviewListingPage /> },
                       { path: "/admin/milestones", element: <EscalatedMilestonesPage /> },
                       { path: "/admin/milestones/escalated", element: <EscalatedMilestonesPage /> },
                       { path: "/admin/verifications", element: <VerificationQueuePage /> },

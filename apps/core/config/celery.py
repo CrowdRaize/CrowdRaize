@@ -67,5 +67,10 @@ app.conf.beat_schedule = {
     "poc-flush-views": {"task": "poc.flush_views", "schedule": 300.0},
     "poc-upgrade-idle": {"task": "poc.upgrade_idle", "schedule": 600.0},
     "poc-upgrade-expire": {"task": "poc.upgrade_expire", "schedule": crontab(minute=15)},
+    "marketplace-pay-sellers": {
+        "task": "marketplace.pay_sellers",
+        "schedule": crontab(hour=7, minute=0, day_of_week="mon"),
+    },
+    "marketplace-expire-pending": {"task": "marketplace.expire_pending", "schedule": crontab(hour=3, minute=45)},
     "matching-reconcile-scores": {"task": "matching.reconcile_scores", "schedule": crontab(hour=4, minute=15)},
 }

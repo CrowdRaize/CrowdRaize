@@ -195,6 +195,18 @@ class FakeAIClient(AIClient):
                 "citations": [],
                 **{**response, "advisory_scope": "information_only", "prompt_id": "mentor_answer"},
             }
+        if path == "/v1/graphs/marketplace-agent":  # a value of the right type for every output field
+            samples = {"string": "FAKE text", "number": 1.5, "integer": 1, "boolean": True}
+            fields = json.get("definition", {}).get("outputs_schema", {}).get("properties", {})
+            output = {k: (v.get("enum") or [samples.get(v.get("type", "string"))])[0] for k, v in fields.items()}
+            return {
+                **response,
+                "output": output,
+                "error": None,
+                "tool_calls": [],
+                "prompt_id": "marketplace_agent",
+                "prompt_version": "v1",
+            }
         if path == "/v1/mentor/memory":
             return {
                 "summary": "FAKE summary",

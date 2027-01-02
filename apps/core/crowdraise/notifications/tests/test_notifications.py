@@ -43,7 +43,8 @@ transfer.failed
 dispute.raised
 dispute.resolved dispute.response_requested dispute.apply_failed dispute.response_overdue dispute.decision_overdue
 dispute.decision_pending_approval integration.error integration.token_expired integration.paused
-integration.resumed job.failed marketplace.listing_decision purchase.completed run.completed run.failed payout.sent
+integration.resumed job.failed marketplace.listing_decision
+marketplace.package_unavailable purchase.completed purchase.refunded run.completed run.failed payout.sent
 payout.held payout.released payout.corrected security.refresh_reuse security.new_login
 security.password_changed admin.2fa_locked
 account.warned account.suspended account.reinstated moderation.decided moderation.appeal_decided

@@ -546,7 +546,7 @@ def _payout_account_row(account: PayoutAccount) -> dict[str, Any]:
 
 
 class PayoutOnboardingView(APIView):
-    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER, Role.INVESTOR))
+    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER, Role.INVESTOR, Role.ENGINEER))
     throttle_classes = (GlobalUserThrottle,)
 
     @extend_schema(
@@ -556,8 +556,8 @@ class PayoutOnboardingView(APIView):
             "Creates your payout account at the payment provider (once; later calls reuse it) and returns a "
             "link to the provider's hosted onboarding, where you add and verify a bank account. Send the "
             "user to `onboarding_url`; they come back to `/settings/payouts?result=return` (or `?result=refresh` "
-            "if the link expired). `status` is the account's state right now. Founders and investors in a supported "
-            "country only. "
+            "if the link expired). `status` is the account's state right now. Founders, investors and engineers in a "
+            "supported country only. "
             "Needs an `Idempotency-Key`."
         ),
         request=None,
@@ -580,7 +580,7 @@ class PayoutOnboardingView(APIView):
 
 
 class PayoutAccountView(APIView):
-    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER, Role.INVESTOR))
+    permission_classes = (IsActiveUser, HasRole(Role.FOUNDER, Role.INVESTOR, Role.ENGINEER))
     throttle_classes = (GlobalUserThrottle,)
 
     @extend_schema(
@@ -588,7 +588,7 @@ class PayoutAccountView(APIView):
         summary="Your payout account",
         description=(
             "Status of your payout account and the last four digits of the verified bank account. 404 until you have "
-            "started onboarding. Founders and investors."
+            "started onboarding. Founders, investors and engineers."
         ),
         responses={200: s.PayoutAccountSerializer, **_error_responses(_PAYOUT_ACCOUNT_ERRORS)},
         examples=[

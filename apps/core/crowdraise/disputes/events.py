@@ -28,8 +28,11 @@ def raised(d: Dispute) -> None:
         else f"A dispute was raised on a {d.subject_type} that involves you."
     )
     notify(d.other_party_id, "dispute.raised", body=body, path=f"/disputes/{d.pk}", dedupe_key=key)
+    areas = Q(is_super_admin=True) | Q(permissions__contains=["disputes"])
+    if d.subject_type == "purchase":  # MKT-F13
+        areas |= Q(permissions__contains=["marketplace"])
     admins = AdminProfile.objects.filter(
-        Q(is_super_admin=True) | Q(permissions__contains=["disputes"]),
+        areas,
         deactivated_at=None,
         user__status="active",
         user__role="admin",

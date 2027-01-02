@@ -340,3 +340,24 @@ def test_mob_t10_refreshed_session_keeps_its_phone() -> None:
     answer = make_api("mobile").post(url("token/refresh"), {"refresh_token": body["refresh_token"]}, format="json")
     assert answer.status_code == 200
     assert devices.push_tokens(user.pk) == ["token-1"]
+
+
+@pytest.mark.parametrize(
+    ("event", "channel"),
+    [
+        ("deal.message", "messages"),
+        ("phase.overdue", "money"),
+        ("release.completed", "money"),
+        ("contract.signed", "contracts"),
+        ("milestone.submitted", "contracts"),
+        ("verification.approved", "general"),
+        ("", "general"),
+    ],
+)
+def test_push_names_the_android_channel(event: str, channel: str) -> None:
+    import httpx
+
+    push, sent = FcmPush(), mock.Mock(return_value=httpx.Response(200, json={"name": "m"}))
+    with mock.patch.object(FcmPush, "_token", return_value="access"), mock.patch.object(push._http, "post", sent):
+        push.send(["t"], "Title", "Body", {"type": event})
+    assert sent.call_args.kwargs["json"]["message"]["android"] == {"notification": {"channel_id": channel}}

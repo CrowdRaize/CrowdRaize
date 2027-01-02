@@ -21,6 +21,18 @@ FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 UNREGISTERED = "unregistered"  # the app was removed or the token replaced: never send to it again
 REJECTED = "rejected"
 
+# The app creates these Android channels (`MainActivity.kt`), so users can switch each kind in the phone's settings.
+_CHANNELS = {
+    "messages": ("deal",),
+    "money": ("phase", "payment", "refund", "transfer", "release", "payout", "payout_account", "distribution"),
+    "contracts": ("contract", "cooling_off", "milestone", "dispute", "pnl"),
+}
+_CHANNEL_BY_PREFIX = {prefix: channel for channel, prefixes in _CHANNELS.items() for prefix in prefixes}
+
+
+def android_channel(event_type: str) -> str:
+    return _CHANNEL_BY_PREFIX.get(event_type.split(".", 1)[0], "general")
+
 
 @dataclass(frozen=True)
 class PushResult:
@@ -103,8 +115,13 @@ class FcmPush(PushProvider):
         access = self._token()
         url = f"https://fcm.googleapis.com/v1/projects/{settings.FCM_PROJECT_ID}/messages:send"
         results: list[PushResult] = []
+        content = {
+            "notification": {"title": title, "body": body},
+            "data": data,
+            "android": {"notification": {"channel_id": android_channel(data.get("type", ""))}},
+        }
         for token in tokens:
-            message = {"message": {"token": token, "notification": {"title": title, "body": body}, "data": data}}
+            message = {"message": {"token": token, **content}}
             try:
                 response = self._http.post(url, headers={"Authorization": f"Bearer {access}"}, json=message)
             except httpx.HTTPError as exc:

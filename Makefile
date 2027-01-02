@@ -7,7 +7,7 @@ PY_APPS      := apps/core apps/ai apps/realtime apps/poc-runtime
 SERVICES     := postgres redis chroma clamav minio mailpit
 APP_SERVICES := core worker beat ai realtime poc-runtime
 
-.PHONY: seed seed-kb migrate up up-app down logs ps worker beat test test-core test-ai test-rt test-poc-runtime test-ai-live rag-eval rag-eval-live assistant-eval qa-docs qa-poc qa-live lint fmt check-env env-file security s3-cors
+.PHONY: seed seed-kb migrate up up-app down logs ps worker beat test test-core test-ai test-rt test-poc-runtime test-ai-live test-mobile mobile-run rag-eval rag-eval-live assistant-eval qa-docs qa-poc qa-live lint fmt check-env env-file security s3-cors
 
 .PHONY: smoke-core-docker
 
@@ -78,6 +78,15 @@ test-ai:
 
 test-rt:
 	cd apps/realtime && uv run pytest -q
+
+## The phone app. Needs Flutter (apps/mobile/README.md), so `make test` does not run it.
+test-mobile:
+	cd apps/mobile && flutter pub get && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
+
+mobile-run:
+	cd apps/mobile && flutter run --flavor dev --dart-define=FLAVOR=dev \
+		--dart-define=API_BASE_URL=$${MOBILE_API_BASE_URL:-http://10.0.2.2:8000} \
+		--dart-define=RT_URL=$${MOBILE_RT_URL:-ws://10.0.2.2:8002}
 
 test-poc-runtime: env-file
 	cd apps/poc-runtime && uv run --env-file ../../$(ENV_FILE) env -u DATABASE_URL pytest -q

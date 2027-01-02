@@ -228,15 +228,25 @@ def call_stream(task: str, path: str, payload: dict[str, Any], *, user: Any) -> 
 
 
 def _events(task: str, path: str, body: dict[str, Any], user: Any) -> Iterator[dict[str, Any]]:
+    stream: Iterator[dict[str, Any]] = iter(())
     try:
-        for event in providers.get("llm").stream(
-            path, body, user_id=str(user.id) if user is not None else None, task=task
-        ):
+        stream = providers.get("llm").stream(path, body, user_id=str(user.id) if user is not None else None, task=task)
+        for event in stream:
             if event.get("event") == "done":
                 _finish(task, user, _result(event))
             yield event
     except (ProviderUnavailable, ProviderError):  # before DomainError: an open breaker is a DomainError subclass
         raise _unavailable() from None
+    finally:
+        close_stream(stream)
+
+
+def close_stream(stream: Iterator[Any]) -> None:
+    """End a stream now. `for` does not close what it reads, so without this an abandoned answer runs on until Python
+    happens to clean it up."""
+    close = getattr(stream, "close", None)
+    if close is not None:
+        close()
 
 
 def label_fields(result: AIResult) -> dict[str, Any]:

@@ -358,7 +358,7 @@ class PurchaseSerializer(CheckoutSerializer):
     review_id = serializers.UUIDField(source="review.pk", read_only=True, allow_null=True, default=None)
 
     class Meta(CheckoutSerializer.Meta):
-        fields = (
+        fields: tuple[str, ...] = (
             "id",
             "listing_id",
             "title",
@@ -380,7 +380,7 @@ class PurchaseSerializer(CheckoutSerializer):
             "review_id",
             "created_at",
         )
-        read_only_fields = fields
+        read_only_fields: tuple[str, ...] = fields
 
     def get_has_access(self, purchase: Purchase) -> bool:
         return purchase.status in USABLE and purchase.access_revoked_at is None

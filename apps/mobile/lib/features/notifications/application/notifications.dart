@@ -31,10 +31,6 @@ extension type const AppNotification(Json json) {
   }
 }
 
-final unreadProvider = FutureProvider<int>(
-  (ref) async => asJson(await userApi(ref).get('/notifications/unread-count')).integer('count'),
-);
-
 final notificationsProvider = AsyncNotifierProvider.autoDispose<NotificationsNotifier, Paged<AppNotification>>(
   NotificationsNotifier.new,
 );
@@ -48,17 +44,12 @@ class NotificationsNotifier extends PagedNotifier<AppNotification> {
   Future<void> markRead(AppNotification row) async {
     if (row.isRead) return;
     _mark((r) => r.id == row.id);
-    try {
-      await ref.read(apiProvider).post('/notifications/${row.id}/read');
-    } finally {
-      ref.invalidate(unreadProvider);
-    }
+    await ref.read(apiProvider).post('/notifications/${row.id}/read');
   }
 
   Future<void> markAllRead() async {
     await ref.read(apiProvider).post('/notifications/read-all');
     _mark((_) => true);
-    ref.invalidate(unreadProvider);
   }
 
   void _mark(bool Function(AppNotification row) which) {

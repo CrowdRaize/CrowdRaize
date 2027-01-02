@@ -86,7 +86,7 @@ class _CrowdRaiseAppState extends ConsumerState<CrowdRaiseApp> {
     final me = ref.read(sessionProvider).me;
     if (me == null) return;
     ref.read(realtimeProvider).wake();
-    if (me.isActive && me.isParty) unawaited(ref.read(dashboardProvider.notifier).refresh());
+    if (me.isActive && me.isParty) unawaited(ref.read(dashboardProvider(me.id).notifier).refresh());
     if (ref.read(pushProvider) != PushStatus.unavailable) {
       unawaited(ref.read(pushProvider.notifier).refreshStatus()); // it can be changed in the phone's settings
     }

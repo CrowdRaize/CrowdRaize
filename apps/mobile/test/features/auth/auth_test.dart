@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:crowdraise_mobile/app/app.dart';
 import 'package:crowdraise_mobile/app/router.dart';
 import 'package:crowdraise_mobile/core/api/json.dart';
@@ -266,6 +268,30 @@ void main() {
     expect(order, ['DELETE /mobile/devices/dev-1', 'POST /auth/logout']);
     expect((app.path, app.tokens.value, app.cache.saved), ('/login', null, null));
   });
+
+  for (final (name, next) in [('another role', founder), ('the same role', person('investor', id: engineerId))]) {
+    testWidgets('MOB-T33 the next person never sees the dashboard of the last one: $name', (tester) async {
+      final slow = Completer<Json>();
+      app.server
+        ..give('POST /auth/logout', null)
+        ..on('POST /auth/login', (_) => sessionFor(next));
+      await app.start(tester, user: investor, size: wholePage);
+      expect(find.textContaining(r'$125,000.00'), findsWidgets);
+      await tester.tapOn('Settings');
+      await tester.tapOn('Sign out');
+      app.server.on('GET /dashboards/${next['role']}', (_) => slow.future);
+      await login(tester);
+      expect(app.path, '/dashboard');
+      expect(find.text('Held payment'), findsNothing, reason: 'nothing is known yet');
+      slow.complete({
+        'metrics': {
+          (next['role'] == 'founder' ? 'total_raised' : 'deployed'): {'USD': 77700},
+        },
+      });
+      await settle(tester);
+      expect(find.textContaining(r'$777.00'), findsWidgets);
+    });
+  }
 
   testWidgets('MOB-T33 signing out works without a network', (tester) async {
     await app.start(tester, user: founder, size: wholePage);

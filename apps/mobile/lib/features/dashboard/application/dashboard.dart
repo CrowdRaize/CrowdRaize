@@ -16,20 +16,25 @@ class DashboardData {
   final bool saved;
 }
 
-final dashboardProvider = AsyncNotifierProvider<DashboardNotifier, DashboardData>(DashboardNotifier.new);
+/// By user id. While a provider loads again, Riverpod keeps its old value on screen; with one provider for everybody
+/// the next person on this phone would see the previous person's money until their own arrives.
+final dashboardProvider = AsyncNotifierProvider.autoDispose.family<DashboardNotifier, DashboardData, String>(
+  DashboardNotifier.new,
+);
 
 /// Shows the saved dashboard first, then the one of the server. Reloads when the server says that it changed, at most
 /// once every two seconds.
 class DashboardNotifier extends AsyncNotifier<DashboardData> {
+  DashboardNotifier(this.userId);
+  final String userId;
+
   static const _quiet = Duration(seconds: 2);
   Timer? _timer;
 
   @override
   Future<DashboardData> build() async {
-    userApi(ref);
-    final role = ref.watch(sessionProvider.select((session) => session.me?.role));
     final me = ref.read(meProvider);
-    if (role != 'founder' && role != 'investor') return DashboardData(const {}, DateTime.now());
+    if (me.id != userId || !me.isParty) return DashboardData(const {}, DateTime.now());
     final connection = ref
         .read(realtimeProvider)
         .connect(
@@ -45,7 +50,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardData> {
     });
 
     final saved = await ref.read(cacheProvider).read();
-    if (saved != null && saved.user.id == me.id && saved.user.role == role) {
+    if (saved != null && saved.user.id == me.id && saved.user.role == me.role) {
       unawaited(Future.microtask(refresh));
       return DashboardData(saved.data, saved.at, saved: true);
     }
@@ -68,10 +73,10 @@ class DashboardNotifier extends AsyncNotifier<DashboardData> {
   /// What is on screen stays there when this fails; its time says how old it is.
   Future<void> refresh() async {
     final me = ref.read(sessionProvider).me;
-    if (me == null || !me.isParty) return;
+    if (me == null || me.id != userId || !me.isParty) return;
     try {
       final data = await _load(me);
-      if (ref.mounted && ref.read(sessionProvider).me?.id == me.id) state = AsyncData(data);
+      if (ref.mounted && ref.read(sessionProvider).me?.id == userId) state = AsyncData(data);
     } on Exception catch (error, stack) {
       final shown = state.value;
       if (ref.mounted) {
@@ -83,6 +88,7 @@ class DashboardNotifier extends AsyncNotifier<DashboardData> {
 
 /// The founder's latest payouts. They are not part of the dashboard answer and are not saved.
 final payoutsProvider = FutureProvider.autoDispose<List<Json>>((ref) async {
-  ref.watch(dashboardProvider.select((value) => value.value?.at));
+  final id = ref.watch(meProvider.select((me) => me.id));
+  ref.watch(dashboardProvider(id).select((value) => value.value?.at));
   return asPage(await userApi(ref).get('/payouts')).rows.take(3).toList();
 });

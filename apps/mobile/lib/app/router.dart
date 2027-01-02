@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/me.dart';
 import '../core/auth/session.dart';
 import '../core/providers.dart';
-import '../core/widgets/widgets.dart';
 import '../features/auth/application/social_sign_in.dart';
 import '../features/auth/presentation/auth_screens.dart';
 import '../features/contracts/presentation/briefing_screen.dart';

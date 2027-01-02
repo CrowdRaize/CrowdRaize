@@ -24,8 +24,8 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(meProvider);
     if (!me.isParty) return const _EngineerHome();
-    final value = ref.watch(dashboardProvider);
-    final dashboard = ref.read(dashboardProvider.notifier);
+    final value = ref.watch(dashboardProvider(me.id));
+    final dashboard = ref.read(dashboardProvider(me.id).notifier);
     return Scaffold(
       appBar: AppBar(title: const Text('Dashboard')),
       body: !value.hasValue && value.hasError && !ref.watch(onlineProvider)
@@ -35,7 +35,7 @@ class DashboardScreen extends ConsumerWidget {
             )
           : AsyncView(
               value,
-              onRetry: () => ref.invalidate(dashboardProvider),
+              onRetry: () => ref.invalidate(dashboardProvider(me.id)),
               builder: (data) => PageBody(
                 onRefresh: dashboard.refresh,
                 children: [
